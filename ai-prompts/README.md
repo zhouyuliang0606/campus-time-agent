@@ -72,6 +72,11 @@
 | **上一轮评审的原话**：「体现不出 ReAct」 | 前端把 `Action` / `Observation` 整条过滤掉了、演示句又只有一步 ⇒ 判定层进轨迹 + 工具那两步露出来 | [#58](2026-10-24-ticket58-react-trace-visible.md) |
 | 「**驿站如果查待取件，应该显示 1 同学没取的、2 同学的，注意数据不能泄露**」 | `list_my_packages()` 名字叫「我的」、**函数体全量遍历** ⇒ 按 owner 过滤 | [#36](2026-10-17-ticket36-owner-scope.md) |
 
+## 2026-11-30 · 白绿统一 / 轨迹语言化 / 真机测试
+
+- [`2026-11-30-white-green-and-trace.md`](2026-11-30-white-green-and-trace.md) — 不引框架的设计系统统一；轨迹语言化；设置面板精简；Key 不入库。
+- [`2026-11-30-live-test-deepseek.md`](2026-11-30-live-test-deepseek.md) — 真机 27 场景：结果、预期差距、自动判据误伤；Key 测后移除。
+
 ## 文件清单
 
 - `2026-09-25-pending-persist-fix.md` — 根治「确认落空 / AI 失忆体感」：待确认提案从纯内存改为内存+磁盘持久化（关联 2540843）
