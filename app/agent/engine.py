@@ -225,7 +225,10 @@ class AgentEngine:
                         # 规划模块用 propose_slots 把候选"交给前端渲染成卡片"：
                         # 抓它的结构化参数，作为响应里的 options 带回去
                         if fn_name == "propose_slots":
-                            raw = args.get("options_json") or args.get("options")
+                            # #127/A1：优先新数组 `options`，旧字符串 `options_json` 兼容。
+                            raw = args.get("options")
+                            if raw is None:
+                                raw = args.get("options_json")
                             if isinstance(raw, str):
                                 try:
                                     raw = json.loads(raw)
@@ -246,7 +249,10 @@ class AgentEngine:
                         # 学生点确认后由前端直接调 /api/timetable/apply 写入——
                         # 写入权不在模型手里，从根上杜绝"嘴上说删了、数据没变"。
                         elif fn_name == "propose_timetable_change":
-                            raw = args.get("courses_json")
+                            # #127/A1：优先新数组 `courses`，旧字符串 `courses_json` 兼容。
+                            raw = args.get("courses")
+                            if raw is None:
+                                raw = args.get("courses_json")
                             if isinstance(raw, str):
                                 try:
                                     raw = json.loads(raw)

@@ -1692,17 +1692,27 @@ def normalize_slot_cards(cards: list) -> list:
     return out
 
 
-def propose_slots(options_json: str) -> str:
+def propose_slots(options_json: str = "", options: list | None = None) -> str:
     """把候选时间段以结构化方式交给前端，渲染成可勾选的卡片（而不是挤在一段话里）。
 
     什么时候调：助手已经用 find_free_slots 查好空档、准备问学生选哪个时调它。
     前端会把这些候选显示成卡片，学生点一下就确认，助手才真正写入待办。
     （引擎会捕获这个工具的参数，作为响应里的 options 发给前端。）
+
+    #127/A1：新入参 `options` 是**真数组**；`options_json` 只留一版兼容旧调用/旧桩。
+    两个都给时以 `options` 为准。
     """
-    try:
-        opts = json.loads(options_json)
-    except Exception as e:
-        return f"候选格式不对：{e}"
+    opts = options
+    if opts is None:
+        try:
+            opts = json.loads(options_json)
+        except Exception as e:
+            return f"候选格式不对：{e}"
+    elif isinstance(opts, str):
+        try:
+            opts = json.loads(opts)
+        except Exception as e:
+            return f"候选格式不对：{e}"
     if not isinstance(opts, list) or not opts:
         return "没有候选可展示"
     return f"已向前端展示 {len(opts)} 个候选时间段，等学生确认。"
@@ -2161,7 +2171,8 @@ def import_timetable(courses_json: str) -> str:
     return f"周表已更新，共写入 {len(cleaned)} 门课，学生可以在「我的日程」里看到了。"
 
 
-def propose_timetable_change(courses_json: str, change_summary: str = "") -> str:
+def propose_timetable_change(courses_json: str = "", change_summary: str = "",
+                             courses: list | None = None) -> str:
     """把调整/导入后的**完整课表**作为提案交给前端，渲染成「确认修改」卡片。
 
     **这是 AI 修改课表的唯一途径**——本工具不写任何数据；学生点卡片上的
@@ -2169,14 +2180,22 @@ def propose_timetable_change(courses_json: str, change_summary: str = "") -> str
     这样写入权不在模型手里：模型忘了调工具、重构 JSON 出错、或者嘴上说
     "已删除"都不会再造成"说了没做"或"误写"的事故。
 
-    :param courses_json: JSON 数组字符串，调整后的**完整**课表（含未改动的课程），
-        每条含 day(1=周一..7=周日)、start、end、course、location
+    #127/A1：新入参 `courses` 是**真数组**；`courses_json` 只留一版兼容旧调用/旧桩。
+    两个都给时以 `courses` 为准。
+
+    :param courses_json: JSON 数组字符串（兼容旧调用）
     :param change_summary: 一句话说明改了什么，会显示在确认卡上
+    :param courses: 调整后的**完整**课表数组（含未改动的课程），
+        每条含 day(1=周一..7=周日)、start、end、course、location
     """
-    try:
-        courses = json.loads(courses_json)
-    except Exception as e:
-        return f"提案格式不对，需要合法的 JSON 数组：{e}"
+    raw = courses if courses is not None else courses_json
+    if isinstance(raw, str):
+        try:
+            courses = json.loads(raw)
+        except Exception as e:
+            return f"提案格式不对，需要合法的 JSON 数组：{e}"
+    else:
+        courses = raw
     if not isinstance(courses, list) or not courses:
         return "提案为空或不是数组，至少要有一门课。"
 
@@ -6959,18 +6978,36 @@ def build_tools() -> dict[str, Tool]:
             name="propose_slots",
             description=(
                 "把候选时间段交给前端展示成可勾选的卡片。**查好空档、准备问学生选哪个时调用**。"
-                "入参 options_json 是 JSON 数组，每条含 title(待办标题)、date(如2026-09-25)、"
+                "入参 options 是**数组**，每条含 title(待办标题)、date(如2026-09-25)、"
                 "start、end、可选 note。学生没确认前不要声称已经排好（落库由系统做）。"
             ),
             parameters={
                 "type": "object",
                 "properties": {
+                    "options": {
+                        "type": "array",
+                        "minItems": 1,
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "title": {"type": "string", "description": "待办标题"},
+                                "date": {"type": "string", "pattern": r"^\d{4}-\d{2}-\d{2}$",
+                                         "description": "日期，如 2026-09-25"},
+                                "start": {"type": "string", "pattern": r"^\d{2}:\d{2}$"},
+                                "end": {"type": "string", "pattern": r"^\d{2}:\d{2}$"},
+                                "note": {"type": "string"},
+                            },
+                            "required": ["title", "date", "start", "end"],
+                            "additionalProperties": False,
+                        },
+                    },
+                    # 兼容旧调用：新调用请用 options，别再拼 JSON 字符串。
                     "options_json": {
                         "type": "string",
-                        "description": '候选数组的 JSON 字符串，如 [{"title":"复习高数","date":"2026-09-25","start":"19:00","end":"20:30"}]',
-                    }
+                        "description": "兼容旧调用；优先用 options 数组。",
+                    },
                 },
-                "required": ["options_json"],
+                "required": [],
                 "additionalProperties": False,
             },
             func=propose_slots,
@@ -7053,23 +7090,41 @@ def build_tools() -> dict[str, Tool]:
             description=(
                 "修改/导入课表的唯一途径：把调整后的**完整**课表提案交给前端渲染成「确认修改」卡片，"
                 "学生点确认后由系统直接写入周表（写入不经过你，确认后不要再调任何写入工具，"
-                "也不要声称你已修改）。入参 courses_json 是 JSON 数组字符串，每条含 "
+                "也不要声称你已修改）。入参 courses 是**数组**，每条含 "
                 "day(1=周一..7=周日)、start、end、course、location，必须包含未改动的课程；"
                 "change_summary 用一句话说明改了什么，会显示在卡片上。"
             ),
             parameters={
                 "type": "object",
                 "properties": {
+                    "courses": {
+                        "type": "array",
+                        "minItems": 1,
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "day": {"type": "integer", "minimum": 1, "maximum": 7,
+                                        "description": "1=周一 … 7=周日"},
+                                "start": {"type": "string", "pattern": r"^\d{2}:\d{2}$"},
+                                "end": {"type": "string", "pattern": r"^\d{2}:\d{2}$"},
+                                "course": {"type": "string", "description": "课程名"},
+                                "location": {"type": "string", "description": "地点，可空"},
+                            },
+                            "required": ["day", "start", "end", "course"],
+                            "additionalProperties": False,
+                        },
+                    },
+                    # 兼容旧调用：新调用请用 courses，别再拼 JSON 字符串。
                     "courses_json": {
                         "type": "string",
-                        "description": 'JSON 数组字符串，如 [{"day":1,"start":"08:00","end":"09:40","course":"高等数学","location":"教三301"}]',
+                        "description": "兼容旧调用；优先用 courses 数组。",
                     },
                     "change_summary": {
                         "type": "string",
                         "description": "一句话说明这次改了什么，如 删除周一第一节高等数学",
                     },
                 },
-                "required": ["courses_json"],
+                "required": [],
                 "additionalProperties": False,
             },
             func=propose_timetable_change,
