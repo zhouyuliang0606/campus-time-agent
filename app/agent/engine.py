@@ -285,6 +285,35 @@ class AgentEngine:
                                         self.options = [prop]
                             except Exception:
                                 pass
+
+                        # ★ 删/完成工具说"命中多条"时，把候选**写进会话状态**。
+                        #   为什么必须落状态：模型这条路以前一个字节都不留，下一句
+                        #   「8点那一条」再交给模型时，它手里没有候选清单（只有聊天文字），
+                        #   只能重新查一遍；查回来还是两条，于是又"命中多条"。
+                        #   存成 aux kind：前端不渲染、确认条恢复时跳过，只给下一轮解析用。
+                        #   判据只在这一处：确定性分支自己也会存同一种 kind，格式必须一致。
+                        if fn_name in ("propose_todo_remove", "propose_todo_done") \
+                                and isinstance(result, str):
+                            try:
+                                parsed = json.loads(result)
+                            except Exception:
+                                parsed = None
+                            cand = (parsed.get("candidates")
+                                    if isinstance(parsed, dict)
+                                    and parsed.get("status") == "ambiguous" else None)
+                            if isinstance(cand, list) and cand:
+                                kind = ("todo_remove_candidates"
+                                        if fn_name == "propose_todo_remove"
+                                        else "todo_done_candidates")
+                                aux = {
+                                    "kind": kind,
+                                    "todos": cand,
+                                    "summary": ("待删候选" if fn_name == "propose_todo_remove"
+                                                else "待标记候选"),
+                                }
+                                # 同一轮只留一份；真提案不许被候选清单顶掉。
+                                self.options = [o for o in self.options
+                                                if o.get("kind") != kind] + [aux]
                         self._seen_calls[call_key] = result
 
                     # 4) 把工具结果作为"tool"角色消息回灌给模型，让它继续想
