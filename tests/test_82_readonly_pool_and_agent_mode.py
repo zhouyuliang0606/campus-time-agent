@@ -647,8 +647,10 @@ def batch_e_frontend():
             "，而且传的是**布尔**不是字符串",
             src.count("agent_mode: agentOn()") == 1
             and 'agent_mode: "' not in src, str(src.count("agent_mode: agentOn()")))
-    c.check("E4 设置页有那颗勾选，文案写清了「演示用 / 慢一点 / 默认关」",
-            'id="setAgent"' in src and "Agent 模式（多步推理）" in src and "默认关" in src, "")
+    c.check("E4 设置页有那颗勾选，文案写清了「默认自动分流 / 勾选=每句都走 / 慢一点」"
+            "（#127/B7 起手动开关不再是'开/关 Agent'，而是'要不要每句都走'）",
+            'id="setAgent"' in src and "自动分流" in src
+            and "每一句都走" in src and "慢" in src, "")
     c.check("E5 输入框旁边那颗状态标存在、默认不显形、勾上才 .on（演示时靠它当场证明在不在这个模式）",
             'id="agentBadge"' in src and "Agent 模式" in src
             and ".agent-badge { display: none" in src and ".agent-badge.on { display: inline-flex" in src, "")
