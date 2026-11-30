@@ -515,7 +515,7 @@ def test_persona_rules_and_workorders():
         for bad in ("我没有权限", "没有工具权限", "课表页面手动操作",
                     "麻烦你在", "点删除即可"):
             c.check(f"真正发给模型的提示里没有误导句「{bad}」", bad not in sent_prompt)
-        c.check("propose_timetable_change 是修改课表唯一途径（工具已注册）",
+        c.check("propose_timetable_change 是整表替换/导入的通道（工具已注册）",
                 '"propose_timetable_change"' in planner_src)
         c.check("AI 工具箱已移除 import_timetable（写入权收归系统）",
                 '"import_timetable": Tool' not in planner_src)
