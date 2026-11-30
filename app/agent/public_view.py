@@ -228,6 +228,14 @@ def public_view(tool_name: str, result) -> str:
         if obj.get("status") == "empty":
             # 实测：`propose_todo_remove/done` 空手回来时整段 hint 都是在教模型下一步怎么做
             return "没找到符合条件的那一条"
+        if obj.get("status") == "ambiguous":
+            # 命中多条：这份返回只有 candidates + 给模型的 hint。以前没有这一支，
+            # 整段 JSON 落到下面的纯文本清洗里，被句号拆开、含"不许"的片段全丢掉，
+            # 只剩一个尾巴 `"}` —— 轨迹里就成了「删除确认卡：}」。
+            cand = obj.get("candidates")
+            n = len(cand) if isinstance(cand, list) else 0
+            return (f"命中 {n} 条待办，等你点名是哪一条"
+                    if n else "命中多条待办，等你点名是哪一条")
     if isinstance(obj, list):
         if not obj:
             return "查下来是空的"
