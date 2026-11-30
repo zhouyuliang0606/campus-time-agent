@@ -6127,6 +6127,81 @@ def _todo_done_proposal(item: dict) -> dict:
     }
 
 
+# 模型"只口头问确认、没挂卡"的那几种说法（真机原话：「你确定要删掉它吗？」）。
+# 词表宁短勿长：进来的每一个词都得是"在问这条要不要动"，闲聊/解释流程不算。
+_ACTION_CONFIRM_WORDS = {
+    "remove": ("确定要删", "要不要删", "确认删除", "确定删除", "删掉它", "要删的是",
+               "删除这条", "要删除", "删哪条", "要删哪"),
+    "done": ("确定要标记", "确认完成", "确定完成", "标记完成", "要标记的是",
+             "标记这条", "标记哪条", "要标记哪"),
+}
+
+
+def _action_text_norm(s) -> str:
+    """把模型回话里常见的排版噪声抹平（粗体、全角冒号、各种破折号）。"""
+    t = str(s or "")
+    t = t.replace("**", "").replace("__", "")
+    for a, b in (("：", ":"), ("–", "-"), ("—", "-"), ("－", "-"), ("~", "-"), ("～", "-")):
+        t = t.replace(a, b)
+    return re.sub(r"\s+", " ", t)
+
+
+def _todo_mentioned(item: dict, text: str) -> bool:
+    """模型这段话里是不是**完整点了**这一条（标题 + 日期/时段，不能只沾个名字）。"""
+    t = _action_text_norm(text)
+    title = str(item.get("title") or "").strip()
+    if not title or title not in t:
+        return False
+    date = str(item.get("date") or "").strip()
+    start = str(item.get("start") or "").strip()
+    end = str(item.get("end") or "").strip()
+    # 日期：ISO / MM-DD / M月D日 三种写法都认；话里出现了**别的** ISO 日子就不算它
+    date_ok = False
+    if date:
+        parts = date.split("-")
+        if len(parts) == 3:
+            _, m, d = parts
+            date_ok = (date in t or f"{m}-{d}" in t
+                       or f"{int(m)}月{int(d)}日" in t)
+    iso_days = re.findall(r"\d{4}-\d{2}-\d{2}", t)
+    if iso_days and date not in iso_days:
+        return False
+    # 时段：话里有"起-止"就要求这一对的**整段**对得上；只报了起点才退而求其次。
+    # ⚠️ 不能只看"起点出现过"：真机那句里 19:00 是**班会**的时间，按起点比会把
+    #    另一条 19:00 的待办也捞进来，一条确认条变成两张候选。
+    spans = re.findall(r"\d{1,2}:\d{2}\s*-\s*\d{1,2}:\d{2}", t)
+    if spans:
+        want = f"{start}-{end}"
+        return bool(start and end and any(
+            _same_clock(s.split("-")[0], start) and _same_clock(s.split("-")[1], end)
+            for s in spans))
+    return bool(start and start in t and (date_ok or not date))
+
+
+def rescue_todo_action_from_reply(text: str, kind: str = "remove") -> dict | None:
+    """模型只口头问「确定要删/标记吗」却没挂卡 → 按**库里那条**把提案补出来。
+
+    为什么不能只靠 `claims_proposal_sent`：那句话不自称"已挂出/已提交"，它只是反问，
+    所以护栏认不出来；学生回「确认」时暂存里又没卡，整条链就断了。
+
+    返回形态与 `resolve_todo_remove/done` 一致（多一个 `kind`）：
+      {"status": "ok",   "kind": kind, "proposal": {...}, "todos": [...]}
+      {"status": "many", "kind": kind, "todos": [...]}
+      None = 这不是一句"问确认"的话，或者话里没点全任何一条（不许猜）。
+    """
+    t = _action_text_norm(text)
+    if not any(w in t for w in _ACTION_CONFIRM_WORDS.get(kind, ())):
+        return None
+    hits = [x for x in list_todos() if _todo_mentioned(x, t)]
+    if not hits:
+        return None
+    if len(hits) == 1:
+        prop = (_todo_remove_proposal(hits[0]) if kind == "remove"
+                else _todo_done_proposal(hits[0]))
+        return {"status": "ok", "kind": kind, "proposal": prop, "todos": hits}
+    return {"status": "many", "kind": kind, "todos": hits}
+
+
 def parse_done_todo(text: str) -> dict | None:
     """解析成一张标记完成确认卡；不是"恰好一条"就返回 None（交给上层列清单/如实说）。"""
     res = resolve_todo_done(text)
