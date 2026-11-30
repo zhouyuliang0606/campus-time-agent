@@ -271,8 +271,9 @@ def batch_d_prompt_and_reason():
     c.check("D1 第 3 条补回了前提（**调用成功之后**才可以在文字里补那句）", "调用成功之后" in seg, "")
     c.check("D2 反作用最强的那条尾巴没了（「绝不能省」不再出现 —— 它只强调了补话）",
             "绝不能省" not in seg, "")
-    c.check("D3 第 2 条那句「必须调用 propose_slots 工具」原样保留（本单没削弱它，只是补前提）",
-            "必须调用 propose_slots 工具" in seg, "")
+    c.check("D3 第 2 条仍把「必须调用出卡工具」说死（第一站统一为 propose_todo_slots_tool；"
+            "这一条防的是'只在文字里说'，不是钉旧工具名）",
+            "必须调用 propose_todo_slots_tool" in seg, "")
     c.check("D4 新加的那句把后果说死了（只在文字里罗列 = 屏幕上什么都没有）",
             "只在文字里罗列时间段等于什么都没给学生" in seg, "")
     c.check("D5 顺序对：先「调用成功之后」、后「点一下想要的时间就行」（反过来就又成了无条件补话）",
