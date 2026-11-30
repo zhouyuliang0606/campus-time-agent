@@ -2611,11 +2611,13 @@ async def _chat_impl(req: Request, meta: dict, emit=None):
     _use_agent = _agent_mode or bool(_auto_reason)
     meta["agent_mode"] = _use_agent          # 轨迹/管理台记的是"实际走没走"，不是"勾没勾"
     if _auto_reason:
-        meta["reasons"] = (meta.get("reasons") or []) + [{
+        # 用 append、不重新赋值：reasons 的整份赋值只该有 `_reason_steps` 那一处
+        # （test_81 A3 钉的就是"reasons 与 read 互相独立、覆盖点不扩散"）。
+        meta["reasons"].append({
             "step": 0,
             "phase": "🧭 自动分流：多目标/多动作 → Agent",
             "answer": _auto_reason,
-        }]
+        })
 
     # （这里曾经有一道"问答栏不许办待办"的拦截：学生在校园问答里说删/改/标记完成，
     #  系统只回一句『这件事要在「我的日程」里办哦』+ 一颗跳转按钮。）
