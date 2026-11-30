@@ -117,6 +117,7 @@ from app.modules.planner import (
     render_todo_remove_list,
     render_todo_done_list,
     rescue_proposal_from_reply,
+    rescue_todo_action_from_reply,   # 只口头问「确定要删吗」却没挂卡 → 按库里那条补提案
     looks_like_tool_echo,
     textual_tool_card,
     resolve_todo_remove,
@@ -1175,6 +1176,18 @@ def _aux_candidates(options: list) -> tuple:
             if isinstance(todos, list) and todos:
                 return todos, o.get("kind")
     return [], ""
+
+
+def _action_card_answer(prop: dict) -> str:
+    """补挂出删/完成确认条时那句回话（先说清删/完成的是哪一条，再让他点）。"""
+    summary = (prop.get("summary")
+               or f"{prop.get('title', '待办')}｜{prop.get('date', '')}"
+                  f"{prop.get('start', '')}-{prop.get('end', '')}")
+    if prop.get("kind") == "todo_done":
+        return (f"✅ 要标记完成的是这一条：{summary}。\n"
+                "确认条就在下面，点【确认完成】我才改状态；回一句「确认」也一样。")
+    return (f"🗑️ 要删的是这一条：{summary}。\n"
+            "确认条就在下面，点【确认删除】我才删；回一句「确认」也一样。")
 
 
 def _candidates_answer(candidates: list, kind: str = "") -> str:
@@ -2395,6 +2408,14 @@ async def _run_agent_loop(*, module_key, session_id, message, prompt, tools,
         #   空档检查、周期否决一道不少 —— "打成字"和"真调用"结果必须一致）；
         #   ② 无论执行得出执行不出，**那段文本都不许回显给学生**（换成系统话术）。
         _aux_cands, _aux_kind = _aux_candidates(model_opts)
+        # ★ 模型只口头问「确定要删/标记吗」却没挂卡（真机原话：「你确定要删掉它吗？」）。
+        #   这句话不自称"已挂出"，`claims_proposal_sent` 认不出来；学生回「确认」时
+        #   暂存里又没卡，整条链就断了。这里按**模型点全的那条**去库里核对，
+        #   核对上就把确认条补出来（核对不上就不猜，走下面的纠正）。
+        #   不看 `_card_intent`：真机那句用的是「代办」（笔误），规则层认不出"删"。
+        _action_resc = (None if _aux_cands else
+                        (rescue_todo_action_from_reply(result["answer"], "remove")
+                         or rescue_todo_action_from_reply(result["answer"], "done")))
         # ★ 工具只回了候选清单（命中多条）→ 这一轮**没有卡**，模型那句
         #   "确认条已经挂出来了"是假话。这时别拿"要加什么"的纠正去接删待办：
         #   把候选清单原样念清楚，等学生点名（下一句由系统解析，不再交给模型）。
@@ -2405,6 +2426,32 @@ async def _run_agent_loop(*, module_key, session_id, message, prompt, tools,
                 "phase": "🛟 工具只回了候选清单（没出卡）→ 把清单念清楚，等学生点名",
                 "answer": f"候选 {len(_aux_cands)} 条",
             }]
+        elif _action_resc is not None:
+            if _action_resc.get("status") == "ok":
+                _prop = _action_resc["proposal"]
+                model_opts = [_prop]
+                save_pending(session_id, [_prop])
+                final_answer = _action_card_answer(_prop)
+                final_trace = list(result.get("trace") or []) + [{
+                    "step": 1,
+                    "phase": "🛟 它只口头问'确定要删/标记吗'没挂卡 → 系统按库里那条把确认条补出来",
+                    "answer": _prop.get("summary", ""),
+                }]
+            else:
+                _ak = _action_resc.get("kind") or "remove"
+                _todos = _action_resc.get("todos") or []
+                _aux2 = ("todo_remove_candidates" if _ak == "remove"
+                         else "todo_done_candidates")
+                _card = {"kind": _aux2, "todos": _todos,
+                         "summary": "待删候选" if _ak == "remove" else "待标记候选"}
+                model_opts = [_card]
+                save_pending(session_id, [_card])
+                final_answer = _candidates_answer(_todos, _aux2)
+                final_trace = list(result.get("trace") or []) + [{
+                    "step": 1,
+                    "phase": "🛟 它只口头问'确定要删/标记吗'但点到了多条 → 列清单等他点名",
+                    "answer": f"候选 {len(_todos)} 条",
+                }]
         elif looks_like_tool_echo(result["answer"] or ""):
             echoed = textual_tool_card(result["answer"])
             if echoed is not None:
@@ -2946,6 +2993,53 @@ async def _chat_impl(req: Request, meta: dict, emit=None):
         #    页面上找删除按钮——那里根本没有入口。这里把执行权收归系统，学生点头即写入。
         # 不按模块卡死：确认卡就渲染在同一条聊天里，学生不管当前切到哪个面板、
         # 路由把这句分去哪个模块（实测"确认"常被分到 FAQ），点头就是点头，该执行就执行。
+        # ★ 学生回「确认」、可暂存里没有卡：上一句如果只是口头问"确定要删吗"，
+        #   就从那句话里把待办认回来、把卡补挂出来（**不直接删**——先让他看见删哪条）。
+        #   这一步专治「模型只口头问、学生回确认、暂存里没卡、又掉回模型」那条断链。
+        if is_confirmation(message) and not peek_pending(session_id):
+            _last_bot = _last_bot_message(session_id)
+            _resc = (rescue_todo_action_from_reply(_last_bot, "remove")
+                     or rescue_todo_action_from_reply(_last_bot, "done"))
+            if _resc is not None:
+                if _resc.get("status") == "ok":
+                    _prop = _resc["proposal"]
+                    save_pending(session_id, [_prop])
+                    append_conversation(session_id, "user", message)
+                    append_conversation(session_id, "assistant",
+                                        f"确认条补挂：{_prop.get('summary', '')}")
+                    return {
+                        "module": "planner",
+                        "session_id": session_id,
+                        "answer": ("⚠️ 上一轮我只口头问了你，没把确认条挂出来——现在补上了：\n\n"
+                                   + _action_card_answer(_prop)
+                                   + "\n（你刚说的「确认」我先没执行：点一下这张条我才动。）"),
+                        "trace": [{"step": 1,
+                                   "phase": "🛟 回确认时暂存里没卡 → 从上一句认回待办、补挂确认条",
+                                   "answer": _prop.get("summary", "")}],
+                        "options": [_prop],
+                        "awaiting_choice": True,
+                    }
+                _todos = _resc.get("todos") or []
+                _ak = _resc.get("kind") or "remove"
+                _aux2 = ("todo_remove_candidates" if _ak == "remove"
+                         else "todo_done_candidates")
+                _card = {"kind": _aux2, "todos": _todos,
+                         "summary": "待删候选" if _ak == "remove" else "待标记候选"}
+                save_pending(session_id, [_card])
+                append_conversation(session_id, "user", message)
+                append_conversation(session_id, "assistant",
+                                    "删待办缺细节" if _ak == "remove" else "标记完成缺细节")
+                return {
+                    "module": "planner",
+                    "session_id": session_id,
+                    "answer": _candidates_answer(_todos, _aux2),
+                    "trace": [{"step": 1,
+                               "phase": "🛟 回确认时没卡、上一句点了多条 → 列清单等他点名",
+                               "answer": f"候选 {len(_todos)} 条"}],
+                    "options": [_card],
+                    "awaiting_choice": False,
+                }
+
         if is_confirmation(message) and peek_pending(session_id):
             from app.modules.planner import apply_pending_timetable_change
             # 待办确认：学生回一句"确认"，把上一轮那张待办确认卡真正写进日程。
