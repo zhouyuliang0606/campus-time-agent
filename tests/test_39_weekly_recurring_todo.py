@@ -124,8 +124,8 @@ def batch_c_store_model():
                 and wk.get("done_dates") == [], wk)
         c.check("本周日算出现", S.todo_occurs_on(wk, _sun(0)))
         c.check("下周日也算出现", S.todo_occurs_on(wk, _sun(1)))
-        c.check("周六不算出现", not S.todo_occurs_on(wk, _sun(0)[:-1] + "6")
-                or S.iso_weekday_of(_sun(0)[:-1] + "6") != 7)
+        sat = (datetime.date.fromisoformat(_sun(0)) - datetime.timedelta(days=1)).isoformat()
+        c.check("周六不算出现", not S.todo_occurs_on(wk, sat), sat)
         past = (datetime.date.fromisoformat(_sun(0)) - datetime.timedelta(days=7)).isoformat()
         c.check("锚点之前不算出现（不把过去的周补出来）", not S.todo_occurs_on(wk, past), past)
         got = [t["id"] for t in S.list_todos(_sun(1))]
