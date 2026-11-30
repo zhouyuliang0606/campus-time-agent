@@ -20,7 +20,7 @@
     }
     .persona .left { flex: 1; }
     .persona .nm { font-size: 15px; font-weight: 600; }
-    .persona .rl { font-size: 13px; color: #6a7388; margin: 2px 0 6px; }
+    .persona .rl { font-size: 13px; color: #5d6678; margin: 2px 0 6px; }
     .persona .tm { font-size: 12px; color: #4a5366; }
     .persona .tm div { margin: 3px 0; }
     .persona .tm b { color: #147831; }
@@ -29,9 +29,9 @@
       border-radius: 8px; padding: 6px 12px; font-size: 12px; cursor: pointer; white-space: nowrap;
     }
     .refresh:hover { background: #e8f3ec; }
-    .persona a { font-size: 12px; color: #6a7388; display: inline-block; margin-top: 6px; }
+    .persona a { font-size: 12px; color: #5d6678; display: inline-block; margin-top: 6px; }
 
-    .hint { font-size: 13px; color: #6a7388; margin: 14px 2px 6px; }
+    .hint { font-size: 13px; color: #5d6678; margin: 14px 2px 6px; }
     .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
     .chip {
       display: inline-flex; align-items: center; gap: 6px;
@@ -39,7 +39,7 @@
       padding: 6px 12px; font-size: 13px; cursor: pointer; color: #147831;
     }
     .chip:hover { background: #e8f3ec; }
-    .chip.warn { color: #e08c2a; border-color: #f3d9b0; }
+    .chip.warn { color: #a15c00; border-color: #f3d9b0; }
     .chip.warn:hover { background: #fff7ec; }
 
     #log {
@@ -50,7 +50,7 @@
       box-shadow: 0 4px 16px rgba(40,60,120,.08);
     }
     .msg { margin: 10px 0; }
-    .msg .who { font-size: 12px; color: #8a93a6; margin-bottom: 3px; }
+    .msg .who { font-size: 12px; color: #5d6678; margin-bottom: 3px; }
     .msg .bubble {
       display: inline-block; padding: 10px 14px; border-radius: 12px;
       line-height: 1.55; white-space: pre-wrap; max-width: 92%;
@@ -59,7 +59,7 @@
     .bot .bubble { background: #f0f3fa; color: #182230; border-bottom-left-radius: 2px; }
     .sys .bubble { background: #fff7e6; color: #8a6d3b; border: 1px dashed #ffd591; font-size: 13px; }
     .trace {
-      margin-top: 6px; font-size: 12px; color: #6a7388;
+      margin-top: 6px; font-size: 12px; color: #5d6678;
       background: #fafbff; border: 1px dashed #d5e0d8; border-radius: 8px;
       padding: 8px 10px; white-space: pre-wrap;
     }
@@ -83,19 +83,19 @@
     /* 待处理问题（学生报的快递/外卖问题流到驿站，#18 单子 2） */
     .wo { background: #fff; border: 1px solid #e6ebf5; border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
     .woHead { font-size: 14px; font-weight: 600; color: #182230; }
-    .woHead .cnt { font-weight: 400; color: #6a7388; font-size: 12px; margin-left: 6px; }
+    .woHead .cnt { font-weight: 400; color: #5d6678; font-size: 12px; margin-left: 6px; }
     .woItem { display: flex; gap: 10px; align-items: flex-start; border-top: 1px dashed #e6ebf5; padding: 9px 0; font-size: 13px; }
     .woItem .body { flex: 1; }
     .woItem .kind { font-weight: 600; }
-    .woItem .meta { color: #8a93a5; font-size: 11px; margin-top: 2px; }
+    .woItem .meta { color: #5d6678; font-size: 11px; margin-top: 2px; }
     /* 归属（#37）：驿站看的就是"该找谁"，这一枚标记比编号有用；老单显示「未登记」 */
     .woItem .who { margin-right: 6px; color: #147831; }
     .woItem .st { font-size: 11px; border-radius: 6px; padding: 1px 6px; background: #fff1f0; color: #cf1322; }
-    .woItem .st.doing { background: #fff7e6; color: #d46b08; }
-    .woItem .st.done { background: #f6ffed; color: #389e0d; }
+    .woItem .st.doing { background: #fff7e6; color: #a15c00; }
+    .woItem .st.done { background: #f6ffed; color: #256b3a; }
     .woItem button { border: 1px solid #d5e0d8; background: #fff; color: #147831; border-radius: 7px; font-size: 11px; padding: 3px 8px; cursor: pointer; }
     .woItem button:hover { background: #e8f3ec; }
-    .woEmpty { color: #8a93a5; font-size: 12px; padding-top: 8px; }
+    .woEmpty { color: #5d6678; font-size: 12px; padding-top: 8px; }
     /* 低代码新增服务（#18 单子 3） */
     .svcAdd { display: flex; gap: 8px; margin-top: 10px; }
     .svcAdd input { flex: 1; padding: 9px 11px; border: 1px solid #d5e0d8; border-radius: 9px; font-size: 13px; }
@@ -104,12 +104,12 @@
     .svc { border-top: 1px dashed #e6ebf5; padding: 9px 0; font-size: 13px; }
     .svc .nm { font-weight: 600; }
     .svc .pill { display: inline-block; font-size: 11px; background: #e8f3ec; color: #147831; border-radius: 6px; padding: 1px 6px; margin: 0 4px 3px 0; }
-    .svc .tb { font-size: 11px; color: #8a93a5; }
+    .svc .tb { font-size: 11px; color: #5d6678; }
     /* 学生登记条目：这是店员要照着办的活，不是这块卡的附属说明 ——
        原来比表单还小一档（12px + 灰），录屏和打印都看不清（2026-10-21 用户真机：「太小了」）。
        改成与表单同档 13px，只把**计数那一行**留在灰一档，正文行颜色压到近黑。 */
     .svc .recs { margin-top: 8px; font-size: 13px; color: #2f3846; }
-    .svc .recHead { color: #8a93a5; margin-bottom: 2px; font-size: 12px; }
+    .svc .recHead { color: #5d6678; margin-bottom: 2px; font-size: 12px; }
     .svc .recRow {
       background: #fafbff; border: 1px dashed #e6ebf5; border-radius: 7px;
       padding: 6px 9px; margin-bottom: 4px; line-height: 1.55;
@@ -118,7 +118,7 @@
     .svc form { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
     .svc form input { padding: 6px 8px; border: 1px solid #d5e0d8; border-radius: 7px; font-size: 12px; width: 150px; }
     .svc form button { padding: 6px 12px; border: none; border-radius: 7px; background: #147831; color: #fff; font-size: 12px; cursor: pointer; }
-    .svc .last { font-size: 12px; color: #389e0d; margin-top: 5px; }
+    .svc .last { font-size: 12px; color: #256b3a; margin-top: 5px; }
 
     /* ============ 三栏外壳（抄 student.html 的结构与命名，配色走驿站青绿，不抄它那套蓝） ============ */
     .shell { display: flex; height: 100vh; overflow: hidden; }
@@ -149,7 +149,7 @@
       background: #fff1f0; color: #cf1322; border-radius: 9px; padding: 0 7px;
     }
     .sb-num.show { display: inline-block; }
-    .sb-foot { margin-top: auto; font-size: 11px; color: #aab1c2; padding-left: 6px; }
+    .sb-foot { margin-top: auto; font-size: 11px; color: #5d6678; padding-left: 6px; }
 
     .main { flex: 1; display: flex; flex-direction: column; min-width: 0; height: 100vh; }
     .topbar {
@@ -192,7 +192,7 @@
     .dlg-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
     .dlg-btn { border: none; border-radius: 9px; padding: 9px 16px; font-size: 13px; cursor: pointer; }
     .dlg-btn.ghost { background: #f0f3fa; color: #4a5366; }
-    .dlg-btn.danger { background: #e24b4a; color: #fff; }
+    .dlg-btn.danger { background: #c62828; color: #fff; }
 
     /* 窄屏（笔记本演示也可能被窗口挤）：侧栏收成 64px 只留图标，抄 student.html 的做法。
        ⚠️ 收文字那一句必须**放过角标**：`.sb-item span:not(.ico)` 的特异度(0,2,1)比 `.sb-num.show`(0,2,0)高，
@@ -610,7 +610,7 @@
       if (!n) return null;                     // 一条都没收起就不挂这行（挂个「已处理 0 条」是噪音）
       const line = document.createElement("div");
       line.textContent = `🗄 已处理 ${n} 条（点开查看，台账里没动）`;
-      line.style.cssText = "cursor:pointer;color:#8a93a6;font-size:12px;margin:8px 0;";
+      line.style.cssText = "cursor:pointer;color:#5d6678;font-size:12px;margin:8px 0;";
       const pane = document.createElement("div");
       pane.style.display = "none";
       line.addEventListener("click", () => {
