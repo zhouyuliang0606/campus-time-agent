@@ -76,6 +76,7 @@
 
 - [`2026-11-30-white-green-and-trace.md`](2026-11-30-white-green-and-trace.md) — 不引框架的设计系统统一；轨迹语言化；设置面板精简；Key 不入库。
 - [`2026-11-30-live-test-deepseek.md`](2026-11-30-live-test-deepseek.md) — 真机 27 场景：结果、预期差距、自动判据误伤；Key 测后移除。
+- [`2026-11-30-light-contrast-fix.md`](2026-11-30-light-contrast-fix.md) — 浅色档可读性：深色玻璃的浅字回正；浏览器对比度审计 0 项失败（#124 / #125）。
 
 ## 文件清单
 
