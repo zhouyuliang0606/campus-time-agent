@@ -83,8 +83,9 @@
 
 ## 六、注意
 
-- **PR 只开不合**。`origin/master` 落后本地 master 24 个 #127 提交，PR 目前显示 39 个提交；
-  要只显示本次 15 个，需要先把本地 master 快进推上去（未做，等点头）。
+- **PR 只开不合**。写这份快照时 `origin/master` 还落后本地 master 24 个 #127 提交、PR 显示 39 个提交；
+  **收尾时已快进推上去，两边同为 `1cdefc0`**（本地 `rev-list origin/master..HEAD` = 0，远端
+  `ls-remote` 复核一致），PR 已缩到本次的提交。
 - 本机重启环境有个坑：`NO_PROXY` 里带 `[::1]` 会让 httpx 报 `Invalid port: ':1]'`，
   模型调用全挂。重启脚本已把它换成 `localhost,127.0.0.1`。
 - 上游可选（本次没做）：`propose_todo_remove/done` 的 schema 再加 `start`；
