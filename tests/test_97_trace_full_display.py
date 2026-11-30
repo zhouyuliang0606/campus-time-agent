@@ -144,8 +144,11 @@ def batch_e_engine():
     emits = [n for n in ast.walk(fn)
              if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute)
              and n.func.attr == "_trace"]
-    c.check("E8 `run` 里 `_trace` 调用点仍是**四处**（本单是把其中一处搬了位置，不是新造第五个出口）",
-            len(emits) == 4, str(len(emits)))
+    # ★ #127/A4：四处 → **五处**。新增的是「🔁 重复调用已跳过」——
+    #   它不是新造一条业务出口，而是把"同一工具同参数第二次不执行"这件事记进轨迹；
+    #   不记的话学生只看到它又"调用工具"了一次、结果却凭空变了。原四处一个没少。
+    c.check("E8 `run` 里 `_trace` 调用点现在是**五处**（#86 搬了一处；#127/A4 新增「重复调用已跳过」）",
+            len(emits) == 5, str(len(emits)))
     think_emits = [n for n in emits if THINK in ast.unparse(n)]
     ask = [n for n in ast.walk(fn)
            if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute)

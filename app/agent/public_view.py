@@ -169,6 +169,17 @@ def _tool_summary(tool_name, obj, result):
         return "在资料里查到了相关段落" + (f"（共 {n} 段）" if n else "")
     if tool_name == "propose_timetable_change":
         return "准备好了「确认修改」卡，等你点确认"
+    if tool_name == "propose_todos_batch":
+        # #127/A7：一句话多件不同的事 → 一张批量卡。成功/失败都只念一句人话，
+        # 不把 error/hint 里那些"教模型下一步"的字端给学生。
+        if isinstance(obj, dict):
+            prop = obj.get("__proposal__")
+            if isinstance(prop, dict):
+                n = len(prop.get("items") or [])
+                return f"准备好了 {n} 条待办的批量确认卡，等你勾选"
+            if obj.get("error"):
+                return "这一批没能定下时间，已如实说明"
+        return "准备好了批量待办确认卡"
     return None
 
 

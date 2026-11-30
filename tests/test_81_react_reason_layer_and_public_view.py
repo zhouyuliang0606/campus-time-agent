@@ -250,13 +250,17 @@ def batch_a_shape():
     c.check("A5 `reasons` 每条都不占轮次（`step: 0`）且档名统一是 🧭 判定 —— "
             "占轮次就会把引擎那三步的编号顶歪",
             '"step": 0, "phase": "🧭 判定"' in main_src)
+    # ★ #127/A4：回灌给模型的那一路从 `str(result)` 变成 `tool_content`——
+    #   它仍是**原文**（只对超过 4k 的结果做 head+tail 截断），不是 `public_view`。
+    #   判据随之改成"模型那份不是 public_view、且截断函数不是脱敏函数"。
     c.check("A6 引擎里 `public_view` 只出现在 trace 那一处；回灌给模型的那一路仍是原文 "
-            "`content: str(result)`（§〇①：单据说改两处是错的，改两处就把循环改坏了）",
+            "（`tool_content` = 原文/4k 截断，不是 public_view；§〇①：改两处就把循环改坏了）",
             eng.count("public_view(fn_name, result)") == 1
-            and '"content": str(result),' in eng
-            and "public_view" not in eng.split('"content": str(result)')[0].split("messages.append")[-1])
+            and '"content": tool_content,' in eng
+            and "tool_content = _clip_tool_result(result)" in eng
+            and "public_view" not in eng.split('"content": tool_content')[0].split("messages.append")[-1])
     c.check("A7 原始 600 字**只进服务端日志**，而且过 DEBUG 闸（塞进 trace 等于把内脏又送到浏览器）",
-            'if DEBUG:' in eng and 'print(f"[tool-raw] {fn_name}: {str(result)[:600]}")' in eng
+            'if DEBUG:' in eng and 'print(f"[tool-raw] {fn_name}: {tool_content[:600]}")' in eng
             and '"result": str(result)[:600]' not in eng)
     c.check("A8 不碰思维链：全项目没有 `reasoning_content`（§六.1：不上 reasoner，CoT 不可复现）",
             "reasoning_content" not in eng
