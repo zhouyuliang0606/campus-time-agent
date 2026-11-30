@@ -230,3 +230,58 @@ Agent 调 **一次**：
 - 不重构 28 个确定性分支、不合并四层判官、不改写库权限；
 - 不做确定性兜底（D1），除非真模型 10 次测试低于 8 次；
 - 不一次性提交全部改动：每笔提交前跑对应测试，提交后记录 hash。
+
+---
+
+## 九、施工结果（2026-11-30 夜）
+
+**状态：低风险子集已落地，全量 6125 项 / 0 失败（118 批）。**
+
+### 9.1 提交清单（实际 hash）
+
+| # | 提交 | 内容 |
+| --- | --- | --- |
+| 1 | `2117ace` | docs(#127) 本快照 |
+| 2 | `6bc1ddf` | feat(#127) A7 批量待办卡 propose_todos_batch |
+| 3 | `177865e` | feat(#127) B7 Agent 自动分流 |
+| 4 | `afa3e9f` | feat(#127) A5 分类层 JSON mode |
+| 5 | `2fb01fd` | fix(#127) B7 reasons 用 append，保持 test_81 A3 计数口径 |
+| 6 | `b0e8a07` | feat(#127) A4 引擎去重与结果截断 |
+| 7 | `cbe46e7` | feat(#127) A2 提案工具 schema 硬约束 |
+| 8 | `cd83cfb` | feat(#127) A1 options/courses 真数组 |
+| 9 | `e01bdf3` | fix(#127) B8 早上时段 08:00 起 |
+| 10 | `d052e28` | test(#127) 同步 B7/A4 后的三处护栏口径 |
+
+### 9.2 新增护栏
+
+| 文件 | 项数 | 守什么 |
+| --- | --- | --- |
+| `tests/test_119_todos_batch.py` | 17 | 一句话多件事 → 一张批量卡；两条都写；一条坏整批拒 |
+| `tests/test_120_agent_auto_routing.py` | 16 | 多目标走 Agent、简单句走快路、显式开关仍全走 |
+| `tests/test_121_classify_json_mode.py` | 11 | JSON mode 透传、旧桩不被硬塞、上游不支持时回退 |
+| `tests/test_122_engine_guardrails.py` | 11 | 同参数第二次跳过、错误可重试一次、4k 截断、提案先解析 |
+| `tests/test_123_tool_schema_constraints.py` | 20 | enum / min-max / pattern / additionalProperties |
+| `tests/test_124_options_courses_arrays.py` | 15 | 新数组/旧字符串/新优先、引擎两种形状都认 |
+| `tests/test_125_morning_window.py` | 4 | 「早上」08:00 起、「下午」原口径不动 |
+
+### 9.3 与施工计划的偏离（都按实测登记）
+
+1. **A7 工具计数**：`planner.build_tools()` 13 → 14；`test_82` 的 planner 挂载数 26 → 27。
+   两处都写明了新出口是 `propose_todos_batch`（只读、只出卡），不是放宽判据。
+2. **A4 改变了回灌文本**：`content: str(result)` → `content: tool_content`，
+   `tool_content` 仍是原文（只对 >4k 做 head+tail），不是 `public_view`；
+   `test_81` A6/A7 的判据随之改成"模型那份不是 public_view、且截断函数不是脱敏函数"。
+3. **`_trace` 出口 4 → 5**：新增「🔁 重复调用已跳过」；`test_97` E8、`test_79` E→A9 已登记。
+4. **短路开关 `_agent_mode` → `_use_agent`**：`test_61` 调用点名分、`test_82` A12、
+   `test_83` 短路块判据都改成认 `_use_agent`；三个操作数与位置次序一条没放松。
+5. **B8 的「下午」档**：代码原口径是 12:00 起手，不是 14:00；`test_125` 按实测改成 12:00。
+
+### 9.4 还没做的验证
+
+- **真模型 10 次原话测试没跑**：本机没有可用 Key（全量日志里是"还没配置大模型密钥"）。
+  目前用假模型端到端证明了"一次 `propose_todos_batch` → 一张卡两条 → `/api/todos/items_add` 两条都写"。
+  演示前请在配了 Key 的机器上跑 10 次原话：
+  「帮我周末加两个代办，一个周六早上去图书馆，一个周日去健身房」。
+  **≥8 次出批量卡** = 达标；低于 8 次再回来讨论 D1（确定性兜底）。
+- A3（全量工具返回值结构化）、A6（强制 tool_choice）按计划放赛后；
+  A6 若要做，先补"强制调用也可能逼出错误工具"的对照用例。
