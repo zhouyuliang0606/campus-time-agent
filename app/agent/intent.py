@@ -560,6 +560,10 @@ confidence 是你对自己判断的把握（0~1）。"""
 CLASSIFY_TIMEOUT = 6.0
 CLASSIFY_MAX_TOKENS = 128
 
+# #127/A5：判定层优先用 JSON mode；上游不认（部分学生自带的地址）就关掉，
+# 退回"纯提示词 + 正则抠 JSON"的老路。进程级记住，别每句都先撞一次 400。
+_JSON_MODE_BROKEN = False
+
 
 async def classify_with_llm(text: str, history: list | None = None,
                             override: dict | None = None,
@@ -602,15 +606,29 @@ async def classify_with_llm(text: str, history: list | None = None,
     if not any(m["content"] == t for m in msgs[1:] if m["role"] == "user"):
         msgs.append({"role": "user", "content": t})
 
+    global _JSON_MODE_BROKEN
+    rf = None if _JSON_MODE_BROKEN else {"type": "json_object"}
     try:
         # 判定这一层拿不到任何写库接口，所以"超时"不需要任何保证一致性：
         # 超时与"模型挂了"走同一条路 —— 抛出来被下面 `except Exception` 兜住 → 回 None。
         reply = await asyncio.wait_for(
-            gateway.chat(msgs, override=override, max_tokens=CLASSIFY_MAX_TOKENS),
+            gateway.chat(msgs, override=override, max_tokens=CLASSIFY_MAX_TOKENS,
+                         response_format=rf),
             timeout=CLASSIFY_TIMEOUT,
         )
-    except Exception:
-        return None
+    except Exception as e:
+        # 上游不认 response_format（部分学生自带地址）→ 关掉它，退回老路再问一次。
+        # 只对"上游/格式"两类重试；auth / 超时 / 限流重试也是同一个结果，直接放弃。
+        if rf is None or getattr(e, "kind", "") not in ("upstream", "bad_format"):
+            return None
+        _JSON_MODE_BROKEN = True
+        try:
+            reply = await asyncio.wait_for(
+                gateway.chat(msgs, override=override, max_tokens=CLASSIFY_MAX_TOKENS),
+                timeout=CLASSIFY_TIMEOUT,
+            )
+        except Exception:
+            return None
 
     raw = (reply or {}).get("content", "") if isinstance(reply, dict) else str(reply)
     m = re.search(r"\{[^{}]*\}", raw or "")

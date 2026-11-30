@@ -13,6 +13,7 @@
   - **记账失败绝不能影响对话**（try/finally 里记，store 那边再兜一层）；
   - **标准化失败只告警，不改行为**（原样往上抛，上层该怎么走还怎么走）。
 """
+import inspect
 import json
 import time
 import uuid
@@ -143,6 +144,21 @@ def normalize_message(message) -> dict:
         return message
 
 
+def _accepts_kwarg(fn, name: str) -> bool:
+    """这个客户端接不接受某个关键字参数（人话：老桩没有它，就别硬塞）。
+
+    为什么要有它：`response_format` 是 #127/A5 新加的，而全仓几十个测试桩的
+    `chat()` 签名还停在旧版。网关直接传就会 TypeError，被判定层吞成"没答"——
+    比不启用 JSON mode 难查得多。真客户端（`DeepSeekClient`）签名里有它；
+    带 `**kwargs` 的桩也认。看不出来就按"不支持"处理（退回老路，行为不倒退）。
+    """
+    try:
+        params = inspect.signature(fn).parameters
+    except (TypeError, ValueError):
+        return False
+    return name in params or any(p.kind == p.VAR_KEYWORD for p in params.values())
+
+
 # ============ 二、用量换算 ============
 
 def _tokens(usage) -> tuple[int, int, int]:
@@ -236,6 +252,7 @@ class ModelGateway:
         tool_choice: str = "auto",
         override: dict | None = None,
         max_tokens: int | None = None,
+        response_format: dict | None = None,
     ) -> dict:
         """发一次对话，返回标准化后的消息；无论成功失败都记一笔账。
 
@@ -250,8 +267,11 @@ class ModelGateway:
         err = ""
         p = c = t = 0
         try:
-            msg = await client.chat(messages, tools=tools, tool_choice=tool_choice,
-                                    override=ov, max_tokens=max_tokens)
+            kwargs = {"tools": tools, "tool_choice": tool_choice,
+                      "override": ov, "max_tokens": max_tokens}
+            if response_format is not None and _accepts_kwarg(client.chat, "response_format"):
+                kwargs["response_format"] = response_format
+            msg = await client.chat(messages, **kwargs)
             # 立刻取用量：这两行之间不能有 await，否则并发下会读到别人的数字。
             usage = getattr(client, "last_usage", None)
             model = getattr(client, "last_model", "") or model or "unknown"
@@ -399,6 +419,7 @@ async def chat(
     override: dict | None = None,
     client=None,
     max_tokens: int | None = None,
+    response_format: dict | None = None,
 ) -> dict:
     """一次性调用的便捷入口（人话：不想自己 new 网关时用这个）。
 
@@ -406,7 +427,8 @@ async def chat(
     """
     gw = ModelGateway(user=user, override=override, client=client)
     return await gw.chat(messages, tools=tools, tool_choice=tool_choice,
-                         override=override, max_tokens=max_tokens)
+                         override=override, max_tokens=max_tokens,
+                         response_format=response_format)
 
 
 async def stream(
