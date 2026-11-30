@@ -266,7 +266,8 @@ def _patch():
         return {"api_key": "test-key", "base_url": "http://x", "model": "m"}
 
     async def sentinel(*, module_key=None, session_id=None, message=None, prompt=None,
-                       tools=None, persona_key=None, model_config=None, emit=None):
+                       tools=None, persona_key=None, model_config=None, emit=None,
+                       done_claim=None):
         box["seen"].append({"module": module_key,
                             "tools": sorted(tools) if isinstance(tools, dict) else []})
         return {"module": module_key, "session_id": session_id, "answer": "【哨兵】",

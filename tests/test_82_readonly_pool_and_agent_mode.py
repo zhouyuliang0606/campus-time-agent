@@ -262,8 +262,11 @@ def batch_a_shape():
             "这里只管形状，所以既不会因为合法新增而假红，也不会放过任何一处走样",
             len(calls) >= 3 and len(set(kwsets)) == 1, f"{[sorted(k) for k in kwsets]}")
     need = {"module_key", "session_id", "message", "prompt", "tools", "persona_key",
-            "model_config", "emit"}
-    c.check("A17 传进去的就那 8 个（单子量的那个数；多一个就是剪早了/剪晚了）",
+            "model_config", "emit",
+            # #128：把判定层已经算好的「标记完成」结论递进引擎，出口纠正话术才不用再判一次
+            # （test_43 钉着 `wants_done_todo` 只许出现一处）。
+            "done_claim"}
+    c.check("A17 传进去的就那 9 个（#128 起多一个 `done_claim`；再多一个就是剪早了/剪晚了）",
             bool(kwsets) and kwsets[0] == frozenset(need), sorted(kwsets[0]) if kwsets else "无调用点")
     c.check("A18 写侧挂载判据一个字没动（本单不动它；`if not _station_surface and _schedule_tools_allowed(` 仍恰好 1 处）",
             code.count("if not _station_surface and _schedule_tools_allowed(") == 1, "")

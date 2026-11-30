@@ -106,6 +106,7 @@ from app.modules.planner import (
     span_only_proposal,
     mode_to_card,
     claims_proposal_sent,
+    clock_candidates,                # 「8点那一条」：按起点对上候选清单里的哪几条
     missing_thing_of,
     is_time_ask,                     # 42-A：「啥时候放假」这一族的时间问句形状
     _name_match as _planner_name_match,
@@ -955,14 +956,38 @@ def _rescue_answer(card: dict) -> str:
     )
 
 
-def _no_card_answer() -> str:
+def _no_card_answer(message: str = "", intent: str = "") -> str:
     """卡补不出来、可它已经对学生说"已提交/已加入"了 → 如实纠正。
 
     为什么这句不能留：学生看完就去等了，而库里一条都没有。
     「嘴上说写好了」是我们从 `ai-logs/13` 一路修到现在的老毛病，
     到这一版连"过去式"都出来了（实测原话：「已提交，等系统入库后周一待办里
     就会多出「游泳 16:00~17:30」这一条。」——**什么都没挂、什么都没写**）。
+
+    ⚠️ 话术必须跟着**这句在办什么**走：默认（空参/加待办）保持原来那一份
+       （老调用点和 test_94 都按它钉着）；删/标记完成时不能再说"要加什么、
+       点【确认加入】"——学生明明在删，听见"加"只会更懵。
     """
+    msg = message or ""
+    if not intent:
+        # 只在这里判"删"：标记完成那份结论由调用方用 `_done_claim` 递进来
+        # （test_43 钉着 `wants_done_todo` 在 main.py 只许出现一处，别在这里再算一次）。
+        intent = ("remove" if (wants_remove_todo(msg) or wants_remove_todo_loose(msg))
+                  else "add")
+    if intent == "remove":
+        return (
+            "⚠️ 先纠正一下：我这边**没有挂出确认条**，也**没有删掉任何东西**——"
+            "刚才那句「已经删了 / 已经提交」不作数，是我说错了，别等它。\n\n"
+            "你再说一遍要删哪一条（比如「删掉周六 8 点去图书馆」），我重新出删除确认条；\n"
+            "**点【确认删除】、或者回一句「确认」**才会真的删。"
+        )
+    if intent == "done":
+        return (
+            "⚠️ 先纠正一下：我这边**没有挂出确认条**，也**没有改任何状态**——"
+            "刚才那句「已经标记完成 / 已经提交」不作数，是我说错了，别等它。\n\n"
+            "你再说一遍要标记哪一条（比如「把周六 8 点去图书馆标记完成」），我重新出确认条；\n"
+            "**点【确认完成】、或者回一句「确认」**才会真的改。"
+        )
     return (
         "⚠️ 先纠正一下：我这边**没有挂出确认条**，也**没有写进日程**——"
         "刚才那句「已经提交 / 已经加入」不作数，是我说错了，别等它。\n\n"
@@ -1118,6 +1143,51 @@ def _any_pending(session_id: str) -> bool:
         _pending_todo_remove_batch, _pending_todo_done_batch, _pending_todo_slots,
         _pending_todo_add_batch, _pending_todo_mode,          # ← #62 补上的那条
     ))
+
+
+def _real_card_options(options: list) -> list:
+    """只留**真卡**（候选清单是 aux，学生没有可点的东西）。"""
+    return [o for o in (options or [])
+            if isinstance(o, dict) and o.get("kind") not in _PENDING_AUX_KINDS]
+
+
+def _holding_choice(session_id: str) -> bool:
+    """这个会话是不是在等学生**点名**（人话：有卡，或刚列过候选清单）。
+
+    与 `_any_pending` 的分工：那份只认**卡**（候选清单不是卡，#59 的口径，test_83
+    写死了）；而 Agent 模式短路要问的是"这句话是不是在回答上一轮"——候选清单
+    同样是上一轮留下的问题。少了这一维，学生回「8点那一条」会被交给模型，
+    模型手里没有清单（只有聊天文字），只能重新查一遍；查回来还是两条，
+    于是又"命中多条"、又编一句"卡已挂出"。
+    """
+    return (_any_pending(session_id)
+            or bool(_pending_remove_candidates(session_id))
+            or bool(_pending_todo_done_candidates(session_id))
+            or bool(_pending_retime_list(session_id)[0]))
+
+
+def _aux_candidates(options: list) -> tuple:
+    """从本轮 options 里取"候选清单"（aux），返回 `(todos, kind)`；没有就 `([], "")`。"""
+    for o in reversed(options or []):
+        if isinstance(o, dict) and o.get("kind") in ("todo_remove_candidates",
+                                                     "todo_done_candidates"):
+            todos = o.get("todos")
+            if isinstance(todos, list) and todos:
+                return todos, o.get("kind")
+    return [], ""
+
+
+def _candidates_answer(candidates: list, kind: str = "") -> str:
+    """工具只回了候选清单时，替模型把清单念清楚（人话：别让它说"卡已挂出"）。"""
+    if kind == "todo_done_candidates":
+        return ("⚠️ 我这边还没挂出确认条——你要标记完成的是下面哪一条？\n\n"
+                f"{render_todo_done_list(candidates)}\n\n"
+                "回我名字或序号（比如「第二条」），我再把确认条挂出来；"
+                "你点头之前状态一个字都不会改。")
+    return ("⚠️ 我这边还没挂出确认条——你要删的是下面哪一条？\n\n"
+            f"{render_todo_remove_list(candidates)}\n\n"
+            "回我名字或序号（比如「第二条」），我再把确认条挂出来；"
+            "你点头之前我一条都不会删。")
 
 
 def _mode_answer(card: dict, lead: str = "") -> str:
@@ -2147,7 +2217,7 @@ async def _chat_json(req: Request, emit=None):
 
 
 async def _run_agent_loop(*, module_key, session_id, message, prompt, tools,
-                          persona_key, model_config, emit):
+                          persona_key, model_config, emit, done_claim: bool = False):
     """组装引擎 + 跑 ReAct 循环 + 收尾补条 + 出口（原先 `_chat_impl` 的 4) 那一段，原样搬过来）。
 
     #61-C 抽出来的唯一目的是**让它有两个调用点**：正常走到这儿、或 Agent 模式跳过快路直接到这儿。
@@ -2234,6 +2304,13 @@ async def _run_agent_loop(*, module_key, session_id, message, prompt, tools,
     final_answer = result["answer"]
     final_trace = list(result.get("trace") or [])
     tt_source = ""   # 兜底补卡时课程清单的出处（"管家回话" / "文件原文"），只在回话里带一句
+    # 兜底话术要跟着"这句在办什么"走（删/完成/加）。判据只用已有的意图函数和暂存，
+    # 不另造第二套——"8点那一条"这种句子里没有"删"字，但暂存里的候选清单说明了它在删。
+    _card_intent = (
+        "remove" if (wants_remove_todo(message) or wants_remove_todo_loose(message)
+                     or bool(_pending_remove_candidates(session_id)))
+        else "done" if (done_claim or bool(_pending_todo_done_candidates(session_id)))
+        else "add")
 
     # ── 出卡环节诊断（visible in 学生端「🧠 我是这么想的」面板）──
     # 即使最后没出卡，学生也能在这块看到卡在哪一档：
@@ -2309,7 +2386,7 @@ async def _run_agent_loop(*, module_key, session_id, message, prompt, tools,
             "phase": "准备好了确认修改卡",
             "answer": f"timetable_change 卡数 = {len([o for o in model_opts if o.get('kind') == 'timetable_change'])}",
         })
-    elif not model_opts:
+    elif not _real_card_options(model_opts):
         recent_add_req = _recent_add_request(session_id)
         # ★ 模型有时**不调工具，而是把工具调用当文本打出来**（2026-10-11 真机：学生看到
         #   `propose_todo_tool / {"title": "写作业", "when": "2024-01-05 15:00~18:00"}`）。
@@ -2317,14 +2394,24 @@ async def _run_agent_loop(*, module_key, session_id, message, prompt, tools,
         #   两步一起做：① 认出这个形状就**替它执行这一次调用**（同一件函数，参数校验、
         #   空档检查、周期否决一道不少 —— "打成字"和"真调用"结果必须一致）；
         #   ② 无论执行得出执行不出，**那段文本都不许回显给学生**（换成系统话术）。
-        _echo = looks_like_tool_echo(result["answer"] or "")
-        if _echo:
+        _aux_cands, _aux_kind = _aux_candidates(model_opts)
+        # ★ 工具只回了候选清单（命中多条）→ 这一轮**没有卡**，模型那句
+        #   "确认条已经挂出来了"是假话。这时别拿"要加什么"的纠正去接删待办：
+        #   把候选清单原样念清楚，等学生点名（下一句由系统解析，不再交给模型）。
+        if _aux_cands:
+            final_answer = _candidates_answer(_aux_cands, _aux_kind)
+            final_trace = list(result.get("trace") or []) + [{
+                "step": 1,
+                "phase": "🛟 工具只回了候选清单（没出卡）→ 把清单念清楚，等学生点名",
+                "answer": f"候选 {len(_aux_cands)} 条",
+            }]
+        elif looks_like_tool_echo(result["answer"] or ""):
             echoed = textual_tool_card(result["answer"])
             if echoed is not None:
                 model_opts = [echoed]
                 final_answer = _rescue_answer(echoed)
             else:
-                final_answer = _no_card_answer()
+                final_answer = _no_card_answer(message, _card_intent)
             final_trace = list(result.get("trace") or []) + [{
                 "step": 1,
                 "phase": "🛟 它把工具调用打成了字 → 系统替它执行这一次（那段文本不回显）",
@@ -2353,7 +2440,7 @@ async def _run_agent_loop(*, module_key, session_id, message, prompt, tools,
                 #   · 它这段话里得带**具体时段**（`08:00~09:00`），
                 #     否则"你点确认后系统才会入库"这种流程解释也会被误伤；
                 #   · 或者学生最近确实说过要加什么（那这句"提交了"多半是在说他那件事）。
-                final_answer = _no_card_answer()
+                final_answer = _no_card_answer(message, _card_intent)
                 final_trace = list(result["trace"] or []) + [{
                     "step": 1,
                     "phase": "⚠️ 回话说已提交但系统补不出卡 → 如实纠正，不让学生空等",
@@ -2411,7 +2498,7 @@ async def _run_agent_loop(*, module_key, session_id, message, prompt, tools,
     # 只要**最终要发给学生的这句话**里还留着"工具名 + JSON"那个形状，就换掉它。
     # 宁可回一句"这一步没办成"，也不能让学生看见系统内部怎么调用的。
     if looks_like_tool_echo(final_answer or ""):
-        final_answer = _no_card_answer()
+        final_answer = _no_card_answer(message, _card_intent)
     # 同一类"内部记账的话被学生听见"：系统往会话历史里写过「已生成待办确认：…」这种
     # **挂卡标记**（它存在的意义就是让"读历史"的那几支认出"这条已经挂过卡"，见
     # `_is_system_note`）。模型读到这句会**原样复读**给学生 ——
@@ -2438,7 +2525,8 @@ async def _run_agent_loop(*, module_key, session_id, message, prompt, tools,
         "answer": final_answer,
         "trace": final_trace,
         "options": _remember_todo_options(session_id, model_opts),
-        "awaiting_choice": result.get("awaiting_choice", False) or bool(model_opts),
+        # 候选清单是 aux、不是卡：它不该让前端以为"有东西等着点"。
+        "awaiting_choice": bool(_real_card_options(model_opts)),
     }
 
 async def _chat_impl(req: Request, meta: dict, emit=None):
@@ -3466,11 +3554,14 @@ async def _chat_impl(req: Request, meta: dict, emit=None):
         #
         #   代价（说清）：挂着一张卡时，学生哪怕说了句完全无关的闲话，这一句也会走快路
         #   （可能被某个分支接走）。可接受 —— 那时候演示的重点已经是那张卡本身。
-        if _use_agent and not _any_pending(session_id) and not _is_material:
+        # ★ 状态那一维用 `_holding_choice`（卡 **或** 候选清单）：候选清单不是卡
+        #   （`_any_pending` 的口径不变），但它同样是"这句话在回答上一轮"。
+        #   少了这一维，「8点那一条」会被交给模型，而模型手里没有清单。
+        if _use_agent and not _holding_choice(session_id) and not _is_material:
             return await _run_agent_loop(
                 module_key=module_key, session_id=session_id, message=message,
                 prompt=prompt, tools=tools, persona_key=persona_key,
-                model_config=model_config, emit=emit,
+                model_config=model_config, emit=emit, done_claim=_done_claim,
             )
 
         # 3b) **确定性清空分支**（人话：学生明说"课表全删了"，直接出弹窗，不劳模型判断）
@@ -3981,7 +4072,7 @@ async def _chat_impl(req: Request, meta: dict, emit=None):
                     _up = await _run_agent_loop(
                         module_key=module_key, session_id=session_id, message=message,
                         prompt=prompt, tools=tools, persona_key=persona_key,
-                        model_config=model_config, emit=emit,
+                        model_config=model_config, emit=emit, done_claim=_done_claim,
                     )
                     # 让渡不是白让：#76 那处只记了流水账（intent_gaps.jsonl，学生端不读它），
                     # 引擎自己的轨迹里也没有"这句为什么换了条路" ⇒ 照本文件 :2213 那两处
@@ -4333,7 +4424,7 @@ async def _chat_impl(req: Request, meta: dict, emit=None):
                 return await _run_agent_loop(
                     module_key=module_key, session_id=session_id, message=message,
                     prompt=prompt, tools=tools, persona_key=persona_key,
-                    model_config=model_config, emit=emit,
+                    model_config=model_config, emit=emit, done_claim=_done_claim,
                 )
             # 追问后的补充回答（学生先说"帮我安排周二的游泳"，再补"下午两点到三点"）：
             # 补充那句里没有标题、也没有日期，单独解析会把标题弄丢——
@@ -4648,15 +4739,24 @@ async def _chat_impl(req: Request, meta: dict, emit=None):
         _rm_asking = _last_bot == "删待办缺细节"
         _rm_answers_held = bool(_rm_held_now) and (
             bool(_pick_todo_indexes(message, len(_rm_held_now)))
+            # ★ 「8点那一条」：既不是序号也不是名字，但钟点能对上清单里的某一条。
+            #   不认它，这句会被当成一次全新的删除指令（按全库重查），
+            #   或者干脆掉给模型重新查一遍。
+            or bool(clock_candidates(message, _rm_held_now))
             or (_pending_todo_remove(session_id) is not None and _wants_rechoose(message)))
         _rm_reply_pending = _rm_asking or _rm_answers_held
+        # 标记完成那一族同款：「8点那一条」按钟点对上待完成候选清单，也是在回答我们。
+        _done_held_now = _pending_todo_done_candidates(session_id)
+        _done_answers_held = bool(_done_held_now) and bool(
+            clock_candidates(message, _done_held_now))
         _done_hard = _done_claim and not _rule_veto
-        if (done_intent or asking_done) and not (_rm_reply_pending and not _done_hard):
-            # 学生是不是在回答"是哪一条"（回一句"第二条"/"23"/"游泳那条"）。
+        if (done_intent or asking_done or _done_answers_held) \
+                and not (_rm_reply_pending and not _done_hard):
+            # 学生是不是在回答"是哪一条"（回一句"第二条"/"23"/"游泳那条"/"8点那一条"）。
             # 同删待办：不能再 and not done_intent——语义层会把「第二条」判成某类办事意图，
             # 关掉 followup 就会退化成"没找到"。resolve_todo_done_reply 自带名字兜底。
-            followup = asking_done
-            held = _pending_todo_done_candidates(session_id)
+            followup = asking_done or _done_answers_held
+            held = _done_held_now
             if followup:
                 res = resolve_todo_done_reply(message, held)
             else:
@@ -5204,7 +5304,7 @@ async def _chat_impl(req: Request, meta: dict, emit=None):
     return await _run_agent_loop(
         module_key=module_key, session_id=session_id, message=message,
         prompt=prompt, tools=tools, persona_key=persona_key,
-        model_config=model_config, emit=emit,
+        model_config=model_config, emit=emit, done_claim=_done_claim,
     )
 
 

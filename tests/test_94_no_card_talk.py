@@ -154,10 +154,13 @@ def batch_b_wiring():
             len(calls) == 1, f"{len(calls)} 处")
     call_line = calls[0].lineno if calls else -1
 
+    # #128：判据从 `not model_opts` 换成 `not _real_card_options(model_opts)` ——
+    # 候选清单（aux）也在这份 options 里，但它不是卡；"没挂出真卡"这个客观事实不变。
     gates = [n for n in ast.walk(ral or mt) if isinstance(n, ast.If)
-             and ast.unparse(n.test) == "not model_opts"]
+             and ast.unparse(n.test) == "not _real_card_options(model_opts)"]
     inside = bool(calls and gates) and any(x is calls[0] for x in ast.walk(gates[0]))
-    c.check("B2 那一处落在 `elif not model_opts:` **圈内**（判据是「没挂出卡」这个客观事实，不是 intent）",
+    c.check("B2 那一处落在 `elif not _real_card_options(model_opts):` **圈内**"
+            "（判据仍是「没挂出真卡」这个客观事实，不是 intent；aux 候选不算卡）",
             inside, f"闸门 If {len(gates)} 处")
 
     claims = [n for n in ast.walk(ral or mt) if isinstance(n, ast.If)

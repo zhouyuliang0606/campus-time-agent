@@ -109,7 +109,8 @@ def _patch():
         return {"api_key": "test-key", "base_url": "http://x", "model": "m"}
 
     async def sentinel(*, module_key=None, session_id=None, message=None, prompt=None,
-                       tools=None, persona_key=None, model_config=None, emit=None):
+                       tools=None, persona_key=None, model_config=None, emit=None,
+                       done_claim=None):
         # ⚠️ 这里收到的 `tools` 是**注册表那份 dict**（name → Tool），不是摆给模型的 schema 列表
         #    —— 那层转换在 `_run_agent_loop` 里面才做。按 list 迭代它会吐出键名字符串，
         #    `t["function"]["name"]` 就是 "TypeError: string indices must be integers"。
@@ -277,11 +278,14 @@ def batch_a_shape():
              and ("_use_agent" in ast.unparse(n.test) or "_agent_mode" in ast.unparse(n.test))
              and "_run_agent_loop" in ast.unparse(n)]
     c.check("A5 短路条件正好是三个操作数的 `and`：开关（#127/B7 起是 `_use_agent`）"
-            " + 「手上没卡」+ 「没材料」（写成 `or`、或把状态那一维丢掉，这条先红 —— W1/W2 的靶子）",
+            " + 「手上没状态」+ 「没材料」（写成 `or`、或把状态那一维丢掉，这条先红 —— W1/W2 的靶子）",
             len(sc_if) == 1 and isinstance(sc_if[0].test, ast.BoolOp)
             and isinstance(sc_if[0].test.op, ast.And)
             and sorted(ast.unparse(v) for v in sc_if[0].test.values)
-            == sorted(["_use_agent", "not _any_pending(session_id)", "not _is_material"]),
+            # #128：状态那一维从 `_any_pending`（只认卡）扩成 `_holding_choice`
+            #（卡 **或** 候选清单）。候选清单不是卡（C 批口径不变），但它同样是
+            # "这句话在回答上一轮"——不挡住，「8点那一条」会被交给模型重新查。
+            == sorted(["_use_agent", "not _holding_choice(session_id)", "not _is_material"]),
             sc_if and sorted(ast.unparse(v) for v in sc_if[0].test.values))
     c.check("A5-bis 短路块里只有一次调用：直接 `return await _run_agent_loop(...)`（没夹别的话）",
             len(sc_if) == 1 and len(sc_if[0].body) == 1
@@ -316,10 +320,12 @@ def batch_a_shape():
     c.check("A7-bis 取值时刻没上提：仍紧贴校历闸前一行（2971→3210 之间有分支会改写暂存，"
             "上提就等于让那道闸读到分支执行前的状态——今天靠巧合成立，明天就是 bug）",
             0 < gate - holds[0].lineno <= 6, f"赋值 @{holds[0].lineno} / 闸 @{gate}")
-    c.check("A8 聊天主体里 `_any_pending(...)` 只有两处调用（短路 + `_holding_card`），"
-            "尾部 planner 知识库直答那道闸照旧读 `_holding_card` —— 判据一份、取值两处",
+    c.check("A8 聊天主体里 `_any_pending(...)` 只剩 `_holding_card` 那一处调用；"
+            "短路改用 `_holding_choice(...)`（同样只有一处）—— 卡的判据仍只有 `_any_pending` 一份",
             sum(1 for n in ast.walk(body) if isinstance(n, ast.Call)
-                and _call_name(n) == "_any_pending") == 2
+                and _call_name(n) == "_any_pending") == 1
+            and sum(1 for n in ast.walk(body) if isinstance(n, ast.Call)
+                    and _call_name(n) == "_holding_choice") == 1
             and "_holding_card" in ast.unparse(body),
             "")
     c.check("A9 名单必须写在函数体里、不是默认参数：`_any_pending` 的函数体引用了那 8 个取器",
