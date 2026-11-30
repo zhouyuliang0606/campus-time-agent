@@ -302,7 +302,11 @@ def batch_c_positive():
     c = Checker()
     from app.modules import planner as P
     with sandbox(), pin_now(9, 0):
-        seed_todos([swim(date=_iso(3))])
+        # ⚠️ 种子日子不能正好是「周五」：今天是周二时 _iso(3) 就是周五，
+        #    「挪到周五」= 空改动 → unclear（2026-12-01 实测红的正是这一格）。
+        #    按夹具真实值挑一个不是周五的日子，P2 跟着用同一个 `_off`。
+        _off = next(i for i in (1, 2, 3, 4, 5, 6) if wd(_iso(i)) != "周五")
+        seed_todos([swim(date=_iso(_off))])
         r1 = P.build_retime_existing_proposal("把游泳挪到周五")
         p1 = r1.get("proposal") or {}
         c.check("P1「把游泳挪到周五」→ ok 且落在**周五**（周末档不许抢具体日子的活）",
@@ -312,7 +316,7 @@ def batch_c_positive():
         r2 = P.build_retime_existing_proposal("游泳改到 20:00")
         p2 = r2.get("proposal") or {}
         c.check("P2「游泳改到 20:00」→ ok，日子**不变**、钟点 20:00（只改时刻那一族照旧）",
-                r2.get("status") == "ok" and p2.get("date") == _iso(3)
+                r2.get("status") == "ok" and p2.get("date") == _iso(_off)
                 and p2.get("start") == "20:00",
                 str((r2.get("status"), p2.get("date"), p2.get("start"))))
 
