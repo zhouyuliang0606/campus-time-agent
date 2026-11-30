@@ -155,7 +155,8 @@ def _chat_impl(tree):
 def _engine_call_ranges(body):
     """`_chat_impl` 里三处 `_run_agent_loop(...)` 调用点的行范围。
 
-    返回 {"短路点", "让渡点", "尾部"}：短路点认"条件里带 `_agent_mode` 的那个 `if` 包着的那次调用"，
+    返回 {"短路点", "让渡点", "尾部"}：短路点认"条件里带 `_use_agent`（#127/B7 起；
+    手动开关 or 自动分流）或 `_agent_mode` 的那个 `if` 包着的那次调用"，
     让渡点认"体内调了 `log_intent_gap` 的那个 `if` 包着的那次调用"（#76），
     谁都没包着的那次才是尾部。三个名分都不认行号——行号每天在漂，条件不漂。
 
@@ -175,7 +176,8 @@ def _engine_call_ranges(body):
             if i is not None and any(isinstance(x, ast.Call) and _call_name(x) == "log_intent_gap"
                                      for x in ast.walk(i)):
                 tag = "让渡点"
-            elif i is not None and "_agent_mode" in ast.unparse(i.test):
+            elif i is not None and ("_use_agent" in ast.unparse(i.test)
+                                    or "_agent_mode" in ast.unparse(i.test)):
                 tag = "短路点"
             else:
                 tag = "尾部"
@@ -271,14 +273,15 @@ def batch_a_shape():
             f"{src.count('any(f(session_id) for f in (')} 处")
 
     sc_if = [n for n in ast.walk(body)
-             if isinstance(n, ast.If) and "_agent_mode" in ast.unparse(n.test)
+             if isinstance(n, ast.If)
+             and ("_use_agent" in ast.unparse(n.test) or "_agent_mode" in ast.unparse(n.test))
              and "_run_agent_loop" in ast.unparse(n)]
-    c.check("A5 短路条件正好是三个操作数的 `and`：开关 + 「手上没卡」+ 「没材料」"
-            "（写成 `or`、或把状态那一维丢掉，这条先红 —— W1/W2 的靶子）",
+    c.check("A5 短路条件正好是三个操作数的 `and`：开关（#127/B7 起是 `_use_agent`）"
+            " + 「手上没卡」+ 「没材料」（写成 `or`、或把状态那一维丢掉，这条先红 —— W1/W2 的靶子）",
             len(sc_if) == 1 and isinstance(sc_if[0].test, ast.BoolOp)
             and isinstance(sc_if[0].test.op, ast.And)
             and sorted(ast.unparse(v) for v in sc_if[0].test.values)
-            == sorted(["_agent_mode", "not _any_pending(session_id)", "not _is_material"]),
+            == sorted(["_use_agent", "not _any_pending(session_id)", "not _is_material"]),
             sc_if and sorted(ast.unparse(v) for v in sc_if[0].test.values))
     c.check("A5-bis 短路块里只有一次调用：直接 `return await _run_agent_loop(...)`（没夹别的话）",
             len(sc_if) == 1 and len(sc_if[0].body) == 1

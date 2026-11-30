@@ -326,12 +326,14 @@ def batch_c_shape():
             # 分开靠的是形状：#84 那处先取返回值、往 trace 补一行说明，才 return。
             up = ast.unparse(i)   # unparse 会把双引号换成单引号，别拿字面量去比
             return "改期让渡" if ("_up" in up and "trace" in up) else "让渡"
-        return "短路" if "_agent_mode" in ast.unparse(i.test) else "别的"
+        return ("短路" if ("_use_agent" in ast.unparse(i.test)
+                           or "_agent_mode" in ast.unparse(i.test)) else "别的")
 
     named = {}
     for n in calls:
         named.setdefault(_tagged(n), []).append(n.lineno)
-    c.check("C5-bis3 四处调用点各有名分、位置也钉死：短路点在闸门圈内且排在两处让渡点之前（#61-C）、"
+    c.check("C5-bis3 四处调用点各有名分、位置也钉死：短路点（#127/B7 起判据是 `_use_agent`）"
+            "在闸门圈内且排在两处让渡点之前（#61-C）、"
             "改期让渡点与 #76 让渡点都在圈内且排在闸门之后（驿站端与 Agent 模式开着的请求都到不了它们）、"
             "尾部那处两端共用且必须排在闸门圈外；闸门之前出现一处就是把引擎提到了端边界前面，"
             "冒出『别的』这一类就是有人新加了一处没名分的调用。"

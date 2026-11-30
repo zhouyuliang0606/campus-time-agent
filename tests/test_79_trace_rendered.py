@@ -36,7 +36,8 @@ STUDENT = os.path.join(STATIC, "student.html")
 ESC_JS = os.path.join(STATIC, "esc.js")
 ENGINE = os.path.join(PROJ_DIR, "app", "agent", "engine.py")
 
-# 完整一轮 ReAct 的形状，逐字照 `engine.py` 那四处 `_trace`（工具名/参数用真的那几个）
+# 完整一轮 ReAct 的形状，逐字照 `engine.py` 那五处 `_trace`（工具名/参数用真的那几个；
+# #127/A4 新增第五处「重复调用已跳过」）
 FULL_TRACE = [
     {"step": 1, "phase": "🤔 思考"},
     {"step": 1, "phase": "🔧 调用工具", "action": "get_weekly_timetable", "args": {}},
@@ -167,9 +168,9 @@ def batch_a_shape():
     #              `renderTrace` 只认 step/phase/action/args/result/answer，引擎漂了就又变隐形。
     #   牙还在不在：三样都还钉着，而且 #60 给它**加**了一条更难的红线 ——
     #              原始 `str(result)[:600]` 不许再回到 trace 里（V2 把 `public_view` 退回原样就当场红）。
-    c.check("E→A9 引擎只伸了 `result` 那一个字段：四处 `_trace`、action/args 形状没动，"
-            "而 trace 里已是给人看的那一份（原始 600 字不许回来）",
-            eng.count('await self._trace(') == 4
+    c.check("E→A9 引擎只伸了 `result` 那一个字段：五处 `_trace`（#127/A4 新增「重复调用已跳过」）、"
+            "action/args 形状没动，而 trace 里已是给人看的那一份（原始 600 字不许回来）",
+            eng.count('await self._trace(') == 5
             and '"action": fn_name, "args": args' in eng
             and '"result": str(result)[:600]' not in eng
             and '"result": public_view(fn_name, result)' in eng)
