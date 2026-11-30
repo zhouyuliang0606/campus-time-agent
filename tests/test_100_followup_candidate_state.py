@@ -29,6 +29,7 @@ from _harness import Checker, make_client, sandbox, seed_todos, title  # noqa: E
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 D = (datetime.date.today() + datetime.timedelta(days=5)).isoformat()
+D_WD = "周" + "一二三四五六日"[datetime.date.fromisoformat(D).isoweekday() - 1]
 CANDS = [
     {"id": "t100-a", "title": "去图书馆", "date": D, "start": "09:00", "end": "11:00"},
     {"id": "t100-b", "title": "去图书馆", "date": D, "start": "08:00", "end": "10:00"},
@@ -209,6 +210,106 @@ def batch_g_gate():
     return c.summary("G 批（闸）")
 
 
+def batch_r_verbal_confirm():
+    c = Checker()
+    title("R. 模型只口头问确认、没挂卡 → 系统按库里那条补卡")
+    with sandbox():
+        import app.main as M
+        from app.agent.engine import AgentEngine
+        from app.modules import planner as P
+
+        seed_todos([
+            {"id": "t100-r-1540", "title": "复现Java", "date": D,
+             "start": "15:40", "end": "17:10", "created_at": "2026-01-01 00:00:00"},
+            {"id": "t100-r-1900", "title": "复现Java", "date": D,
+             "start": "19:00", "end": "20:30", "created_at": "2026-01-02 00:00:00"},
+        ])
+        Q = ("我先确认一下要删的是哪一条，免得删错：\n\n- 待办：**复现Java**\n"
+             f"- 日期：{D}（{D_WD}）\n- 时段：15:40–17:10\n\n"
+             "不过提醒一句：这条现在已经不跟班会撞了，班会 19:00 才开始，这条 17:10 就结束了。"
+             "你确定要删掉它吗？")
+
+        r = P.rescue_todo_action_from_reply(Q, "remove")
+        c.check("R1 从模型回话里认回 15:40 那条（不被'班会 19:00'带偏）",
+                bool(r) and r.get("status") == "ok"
+                and (r.get("proposal") or {}).get("start") == "15:40",
+                str((r or {}).get("status")))
+
+        def key_ok(*a, **k):
+            return {"api_key": "test-key", "base_url": "http://x", "model": "m"}
+
+        # R2：模型只口头问、没调工具 → _run_agent_loop 补卡
+        it = iter([plain(Q)])
+
+        async def fake_ask(self, messages):
+            try:
+                return next(it)
+            except StopIteration:
+                return plain("（脚本用完了）")
+
+        saved = (AgentEngine._ask, M.get_llm_config)
+        AgentEngine._ask, M.get_llm_config = fake_ask, key_ok
+        try:
+            out = _await(M._run_agent_loop(
+                module_key="planner", session_id="t100-r2",
+                message="你把周五那个撞时间的代办删了啊",
+                prompt="测试用提示", tools=P.build_tools(),
+                persona_key="warm", model_config=None, emit=None))
+        finally:
+            AgentEngine._ask, M.get_llm_config = saved
+        cards = [o for o in (out.get("options") or []) if o.get("kind") == "todo_remove"]
+        c.check("R2 只口头问'确定要删吗' → 系统补出 15:40 的删除卡（不是空口回答）",
+                len(cards) == 1 and cards[0].get("start") == "15:40"
+                and "确认删除" in (out.get("answer") or ""),
+                str([(o.get("start"), o.get("end")) for o in cards]))
+        c.check("R2-bis 卡真的落进暂存（下一句「确认」才执行得了）",
+                (M._pending_todo_remove("t100-r2") or {}).get("start") == "15:40")
+
+        # R3/R4：回「确认」时暂存里没卡 → 补挂；有卡 → 正常执行
+        M.clear_pending("t100-r3")
+        M.append_conversation("t100-r3", "user", "你把周五那个撞时间的代办删了啊")
+        M.append_conversation("t100-r3", "assistant", Q)
+        calls = {"n": 0}
+        it3 = iter([plain("（这一轮不该叫模型）")])
+
+        async def fake_ask3(self, messages):
+            calls["n"] += 1
+            try:
+                return next(it3)
+            except StopIteration:
+                return plain("（脚本用完了）")
+
+        async def fake_classify(*a, **k):
+            return None
+
+        saved3 = (AgentEngine._ask, M.classify, M.get_llm_config)
+        AgentEngine._ask, M.classify, M.get_llm_config = fake_ask3, fake_classify, key_ok
+        try:
+            cli = make_client()
+            d3 = cli.post("/api/chat", json={
+                "message": "确认", "module": "planner",
+                "agent_mode": True, "session_id": "t100-r3"}).json() or {}
+            cards3 = [o for o in (d3.get("options") or []) if o.get("kind") == "todo_remove"]
+            c.check("R3 回「确认」时没卡 → 模型 0 调用，系统从上一句补挂 15:40 的卡",
+                    calls["n"] == 0 and len(cards3) == 1
+                    and cards3[0].get("start") == "15:40"
+                    and "补上" in (d3.get("answer") or ""),
+                    str((calls["n"], [(o.get("start"), o.get("end")) for o in cards3])))
+            c.check("R3-bis 补挂那一步**没删**（先让学生看见删哪条）",
+                    M.get_todo("t100-r-1540") is not None)
+
+            d4 = cli.post("/api/chat", json={
+                "message": "确认", "module": "planner",
+                "agent_mode": True, "session_id": "t100-r3"}).json() or {}
+            c.check("R4 卡在暂存时回「确认」→ 真的删掉 15:40 那条",
+                    M.get_todo("t100-r-1540") is None
+                    and "已删除" in (d4.get("answer") or ""),
+                    (d4.get("answer") or "")[:60].replace("\n", " / "))
+        finally:
+            AgentEngine._ask, M.classify, M.get_llm_config = saved3
+    return c.summary("R 批（口头确认补卡）")
+
+
 def batch_w_wiring():
     c = Checker()
     title("W. 接线：兜底话术按意图 / 引擎落状态")
@@ -233,6 +334,7 @@ def main():
     ran = 0
     for label, fn in (("U 批（工具/解析器）", batch_u_tools),
                       ("E 批（端到端回放）", batch_e_replay),
+                      ("R 批（口头确认补卡）", batch_r_verbal_confirm),
                       ("G 批（闸）", batch_g_gate),
                       ("W 批（接线）", batch_w_wiring)):
         ran += 1
@@ -244,7 +346,7 @@ def main():
             print(f"  \u274c {label} 崩了：{type(e).__name__}: {e}")
             rc = 1
         code = code or rc
-    assert ran == 4, f"只跑了 {ran}/4 批"
+    assert ran == 5, f"只跑了 {ran}/5 批"
     print("\n退出码：", code)
     raise SystemExit(code)
 
