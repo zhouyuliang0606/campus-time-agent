@@ -5264,6 +5264,16 @@ def resolve_todo_remove(text: str, pool: list | None = None) -> dict:
             return {"status": "empty", "todos": [], "day": day, "name": name}
         pool = hits
 
+    # ★ 学生报了钟点（「8点那条」「8:00 那条」）：同名同日好几条时，按起点收窄。
+    #   只在收窄后**还有命中**时才采用 —— 钟点也可能是在说别的事（提醒时间），
+    #   拿它去判"没找到"会把本来对得上的名字也丢掉。
+    #   放在名字筛选之后、证据判决之前：收窄成唯一一条，就走正常的"出卡"；
+    #   收窄后仍多条（同一钟点还有两条），照旧不猜、列清单。
+    if len(pool) > 1:
+        _by_clock = _clock_hits(t, pool)
+        if _by_clock:
+            pool = _by_clock
+
     # 「撞时间的」是**筛条件**（挑出时间重叠的），不是待办名。说了就照它收窄池子；
     # 收窄后为空 = 那天压根没有撞上的，如实说"没找到"，绝不把不撞的端出来充数。
     if _wants_colliding(t):
@@ -5881,6 +5891,37 @@ def wants_remove_todo_loose(text: str) -> bool:
     return any(x.get("title", "") == name for x in list_todos())
 
 
+def _same_clock(a: str, b: str) -> bool:
+    """两个 'H:MM' / 'HH:MM' 是不是同一个钟点（只比时:分，不比日期）。"""
+    def _norm(s):
+        m = re.match(r"\s*(\d{1,2})\s*[:：]\s*(\d{1,2})\s*$", str(s or ""))
+        return f"{int(m.group(1)):02d}:{int(m.group(2)):02d}" if m else ""
+    na = _norm(a)
+    return bool(na) and na == _norm(b)
+
+
+def _clock_hits(text: str, candidates: list) -> list | None:
+    """学生这句里报了钟点吗；报了就从候选里挑**同起点**的那几条。
+
+    为什么要有这一档：系统刚列了两条同名待办（08:00 / 09:00），学生最自然的
+    答法是「8 点那一条」——既没有序号、也没有名字，序号和名字两档都接不住，
+    于是又掉回模型。模型手里没有候选状态，只能重新查一遍，查回来还是两条。
+
+    返回 None = 这句没报钟点（别收窄，交给序号/名字那两档）；
+          []  = 报了钟点但一条都对不上；
+          [..] = 同起点的候选（可能不止一条，仍不替学生挑）。
+    """
+    start, _ = _pick_span(text or "")
+    if not start:
+        return None
+    return [x for x in candidates or [] if _same_clock(x.get("start"), start)]
+
+
+def clock_candidates(text: str, candidates: list) -> list:
+    """公开入口：这句按钟点对上了候选里的哪几条（给确定性分支判断"在回答清单"用）。"""
+    return _clock_hits(text, candidates) or []
+
+
 def resolve_todo_remove_reply(text: str, candidates: list | None = None) -> dict:
     """学生回答"是下面哪一条"时用它（人话：先按序号点名，不然就按名字解析）。
 
@@ -5925,6 +5966,19 @@ def resolve_todo_remove_reply(text: str, candidates: list | None = None) -> dict
             #   红线没破：这只是提案，他点【确认删除全部】之前一条都不会删。
             return {"status": "pick", "todos": picked}
         return {"status": "unclear", "todos": list(candidates), "reason": "序号超出范围"}
+    # ★ 学生用钟点点名（「8点那一条」）：序号和名字都认不出，但时间认得。
+    #   必须排在"都/全"与名字解析之前——「8点那一条」里没有名字，
+    #   交给下面只会把整份清单原样再列一遍（学生看着像"它没听见"）。
+    if candidates:
+        hits = _clock_hits(t, candidates)
+        if hits is not None:
+            if len(hits) == 1:
+                return {"status": "ok", "proposal": _todo_remove_proposal(hits[0]),
+                        "todos": hits}
+            if len(hits) > 1:
+                return {"status": "many", "todos": hits, "reason": "同一钟点还有多条"}
+            # 报了钟点却一条都对不上：继续走名字/整句解析；
+            # 真解析不出时，下面那句 `empty + candidates → unclear` 会带着全量清单回来。
     # ★「每个删一个 / 每组删一个 / 重复的删掉一个」——这是**去重**，不是全删。
     #   必须排在"都/全"那条**前面**：这句话里也带量词，谁先接就归谁。
     #   算出来是"每组多出来的那几条"，交给上层挂同一张批量卡（他点头才动）。
@@ -6039,6 +6093,12 @@ def resolve_todo_done(text: str) -> dict:
             return {"status": "empty", "todos": [], "day": day, "name": name}
         pool = hits
 
+    # 同删待办：报了钟点就按起点收窄（只在收窄后还有命中时才采用）。
+    if len(pool) > 1:
+        _by_clock = _clock_hits(t, pool)
+        if _by_clock:
+            pool = _by_clock
+
     # 同删待办：说了"撞时间的"就只留时间重叠的那几条（收窄后为空 → 如实说没找到）。
     if _wants_colliding(t):
         pool = _colliding_subset(pool)
@@ -6102,6 +6162,15 @@ def resolve_todo_done_reply(text: str, candidates: list | None = None) -> dict:
             #   早就有，可它全仓只被 `status == "all"` 那一支调用过。
             return {"status": "pick", "todos": picked}
         return {"status": "unclear", "todos": list(candidates), "reason": "序号超出范围"}
+    # 同删待办：学生用钟点点名（「8点那一条」）——序号和名字都认不出，时间认得。
+    if candidates:
+        hits = _clock_hits(t, candidates)
+        if hits is not None:
+            if len(hits) == 1:
+                return {"status": "ok", "proposal": _todo_done_proposal(hits[0]),
+                        "todos": hits}
+            if len(hits) > 1:
+                return {"status": "many", "todos": hits, "reason": "同一钟点还有多条"}
     # 「都完成了 / 全标记完成」同删待办：接着上一句清单指代"这几条都要办"。
     if candidates and _wants_all_candidates(t):
         named = resolve_todo_done(t)
