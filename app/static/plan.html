@@ -40,9 +40,9 @@
     }
     .btn.ghost { background: #e8f3ec; color: #147831; }
     .btn:hover { opacity: .88; }
-    .small { font-size: 12px; color: #8a93a6; }
-    .empty { color: #8a93a6; font-size: 13px; text-align: center; padding: 22px; }
-    .legend { display: flex; gap: 14px; font-size: 12px; color: #6a7388; margin-left: 8px; }
+    .small { font-size: 12px; color: #5f6e66; }
+    .empty { color: #5f6e66; font-size: 13px; text-align: center; padding: 22px; }
+    .legend { display: flex; gap: 14px; font-size: 12px; color: #5d6678; margin-left: 8px; }
     .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
 
     /* ============ 周表 ============ */
@@ -59,7 +59,7 @@
     .week-body { position: relative; }
     .gutter { position: relative; }
     .gutter span {
-      position: absolute; right: 6px; font-size: 11px; color: #a0a8bb;
+      position: absolute; right: 6px; font-size: 11px; color: #5f6e66;
       transform: translateY(-50%);
     }
     .col {
@@ -78,12 +78,12 @@
     .blk.todo   { background: #fff5e6; border-color: #f0a03c; color: #7a5212; }
     .blk.done   { background: #eef7ef; border-color: #7dc48a; color: #3f6b48; text-decoration: line-through; }
     .blk b { display: block; font-weight: 600; }
-    .blk .tm { font-size: 11px; opacity: .8; }
+    .blk .tm { font-size: 11px; }
 
     /* ============ 月表 ============ */
     .month { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
     .month > * { min-width: 0; }
-    .month .wd { text-align: center; font-size: 12px; color: #8a93a6; padding: 4px 0; }
+    .month .wd { text-align: center; font-size: 12px; color: #5f6e66; padding: 4px 0; }
     .day {
       min-height: 104px; border: 1px solid #eef0f6; border-radius: 10px; padding: 6px;
       cursor: pointer; background: #fff; position: relative; overflow: hidden;
@@ -104,7 +104,7 @@
     .mevt.course { background: #e8f3ec; border-color: #147831; color: #24406e; }
     .mevt.todo   { background: #fff5e6; border-color: #f0a03c; color: #7a5212; }
     .mevt.todo.done { background: #eef7ef; border-color: #7dc48a; color: #3f6b48; text-decoration: line-through; }
-    .more { font-size: 10px; color: #a0a8bb; margin-top: 2px; }
+    .more { font-size: 10px; color: #5f6e66; margin-top: 2px; }
 
     /* 某一天的详情面板 */
     .detail { margin-top: 14px; border-top: 1px dashed #d8def0; padding-top: 12px; }
@@ -113,14 +113,14 @@
       display: flex; align-items: center; gap: 10px; padding: 8px 10px;
       border: 1px solid #eef0f6; border-radius: 8px; margin-bottom: 8px;
     }
-    .titem .tm { font-size: 12px; color: #6a7388; min-width: 96px; }
+    .titem .tm { font-size: 12px; color: #5d6678; min-width: 96px; }
     .titem .tt { flex: 1; font-size: 14px; }
-    .titem.done .tt { text-decoration: line-through; color: #8a93a6; }
+    .titem.done .tt { text-decoration: line-through; color: #5f6e66; }
     .titem .mini {
       padding: 4px 10px; border: 1px solid #d8def0; border-radius: 6px;
       background: #fff; cursor: pointer; font-size: 12px;
     }
-    .mini.danger { color: #e0414a; border-color: #f3c2c5; }
+    .mini.danger { color: #c22a33; border-color: #f3c2c5; }
     #status { font-size: 12px; color: #4a5366; margin-left: 8px; }
 
     /* ============ 玻璃档（2026-10-31 第二版）：表面全透明 + 一层暗纱 + 字翻浅色 ============
@@ -178,7 +178,7 @@
     html.gx-glass[data-gx-tone="light"] {
       --fill-rgb: 255,255,255; --veil-rgb: 244,247,245; --glass-rgb: 255,255,255;
       --primary-rgb: 20,120,49;
-      --theme-fg: #182230; --theme-fg2: #4b5b52; --theme-muted-fg: #8a978f;
+      --theme-fg: #182230; --theme-fg2: #4b5b52; --theme-muted-fg: #5f6e66;
       --theme-border: rgba(20,40,28,.10); --theme-border2: rgba(20,40,28,.16);
       --theme-primary: #147831; --theme-primary-fg: #fff; --theme-ring: rgba(20,120,49,.45);
     }

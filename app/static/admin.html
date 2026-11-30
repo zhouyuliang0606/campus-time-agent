@@ -11,7 +11,7 @@
        配色走管理端自己的橙红 #0f5c26 / #147831 —— 驿站那套青绿、学生端那套蓝都不抄。 */
     .card { background: #fff; border-radius: 12px; padding: 16px; box-shadow: 0 4px 16px rgba(40,60,120,.08); }
     .card h2 { margin: 0 0 12px; font-size: 16px; }
-    .card label { font-size: 13px; color: #6a7388; display: block; margin: 8px 0 4px; }
+    .card label { font-size: 13px; color: #5d6678; display: block; margin: 8px 0 4px; }
     .card input, .card textarea {
       width: 100%; padding: 10px 12px; border: 1px solid #d5e0d8; border-radius: 8px;
       font-size: 14px; outline: none; font-family: inherit;
@@ -24,8 +24,8 @@
     .btn:hover { opacity: .9; }
     .btn.ghost { background: #e8f3ec; color: #147831; margin-left: 8px; }
     .mini { padding: 4px 10px; border: 1px solid #d5e0d8; border-radius: 6px; background: #fff; cursor: pointer; font-size: 12px; margin-right: 6px; }
-    .mini.danger { color: #e0414a; border-color: #f3c2c5; }
-    .small { font-size: 12px; color: #8a93a6; }
+    .mini.danger { color: #c22a33; border-color: #f3c2c5; }
+    .small { font-size: 12px; color: #5d6678; }
     .notice { border-left: 3px solid #ff9a76; background: #fff7f3; padding: 8px 10px; border-radius: 6px; margin: 8px 0; }
     .notice b { font-size: 14px; }
     .kb { border: 1px solid #e4ebe6; border-radius: 10px; padding: 10px 12px; margin: 10px 0; }
@@ -36,14 +36,14 @@
        （#25 那轮 V4 的同形坑），所以这里撤掉限高，让它跟着整块滚。 */
     #inbox { overflow-y: visible; }
     .msg { border: 1px solid #e4ebe6; border-radius: 10px; padding: 10px 12px; margin: 10px 0; }
-    .msg .top { font-size: 12px; color: #8a93a6; display: flex; gap: 8px; align-items: center; }
+    .msg .top { font-size: 12px; color: #5d6678; display: flex; gap: 8px; align-items: center; }
     .tag { font-size: 11px; background: #e8f3ec; color: #147831; border-radius: 6px; padding: 1px 6px; }
     /* 归属（#37）：一眼看清这条是谁报的。老记录没这个字段，显示「未登记」——
        那不是空白，是"归属这件事从哪天才开始有"的历史证据，别回填。 */
-    .who { font-size: 11px; color: #7a8699; }
+    .who { font-size: 11px; color: #5d6678; }
     .msg .q { margin: 6px 0 4px; }
     .msg .a { font-size: 13px; color: #4a5366; background: #f8f9fc; border-radius: 6px; padding: 6px 8px; white-space: pre-wrap; }
-    .empty { color: #8a93a6; font-size: 13px; text-align: center; padding: 16px; }
+    .empty { color: #5d6678; font-size: 13px; text-align: center; padding: 16px; }
     .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
     @media (max-width: 720px) { .grid2 { grid-template-columns: 1fr; } }
     /* ===== 用量统计卡片 ===== */
@@ -52,27 +52,27 @@
     .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; }
     .tile { border: 1px solid #e4ebe6; border-radius: 10px; padding: 10px 12px; background: #fbfcff; }
     .tile .n { font-size: 20px; font-weight: 700; color: #2b3a55; }
-    .tile .k { font-size: 12px; color: #8a93a6; margin-top: 2px; }
-    .tile.bad .n { color: #e0414a; }
-    .tile.good .n { color: #2fa36b; }
+    .tile .k { font-size: 12px; color: #5d6678; margin-top: 2px; }
+    .tile.bad .n { color: #b4233d; }
+    .tile.good .n { color: #177a46; }
     .bar-row { margin: 6px 0; }
     .bar-top { display: flex; justify-content: space-between; font-size: 12px; color: #4a5366; }
     .bar { height: 8px; border-radius: 4px; background: #e8f3ec; overflow: hidden; margin-top: 3px; }
     .bar > i { display: block; height: 100%; background: linear-gradient(90deg, #0f5c26, #147831); }
     .utab { width: 100%; border-collapse: collapse; font-size: 12px; }
     .utab th, .utab td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #f0f2f8; white-space: nowrap; }
-    .utab th { color: #8a93a6; font-weight: 600; }
+    .utab th { color: #5d6678; font-weight: 600; }
     .utab-wrap { max-height: 300px; overflow: auto; border: 1px solid #e4ebe6; border-radius: 10px; }
     .pill { font-size: 11px; border-radius: 6px; padding: 1px 6px; }
-    .pill.ok { background: #e8f7ef; color: #2fa36b; }
-    .pill.err { background: #fdecec; color: #e0414a; }
+    .pill.ok { background: #e8f7ef; color: #177a46; }
+    .pill.err { background: #fdecec; color: #b4233d; }
 
     /* ===== 归档（#29 软删）===== */
     /* 已归档那几行只在「看已归档」点开时出现：整行压暗 + 一个灰标签，
        让人一眼看出"这条是收起来的"，而不是混在未办的里面继续喊你有活。 */
     .msg.arch { opacity: .62; background: #fbfbfd; border-style: dashed; }
-    .archTag { font-size: 11px; background: #e8f3ec; color: #6a7388; border-radius: 6px; padding: 1px 6px; }
-    .archLine { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #8a93a6; margin-top: 8px; }
+    .archTag { font-size: 11px; background: #e8f3ec; color: #56655c; border-radius: 6px; padding: 1px 6px; }
+    .archLine { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #5d6678; margin-top: 8px; }
     .archLine button {
       padding: 3px 10px; border: 1px solid #d5e0d8; border-radius: 7px; background: #fff;
       cursor: pointer; font-size: 12px; color: #4a5366;
@@ -91,13 +91,13 @@
     .tfBar .tfCk input { min-width: 0; width: 14px; }
     .tfChip { font-size: 11px; border-radius: 6px; padding: 1px 6px; background: #e8f3ec; color: #4f5fb3; }
     .tfChip.agent { background: #e8f0ff; color: #2f5fd0; }
-    .tfChip.plain { background: #eef1f9; color: #6a7388; }
+    .tfChip.plain { background: #eef1f9; color: #4f5a6b; }
     .tfChip.prop { background: #fff1e8; color: #b4530f; }
     .tfFlow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 4px 0 10px; }
     .tfSeg { font-size: 12px; padding: 3px 10px; border-radius: 999px; border: 1px solid #e3e7f2;
-      color: #a9b1c6; background: #fafbfe; }
+      color: #5d6678; background: #fafbfe; }
     .tfSeg.on { border-color: #b9c8f0; color: #2f4f9e; background: #eaf1ff; font-weight: 600; }
-    .tfArrow { color: #c8cfe0; font-size: 12px; }
+    .tfArrow { color: #5d6678; font-size: 12px; }
     .tfStep { display: flex; flex-wrap: wrap; gap: 8px; padding: 7px 0; border-bottom: 1px dashed #e4ebe6; font-size: 12px; }
     .tfStep .ph { flex: 0 0 210px; color: #4a5366; white-space: pre-wrap; word-break: break-word; }
     .tfStep .bd { flex: 1; min-width: 200px; color: #2c3346; white-space: pre-wrap; word-break: break-word; }
@@ -105,7 +105,7 @@
     .tfStep.write { background: #fff7ef; }
     .tfDetail { margin-top: 12px; border: 1px solid #e6eaf5; border-radius: 12px; padding: 12px 14px; background: #fcfdff; }
     .tfDetail h3 { margin: 0 0 6px; font-size: 15px; }
-    .tfArgs { color: #8a93a6; font-size: 11px; margin-top: 2px; }
+    .tfArgs { color: #5d6678; font-size: 11px; margin-top: 2px; }
     /* 知识库那栏的关键词行（#55-B）：输入框占满、按钮跟在右边，
        不然「自动拆词」那颗浮到下一行，人会以为是两个独立的动作 */
     .kk-row { display: flex; gap: 8px; align-items: center; }
@@ -114,10 +114,10 @@
     .rpSvc { border: 1px solid #eaeef8; border-radius: 10px; padding: 10px 12px; margin: 10px 0; background: #fbfcff; }
     .rpSvc h3 { margin: 0 0 4px; font-size: 15px; }
     .rpDept { font-size: 11px; color: #b4530f; background: #fff1e8; border: 1px solid #f6d9c6; border-radius: 999px; padding: 1px 8px; margin-left: 6px; }
-    .rpPill { display: inline-block; font-size: 11px; color: #66708a; background: #eef1f9; border-radius: 999px; padding: 1px 8px; margin: 2px 4px 2px 0; }
+    .rpPill { display: inline-block; font-size: 11px; color: #4f5a6b; background: #eef1f9; border-radius: 999px; padding: 1px 8px; margin: 2px 4px 2px 0; }
     .rpForm { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
     .rpForm input { padding: 6px 8px; border: 1px solid #d5e0d8; border-radius: 7px; font-size: 12px; min-width: 120px; }
-    .rpTrail { font-size: 12px; color: #66708a; margin-top: 2px; }
+    .rpTrail { font-size: 12px; color: #5d6678; margin-top: 2px; }
 
     /* 确认框（自绘）：本页原先用原生 confirm()，连点几次会被浏览器拦「阻止此页面创建更多对话框」；
        归档是要想一下的动作，不能被那个拦截吞掉，所以这里只留这一份实现。 */
@@ -130,7 +130,7 @@
     .dlg-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
     .dlg-btn { border: none; border-radius: 9px; padding: 9px 16px; font-size: 13px; cursor: pointer; }
     .dlg-btn.ghost { background: #f0f3fa; color: #4a5366; }
-    .dlg-btn.danger { background: #e24b4a; color: #fff; }
+    .dlg-btn.danger { background: #c62828; color: #fff; }
 
     /* ============ 三栏外壳（结构与 station/student 同构，配色走管理端橙红） ============ */
     .shell { display: flex; height: 100vh; overflow: hidden; }
@@ -160,15 +160,15 @@
        .sb-cnt 灰 = 单纯计数（消息有多少条），不暗示"未读"，因为这页没有已读状态。 */
     .sb-num {
       display: none; margin-left: auto; font-size: 11px; line-height: 16px;
-      background: #fdecec; color: #e0414a; border-radius: 9px; padding: 0 7px;
+      background: #fdecec; color: #b4233d; border-radius: 9px; padding: 0 7px;
     }
     .sb-num.show { display: inline-block; }
     .sb-cnt {
       margin-left: auto; font-size: 11px; line-height: 16px;
-      background: #e8f3ec; color: #6a7388; border-radius: 9px; padding: 0 7px;
+      background: #e8f3ec; color: #4f5a6b; border-radius: 9px; padding: 0 7px;
     }
     .sb-cnt.hide { display: none; }
-    .sb-foot { margin-top: auto; font-size: 11px; color: #aab1c2; padding-left: 6px; }
+    .sb-foot { margin-top: auto; font-size: 11px; color: #5d6678; padding-left: 6px; }
 
     .main { flex: 1; display: flex; flex-direction: column; min-width: 0; height: 100vh; }
     .topbar {
@@ -180,7 +180,7 @@
     .tb-link { font-size: 13px; color: #0f5c26; text-decoration: none; background: #e8f3ec; padding: 5px 12px; border-radius: 8px; }
     .tb-link:hover { background: #d9ebe0; }
     /* 口令条常驻顶栏：左栏每一档都吃它，藏在某一档里就等于"切个档突然全页读取失败" */
-    .tb-token { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #6a7388; }
+    .tb-token { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #5d6678; }
     .tb-token input {
       padding: 6px 8px; border: 1px solid #d5e0d8; border-radius: 7px; font-size: 12px; width: 180px;
     }
@@ -192,7 +192,7 @@
       flex: none; white-space: nowrap;
     }
     .tb-token > span:first-child { flex: none; }
-    #tokenStatus { font-size: 12px; color: #8a93a6; max-width: 260px; overflow: hidden;
+    #tokenStatus { font-size: 12px; color: #5d6678; max-width: 260px; overflow: hidden;
                    text-overflow: ellipsis; white-space: nowrap; }
     .stage { flex: 1; overflow-y: auto; padding: 16px; min-height: 0; }
 
@@ -599,7 +599,7 @@
     function setTokenStatus(text, bad) {
       const el = document.getElementById("tokenStatus");
       el.textContent = text;
-      el.style.color = bad ? "#e0414a" : "#8a93a6";
+      el.style.color = bad ? "#b4233d" : "#5d6678";
     }
 
     async function adminFetch(url, opts = {}) {
@@ -1547,7 +1547,7 @@
           + '<button class="btn" data-rp-edit="' + esc(String(g.id)) + '"'
           + ' style="margin:0 6px 0 0;padding:4px 10px;font-size:12px;">编辑触发词</button>'
           + '<button class="btn" data-rp-del="' + esc(String(g.id)) + '"'
-          + ' style="margin:0;padding:4px 10px;font-size:12px;color:#cf1322;">删除服务</button>'
+          + ' style="margin:0;padding:4px 10px;font-size:12px;background:#fdecec;color:#b4233d;border:1px solid #f3c2c5;">删除服务</button>'
           + "</div>"
           + "<div>" + pills + "</div>"
           + '<div class="rpForm">' + inputs
@@ -1565,7 +1565,7 @@
 
     function rpSay(text, bad) {
       const st = document.getElementById("repairStatus");
-      if (st) { st.textContent = text; st.style.color = bad ? "#0f5c26" : "#8a93a6"; }
+      if (st) { st.textContent = text; st.style.color = bad ? "#0f5c26" : "#5d6678"; }
     }
 
     // #106：编辑只开「触发词」一项，每行一条。name 与 table 不开放：name 改了要重过重名闸、
