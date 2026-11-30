@@ -2198,14 +2198,14 @@ async def _run_agent_loop(*, module_key, session_id, message, prompt, tools,
     if tt_detected:
         _tt_diag.append({
             "step": 1,
-            "phase": "🔍 课表导入探测：命中（识别成「读课表文件导入」）",
+            "phase": "识别为课表导入",
             "answer": f"这轮回答里带了 {len(model_opts)} 个候选",
         })
     elif "课表" in (message or ""):
         # 提了"课表"却没命中正则 → 典型"说法逃过探测"，单独留痕提醒
         _tt_diag.append({
             "step": 1,
-            "phase": "🔍 课表导入探测：未命中（提到课表但说法逃过正则）",
+            "phase": "没认出这是课表导入",
             "answer": "被当成普通/待办请求处理；若本意是导入课表，请用「上传课表」模板按钮（文案含 read_uploaded_file，必命中）",
         })
 
@@ -2260,7 +2260,7 @@ async def _run_agent_loop(*, module_key, session_id, message, prompt, tools,
         # 模型自己调了 propose_timetable_change，引擎已给出卡，这里只统一回话
         _tt_diag.append({
             "step": 2,
-            "phase": "✅ 引擎自己出了「确认修改」卡（系统只统一回话）",
+            "phase": "准备好了确认修改卡",
             "answer": f"timetable_change 卡数 = {len([o for o in model_opts if o.get('kind') == 'timetable_change'])}",
         })
     elif not model_opts:

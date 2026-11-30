@@ -1076,14 +1076,36 @@ html.gx-glass[data-gx-refine="on"] .composer, html.gx-glass[data-gx-refine="on"]
     //   ③ 单条截断（改前 80/120 字）**在 #86 整条拆了** —— 见下面那段：
     //      实测真实轨迹 473 条里有 27 条被剪，被剪的恰恰是「📦 工具结果」那几行。
     const _BARE_TRACE_PHASES = ["思考", "调用工具", "工具结果"];
+    // 工具名 → 人话。英文名与参数 JSON 不再上屏：学生要核对的是"查了什么、查到什么"，
+    // 不是函数签名。未知工具统一念"资料"，绝不把英文名原样印出来。
+    const TOOL_LABELS = {
+      get_weekly_timetable: "课表", find_free_slots: "空档",
+      list_day_todos: "当天待办", list_todos_range: "待办",
+      list_uploaded_files: "资料库", read_uploaded_file: "资料", search_docs: "资料",
+      search_kb: "校园问答",
+      list_my_packages: "快递", list_pending_pickup: "快递", get_by_code: "快递",
+      list_pending_by_student: "取件台账",
+      list_my_orders: "外卖", list_active_orders: "外卖", get_order: "外卖",
+      propose_todo_tool: "待办确认卡", propose_todo_mode_tool: "待办确认卡",
+      propose_todo_slots_tool: "候选时段", propose_slots: "候选时段",
+      propose_timetable_change: "修改确认卡", propose_course_change: "修改确认卡",
+      propose_clear_timetable: "清空确认卡", propose_todo_remove: "删除确认卡",
+      propose_todo_done: "完成确认卡", propose_custom_record: "登记确认卡",
+      submit_work_order: "工单", list_workorders: "工单", get_workorder: "工单"
+    };
+    // 工具自己写好的那几句本来就是人话，不再加"标签："前缀
+    const _HUMAN_START = /^(翻|读|查|找到|没找到|准备好|共|在|从|给|把|已经|已|你|有)/;
     // #60-C：把多行的工具结果折成**一行**（换行 → " · "，连续空白压掉）。
-    // ⚠️ 只折 `result`，不折 `args`：参数本来就是一行 JSON，折它没意义、还会把引号里的 \n 也算进去。
     // 为什么是"折"不是"收起"：收起等于把要证明的东西藏起来，跟"让评委看见"正相反 —— 改密度，不改可见性。
     function _oneLine(s) {
       return String(s == null ? "" : s)
         .replace(/\s*\n+\s*/g, " · ")
         .replace(/[ \t]{2,}/g, " ")
         .trim();
+    }
+    function _traceRow(step, icon, text) {
+      const st = step ? '<span class="st">' + esc(String(step)) + "</span>" : "";
+      return '<div class="trace-row">' + st + richText(icon) + " " + richText(text) + "</div>";
     }
     function renderTrace(trace, content) {
       const body = String(content == null ? "" : content).trim();
@@ -1096,30 +1118,26 @@ html.gx-glass[data-gx-refine="on"] .composer, html.gx-glass[data-gx-refine="on"]
         const hasResult = t.result != null && String(t.result).trim() !== "";
         const hasTool = hasAction || hasResult;
         if (!hasAns && !hasTool && _BARE_TRACE_PHASES.indexOf(label) >= 0) return;   // ①
-        let an = "";
-        if (hasAns) {
-          an = String(t.answer).trim();
-        } else if (hasTool) {
-          // 工具那两步各自成一行：调用那行是「名字(参数)」，结果那行是「名字 → 结果片段」。
-          // 参数用 JSON 原样（键名就是模型给的那些，改了反而对不上文档），整串一起过最后那道 richText。
-          an = hasAction ? String(t.action).trim() : "";
-          if (t.args && typeof t.args === "object") {
-            let a = "";
-            try { a = JSON.stringify(t.args); } catch (e) { a = ""; }
-            if (a && a !== "{}") an += "(" + a + ")";
+        // 工具两步合成一句人话：调用那步不画参数（参数是给模型的），结果那步直接念结论。
+        if (label === "调用工具" || label === "工具结果") {
+          const known = !!(t.action && TOOL_LABELS[t.action]);
+          const lab = known ? TOOL_LABELS[t.action] : "资料";
+          if (label === "调用工具") {
+            if (hasResult) return;                 // 结果那行会接着画，别重复
+            rows.push(_traceRow(t.step, "🔎", "查了" + lab));
+            return;
           }
-          if (hasResult) an += (an ? " → " : "") + _oneLine(t.result);
+          const r = _oneLine(t.result == null ? "" : t.result);
+          if (!r) return;
+          const line = (known && !_HUMAN_START.test(r)) ? (lab + "：" + r) : r;
+          if (body && line === body) return;       // ② 同文不重复画
+          rows.push(_traceRow(t.step, "🔎", line));
+          return;
         }
+        // 非工具行（判定 / 思考 / 最终回答）：保留原来的「阶段 — 内容」
+        let an = "";
+        if (hasAns) an = String(t.answer).trim();
         if (an && body && an === body) return;                            // ②
-        // ③ #86：这一道**整条拆掉**。改前带 answer 的剪到 80 字、工具那两条剪到 120 字，
-        //    实测（真实 `trace_log.jsonl` 88 笔 / 473 条）有 27 条被剪、最长的一条 572 字 ——
-        //    而挨剪的正是「📦 工具结果」：它是"我查了、查到的是这些"的唯一凭据，剪掉后半句
-        //    等于把证据剪成半句话（学生原话："没有查" —— 他翻不到查到了什么，就只能认为没查）。
-        //    写侧 `public_view` 已经把内部指令句剥掉并截在 240 字（那是**给人那一份**，不是打码），
-        //    前端再截一刀是同一件事做两遍，而且剪在更短的那一头（红线 4/11）。
-        //    要收短这块的是学生自己（整块是个 `<details>`，点标题就收起），不是系统默认。
-        // 步骤号只在**真有编号**时画：0 是"判定层"那条自加的说明，不是第 0 步，
-        // 画个"0"出来只会让人以为少了一步。（JS 里 0 是假值，正好顺带垫掉。）
         const st = t.step ? '<span class="st">' + esc(String(t.step)) + "</span>" : "";
         rows.push('<div class="trace-row">' + st +
           richText(String(t.phase)) + (an ? " — " + richText(an) : "") +

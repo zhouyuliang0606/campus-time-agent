@@ -37,6 +37,10 @@ _INTERNAL = (
     "前端", "确认条", "候选卡", "严禁", "不许", "请把", "告诉用户", "告诉模型", "文字里也",
     "系统提示", "以下是", "工具说明", "相关度", "原文第", "按相关度排序", "可以用 list_",
     "重新调用", "请照", "入参", "参数 ", "字段名", "不要擅自", "标了出处", "换个关键词",
+    # 2026-11-30：模型还能把"写卡"说成一句指令（真机轨迹里 propose_timetable_change 的返回值
+    # 整句都是这种话）。它们是给模型下一步看的，不是给学生看的。
+    "学生会在界面上看到", "点击后由系统执行写入", "绝不要声称", "不要声称",
+    "在学生点确认之前", "已经修改/删除完成",
 )
 # 第三人称的开发腔 → 换成对学生说话（只这一处做"改写"，因为整句都是壳、丢了就没事实了）
 # 例：实测 `propose_slots` 的全部返回就是「已向前端展示 1 个候选时间段，等学生确认。」
@@ -107,6 +111,67 @@ def _item_line(it) -> str:
     return " ".join(p for p in (str(day), what, span) if p)
 
 
+def _clean_name(name) -> str:
+    """文件名留字、去符号：`2026秋季课表-Excel版.xlsx` → `2026秋季课表 Excel版`。
+
+    学生要的是"读的是哪份"，不是扩展名、括号和斜杠。判据只在一处，
+    前端不再做第二遍清洗（同一件事抄两份就会漂）。
+    """
+    s = str(name or "")
+    s = re.sub(r"\.(xlsx|xls|docx|doc|pptx|ppt|pdf|txt|md|csv)$", "", s, flags=re.I)
+    s = re.sub(r"[【】《》「」『』\[\]{}()（）<>]", " ", s)
+    s = re.sub(r"[\\/_\-\u2013\u2014:：,，;；\"'“”‘’]+", " ", s)
+    s = re.sub(r"\s+", " ", s).strip()
+    return s[:24]
+
+
+def _file_title(text) -> str:
+    s = str(text or "")
+    m = re.search(r"【工作表[:：]\s*([^】]+)】", s)
+    if m:
+        return _clean_name(m.group(1))
+    m = re.search(r"《([^》]{1,40})》", s)
+    if m:
+        return _clean_name(m.group(1))
+    m = re.search(r"^【([^】]{1,40})】", s)
+    if m:
+        return _clean_name(m.group(1))
+    return ""
+
+
+def _tool_summary(tool_name, obj, result):
+    """文件类工具的人话摘要（只给 trace 那一份，模型那一路仍是原文）。
+
+    没有这几条的话，真实轨迹里 `read_uploaded_file` 会把整张课表、`list_uploaded_files`
+    会把 20 个文件名（连扩展名）原样端到学生眼前。摘要保留"读了哪份、查到几段"，
+    去掉扩展名 / 括号 / id / 正文。返回 None = 不接管，走下面的通用分支。
+    """
+    if tool_name == "list_uploaded_files" and isinstance(obj, list):
+        names = []
+        for it in obj[:3]:
+            nm = _clean_name(_item_line(it) if isinstance(it, dict) else it)
+            if nm:
+                names.append(nm)
+        head = f"翻了你的资料库，共 {len(obj)} 份"
+        return head + ("：" + "、".join(names) if names else "")
+    if tool_name == "read_uploaded_file":
+        s = str(result or "")
+        # 只有"真读到正文"才摘要；短的一句错误/提示原样交给通用分支（那是人话，别吞）
+        if "【工作表" in s or len(s) > 400:
+            nm = _file_title(s)
+            return (f"读了你的 {nm}" if nm else "读了一份你上传的资料") + f"（约 {len(s)} 字）"
+        return None
+    if tool_name == "search_docs":
+        s = str(result or "")
+        if "没检索到" in s or "没有可检索" in s or "没有能用来检索" in s:
+            return "在资料里查了一下，没找到对应的段落"
+        n = len(re.findall(r"^\[\d+\]", s, re.M))
+        return "在资料里查到了相关段落" + (f"（共 {n} 段）" if n else "")
+    if tool_name == "propose_timetable_change":
+        return "准备好了「确认修改」卡，等你点确认"
+    return None
+
+
 def _asobj(result):
     """list/dict 直接用；字符串长得像 JSON 就试一次解析（实测有几只工具返回的是 JSON **字符串**）。"""
     if isinstance(result, (list, dict)):
@@ -128,6 +193,10 @@ def public_view(tool_name: str, result) -> str:
         uv = obj.get("__user_view__")
         if isinstance(uv, str) and uv.strip():
             return _strip_internal(uv)
+    special = _tool_summary(tool_name, obj, result)
+    if special is not None:
+        return _strip_internal(special)
+    if isinstance(obj, dict):
         prop = obj.get("__proposal__")
         if isinstance(prop, dict):
             # 提案：只念"要办哪件事"，hint 里那些"严禁/文字里也"一个字都不出去

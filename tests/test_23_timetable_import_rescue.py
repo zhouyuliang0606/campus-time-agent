@@ -558,7 +558,7 @@ def batch_f_diagnostics():
         finally:
             restore()
         t = _trace_text(d)
-        c.check("命中：trace 含「探测：命中」", "探测：命中" in t, t[:120])
+        c.check("命中：trace 含「识别为课表导入」", "识别为课表导入" in t, t[:120])
         # 文案对不上（2026-10-14 查）：9be6537「轨迹文案去掉技术内脏」把这档改名成
         # 「从这轮回答里抠课程」（不对学生说"模型"），断言当时没跟着改，一直红着。
         c.check("命中：trace 含「从这轮回答里抠课程」", "从这轮回答里抠课程" in t, t[:120])
@@ -593,8 +593,8 @@ def batch_f_diagnostics():
         finally:
             restore()
         t = _trace_text(d)
-        c.check("逃过正则：trace 含「探测：未命中（提到课表但说法逃过正则）」",
-                "未命中（提到课表但说法逃过正则）" in t, t[:200])
+        c.check("逃过正则：trace 含「没认出这是课表导入」",
+                "没认出这是课表导入" in t, t[:200])
         c.check("逃过正则：被当成普通请求，未挂课表卡",
                 _tt_card(d.get("options")) is None)
     return c

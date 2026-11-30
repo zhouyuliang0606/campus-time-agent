@@ -266,7 +266,7 @@ def batch_a_shape():
     c.check("A9 `_oneLine` 全页只定义一处、而且**真的用在工具结果那一句上**"
             "（定义了不用 = 抓来跑的不是真在跑的那行）",
             stu.count("function _oneLine(") == 1
-            and 'an += (an ? " → " : "") + _oneLine(t.result);' in stu)
+            and '_oneLine(t.result == null ? "" : t.result)' in stu)
     c.check("A10 行装进了 `.trace-body` 这个**容器**，`<summary>` 留在容器外面"
             "（限高加在 `.trace` 上会让标题跟着一起滚走）",
             stu.count('<div class="trace-body">') == 1
@@ -608,7 +608,7 @@ def batch_e_frontend():
             and "  " not in folded, repr(folded)[:110])
     c.check("E1-bis 而且这条**就是页面在跑的那一行**：`renderTrace` 里工具结果过 `_oneLine`"
             "（定义了不用 = 前面验的是空气）",
-            'an += (an ? " → " : "") + _oneLine(t.result);' in src)
+            '_oneLine(t.result == null ? "" : t.result)' in src)
 
     import test_79_trace_rendered as t79     # 复用同一个 node bundle，别再抄一份
     trace = [
@@ -623,8 +623,10 @@ def batch_e_frontend():
     except AssertionError as e:
         c.check("E2 node 跑通 `renderTrace`（跑不通 = 从页面抠出来的那段坏了）", False, str(e)[:150])
         return c
-    c.check("E2 #58 不回退：🔧 / 📦 仍然画得出来（这一单只加密度，不许把证据藏回去）",
-            "🔧" in out and "📦" in out and "get_weekly_timetable" in t79._seen(out))
+    c.check("E2 工具行语言化后仍画得出来：查了课表 + 查到 4 门课，英文工具名不上屏",
+            "🔎" in out and "查了课表" in t79._seen(out)
+            and "查到 4 门课" in t79._seen(out)
+            and "get_weekly_timetable" not in t79._seen(out))
     c.check("E3 Observation 折单行：那一行里 4 门课那三条换行变成了一个 ` · ` 分隔的行",
             "查到 4 门课 · 周一 1-2 · 周三 3-4" in t79._seen(out), repr(out[-220:])[:200])
     c.check("E4 限高加在容器上：`<summary>` 在 `.trace-body` **外面**（在里面的话标题会跟着滚走）",

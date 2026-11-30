@@ -172,7 +172,7 @@ def batch_f_front():
 
     long_res = T79.render([{"step": 1, "phase": "\U0001f4e6 工具结果", "action": "list_day_todos",
                              "result": "空" * 400}], "答")
-    row = re.search(r"\U0001f4e6 工具结果 — (.*?)</div>", T79._seen(long_res))
+    row = re.search(r"🔎 (.*?)</div>", T79._seen(long_res))
     c.check("F1 400 字的工具结果**一个字不剪**地进屏（改前这里剪到 120 字再补省略号）——"
             "这一行是「我查到了什么」的唯一凭据",
             row is not None and row.group(1).count("空") == 400, str(len(row.group(1)) if row else -1))
@@ -181,7 +181,7 @@ def batch_f_front():
 
     tail = T79.render([{"step": 1, "phase": "\U0001f4e6 工具结果", "action": "x",
                         "result": "前面一句话" * 40 + "…"}], "答")
-    tail_row = re.search(r"\U0001f4e6 工具结果 — (.*?)</div>", T79._seen(tail))
+    tail_row = re.search(r"🔎 (.*?)</div>", T79._seen(tail))
     c.check("F3 正控（负判据必须配一根会命中的轴）：文本**自己**就以省略号结尾时它还在 —— "
             "证明「行尾不许有省略号」抓的是渲染器加的那一颗，不是恒真",
             tail_row is not None and tail_row.group(1).endswith("…")

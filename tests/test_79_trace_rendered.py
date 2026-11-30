@@ -89,7 +89,10 @@ def render_all(cases):
               "globalThis.esc=window.esc;"
               + _slice_fn(src, "function richText(")
               + re.search(r"const _BARE_TRACE_PHASES = \[.*?\];", src, re.S).group(0) + "\n"
+              + re.search(r"const TOOL_LABELS = \{.*?\};", src, re.S).group(0) + "\n"
+              + re.search(r"const _HUMAN_START = /.*?/;", src).group(0) + "\n"
               + _slice_fn(src, "function _oneLine(")
+              + _slice_fn(src, "function _traceRow(")
               + _slice_fn(src, "function renderTrace(")
               + "const cs=JSON.parse(process.argv[2]);"
               "process.stdout.write(JSON.stringify(cs.map(c=>renderTrace(c[0],c[1]))));")
@@ -139,8 +142,9 @@ def batch_a_shape():
             re.search(r"const _BARE_TRACE_PHASES = \[\"思考\", \"调用工具\", \"工具结果\"\];", src) is not None)
     c.check("A6 转义没被绕过：`action`/`args`/`result` 汇成一条串之后仍走 richText（红线 8/16 同一条纪律）",
             'richText(an)' in body and "innerHTML +" not in body)
-    c.check("A6-bis 而且**没有**把 args 单独拼进 HTML（它是最容易漏的那一个：里面是模型给的任意键值）",
-            "an += \"(\" + a + \")\"" in body and "richText(a)" not in body)
+    c.check("A6-bis 参数不再上屏：渲染体里没有 `JSON.stringify(t.args)`、也没有 `an += \"(\" + a`"
+            "（学生要核对的不是函数签名）",
+            "JSON.stringify(t.args)" not in body and 'an += "(" + a' not in body)
     # ★ A7 在 #86 被**改过口径**（改一条护栏要留两份证据）：
     #   它原来防什么：防"这块比正文还长"——靠 80/120 两道截断把每条限在一眼能扫完的长度。
     #   为什么必须让位：实测真实 `trace_log.jsonl` 88 笔 / 473 条里 **27 条被剪**、最长一条 572 字，
@@ -180,11 +184,11 @@ def batch_b_semantics():
 
     out = render(FULL_TRACE, ANSWER)
     seen = _seen(out)
-    c.check("B1 一轮完整 ReAct 现在**画得出来**：调用工具那两行在，工具名也在（这就是评委要看的东西）",
-            "🔧 调用工具" in out and "📦 工具结果" in out
-            and "get_weekly_timetable" in out and "find_free_slots" in out, out[:120])
-    c.check("B2 参数进了屏（`find_free_slots({\"days\":\"3,5\",...})`）—— 只有工具名没有参数，等于还是看不见在做什么",
-            '"days":' in seen and "3,5" in seen and "need_minutes" in seen, seen[230:400])
+    c.check("B1 工具行语言化：查了什么/查到什么看得见，英文工具名与参数不上屏",
+            "🔎" in out and "课表" in out and "空档" in out
+            and "get_weekly_timetable" not in out and "find_free_slots" not in out, out[:160])
+    c.check("B2 参数不再上屏（`days` / `need_minutes` 一个字都不出现）",
+            '"days":' not in seen and "need_minutes" not in seen, seen[200:400])
     c.check("B3 工具的返回值进了屏（Observation）：「周三 14:00-16:00 空」这一串必须看得见",
             "周三 14:00-16:00 空" in out)
     c.check("B4 「🤔 思考」**空着仍然不画**（#86 之后引擎会给它带上模型那一轮说的话 —— "
@@ -196,8 +200,8 @@ def batch_b_semantics():
             out.count('<div class="trace-row">') == 4, str(out.count('<div class="trace-row">')))
     c.check("B7 步骤号还在（1/1/2/2）—— 跨轮这件事本身就靠它显出来",
             ">1</span>" in out and ">2</span>" in out and out.count(">1</span>") == 2)
-    c.check("B8 结果那行是「名字 → 片段」，不带参数（参数在上一行，重复一遍就是把轨迹撑长的旧病）",
-            "📦 工具结果 — find_free_slots → 周三 14:00-16:00 空" in seen)
+    c.check("B8 结果那行是「人话标签：事实」，不再印 `名字 → 片段`",
+            "空档：周三 14:00-16:00 空" in seen)
 
     # 反向：确定性快路那种"带 answer 的单步"必须照旧画出来（把对的修坏是这一族头号风险）
     det = render([{"step": 1, "phase": "✅ 学生确认", "answer": "把「复习」排进周三 14:00"}],
@@ -213,8 +217,9 @@ def batch_b_semantics():
             "🤔 思考" in bogus and "我猜用户在想别的" in bogus, bogus[:120])
     only_action = render([{"step": 1, "phase": "🔧 调用工具", "action": "list_my_packages",
                            "args": {}}], "答")
-    c.check("B12 只有 action、还没有 result（工具刚被叫出去那一刻）→ 画得出名字，**不留一个空箭头**",
-            "list_my_packages" in only_action and "→" not in only_action, only_action[:120])
+    c.check("B12 只有 action、还没有 result（工具刚被叫出去那一刻）→ 画一句「查了快递」，不留空箭头、不印英文名",
+            "查了快递" in only_action and "→" not in only_action
+            and "list_my_packages" not in only_action, only_action[:120])
     c.check("B12-bis 空参数对象不画成 `name({})`（那是噪声，不是信息）", "({})" not in only_action)
 
     inj = render([{"step": 1, "phase": "🔧 调用工具", "action": "search_kb",
@@ -222,11 +227,11 @@ def batch_b_semantics():
                   {"step": 1, "phase": "📦 工具结果", "action": "search_kb",
                    "result": "<script>alert(2)</script> 和 一段学生原话"},
                   {"step": 2, "phase": "🤔 思考"}], "答")
-    c.check("B13 注入必须死在路上：args 与 result 里的标签全部转义（工具返回值里就是文档原文与学生原话）",
-            "<img" not in inj and "<script" not in inj and "&lt;img" in inj and "&lt;script" in inj,
+    c.check("B13 注入必须死在路上：结果里的标签全部转义（工具返回值里就是文档原文与学生原话）",
+            "<script" not in inj and "&lt;script" in inj,
             inj[:150])
-    c.check("B13-bis 连闭合属性的那颗引号也没放过：转义后的串里不存在 `\"><` 这个能起标签的边界",
-            '"><img' not in inj and "&quot;&gt;&lt;img" in inj, inj[:200])
+    c.check("B13-bis 参数那条注入面已经撤掉：args 里的 `<img>` 不上屏（不渲染就不存在这个面）",
+            "<img" not in inj and "onerror" not in inj, inj[:200])
 
     long_res = render([{"step": 1, "phase": "📦 工具结果", "action": "list_day_todos",
                         "result": "空" * 300}], "答")
@@ -234,7 +239,7 @@ def batch_b_semantics():
     #   前缀占几位跟着工具名漂（旧版就是拿"整行 120"当尺子，改一次红一次）。
     #   ★ #86 把截断整条拆了（真实轨迹 473 条里 27 条被剪、最长一条 572 字，挨剪的正是这几行），
     #   于是这条纪律反而更要紧：**全量在屏**说的是"300 个都在"，不是"行看起来变长了"。
-    row = re.search(r"📦 工具结果 — (.*?)</div>", _seen(long_res)).group(1)
+    row = re.search(r"🔎 (.*?)</div>", _seen(long_res)).group(1)
     c.check("B14 #86：300 字的工具结果**全量**进屏（改前这里剪到 120 字再加省略号）"
             "—— 这一行是「我查到了什么」的唯一凭据",
             row.count("空") == 300, f"整行 {len(row)} 字 / 「空」{row.count('空')} 个")
@@ -249,10 +254,10 @@ def batch_b_semantics():
     dup = render([{"step": 1, "phase": "📦 工具结果", "result": ANSWER}], ANSWER)
     c.check("B15 去重按**整行逐字等于正文**判：工具行只要拼出来就是正文本身，也照样不重复画",
             dup == "", repr(dup)[:80])
-    keep = render([{"step": 1, "phase": "📦 工具结果", "action": "x", "result": ANSWER}], ANSWER)
-    c.check("B15-bis 而带工具名的那条**不许被去重吃掉**（`名字 → ` 前缀让它不等于正文）。"
-            "这是有意的：Observation 恰好被模型复述进答案时，抹掉它就是把 #58 刚找回来的证据又扔一遍",
-            "📦 工具结果" in keep and "x → " in keep, keep[100:180])
+    keep = render([{"step": 1, "phase": "📦 工具结果", "action": "list_day_todos",
+                    "result": "共 1 条：复习"}], ANSWER)
+    c.check("B15-bis 带已知工具名、结果又不是正文时照画（去重不许把证据误杀）",
+            "🔎" in keep and "共 1 条" in keep, keep[100:180])
     return c
 
 
