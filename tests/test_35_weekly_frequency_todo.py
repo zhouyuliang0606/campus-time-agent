@@ -15,8 +15,9 @@
 没出卡时 `all([])` 是真，绿得毫无意义）。
 """
 import datetime
+import os
 
-from _harness import Checker, title, make_client, sandbox
+from _harness import PROJ_DIR, Checker, title, make_client, sandbox
 
 CONFIRM = "app/static/confirm.html"
 
@@ -281,10 +282,20 @@ def batch_h_rule_layer():
     return c
 
 
+def batch_i_freq_copy():
+    """真机 #02：她说两次，收尾却写死「还是一周三次」。"""
+    c = Checker()
+    title("I 批 · 频次收尾文案用实际次数")
+    src = open(os.path.join(PROJ_DIR, "app", "main.py"), encoding="utf-8").read()
+    c.check("收尾不再写死「一周三次」，改成实际 pre",
+            "还是一周三次" not in src and "还是一周 {pre} 次" in src)
+    return c
+
+
 def main():
     results = [batch_a_parse(), batch_b_title(), batch_c_card_shape(),
                batch_c2_shortfall(), batch_d_e2e(), batch_e_frontend(),
-               batch_f_semantic_route(), batch_h_rule_layer()]
+               batch_f_semantic_route(), batch_h_rule_layer(), batch_i_freq_copy()]
     total_pass = sum(r.passed for r in results)
     total_fail = sum(r.failed for r in results)
     print(f"\n===== 频次待办（一周 N 次）总账：通过 {total_pass} 项，失败 {total_fail} 项 =====")
