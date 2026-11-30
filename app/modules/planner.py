@@ -6789,6 +6789,9 @@ def build_system_prompt() -> str:
 - **propose_todo_slots_tool(title, when)：学生说"我自己挑"时**，用它把几段空档
   （when 留空就跨天各给一段）摊成一张**能打勾**的卡片，学生自己勾一个或几个，
   勾完点【加入日程】才写库。⛔ 别拿它当第一站（第一站是直接敲定的单条）。
+- **propose_todos_batch(items)：学生一句话要加两件及以上不同的事时，必须用它一次**——
+  items 每项给 title + 时间（when/date/start/end，只给哪天也行），出**一张**带勾选框的批量卡。
+  ⛔ 不要对每件分别调 propose_todo_mode_tool / propose_todo_tool / propose_todo_slots_tool。
 - **propose_slots(options_json)：把候选结构化地交给前端渲染成可勾选卡片。
   提完候选后必须调用它**（options_json 是 JSON 数组，每条含 title/date/start/end）。**
 - **propose_todo_tool(title, date/when...)：你的第一站**——学生要加事、没定时间时
@@ -6806,6 +6809,117 @@ def build_system_prompt() -> str:
 - **propose_todo_done(title, date)：标记完成**——只出确认条，改不了任何状态；
   命中多条时返回候选清单，照着列出来问学生是哪一条，**绝不许说已经标记完成**。
 """
+
+
+def propose_todos_batch(items: list) -> str:
+    """一次给**多件不同的事**出确认卡（只读，不写库）。
+
+    为什么要有它：学生一句话说两件事（「帮我周末加两个代办，一个周六早上去图书馆，
+    一个周日去健身房」）时，模型如果对每件各调一次单件工具，就会留下多张卡；
+    而引擎的提案累积、前端渲染、暂存取用三层都只设计了一张（见
+    `ai-prompts/2026-11-30-agent-lowrisk-batch-and-routing.md`）。
+    这里把每件交给 `propose_todo_tool` 走同一套日期/空档/问句/周期守卫，
+    再合成**一张** `todo_add_batch` 卡——写库仍由学生勾选后走 `/api/todos/items_add`。
+
+    :param items: 每项 {title, when?, date?, start?, end?}；title 必填。
+    :return: 带 `__proposal__` 的 JSON 字符串；一件都定不下来时返回 error + missing。
+    """
+    if isinstance(items, str):
+        try:
+            items = json.loads(items)
+        except Exception:
+            items = []
+    if not isinstance(items, list) or not items:
+        return json.dumps({"error": "至少要有一件事",
+                           "hint": "items 每项给 title；时间能给就给 when/date/start/end。"},
+                          ensure_ascii=False)
+    ok, missing = [], []
+    for it in items[:8]:
+        if not isinstance(it, dict):
+            continue
+        title = str(it.get("title") or "").strip()
+        if not title:
+            continue
+        raw = propose_todo_tool(
+            title=title,
+            when=str(it.get("when") or ""),
+            date=str(it.get("date") or ""),
+            start=str(it.get("start") or ""),
+            end=str(it.get("end") or ""),
+        )
+        try:
+            data = json.loads(raw)
+        except Exception:
+            data = {}
+        prop = data.get("__proposal__") if isinstance(data, dict) else None
+        if isinstance(prop, dict) and prop.get("kind") == "todo_add":
+            ok.append({
+                "title": prop.get("title") or title,
+                "date": prop.get("date") or "",
+                "start": prop.get("start") or "",
+                "end": prop.get("end") or "",
+                "note": "",
+                "checked": True,
+            })
+        else:
+            reason = (data.get("error") if isinstance(data, dict) else "") or "没定下时间"
+            missing.append(f"{title}（{reason}）")
+    if not ok:
+        return json.dumps({
+            "error": "这几件都没能定下时间",
+            "hint": "把学生原话里的时间补进 when/date；或逐件问清楚再出卡。",
+            "missing": missing,
+        }, ensure_ascii=False)
+    card = {
+        "kind": "todo_add_batch",
+        "summary": f"我提出 {len(ok)} 条要排的事",
+        "items": ok,
+        "missing": missing,
+        "confirm_all": True,
+        "source": "agent",
+    }
+    human = (f"批量卡已经挂在下面了：共 {len(ok)} 条。"
+             f"让学生核对勾选，点【加入日程】才写库。"
+             + (f"另有 {len(missing)} 条没定下时间，照实告诉他。" if missing else ""))
+    return json.dumps({"__proposal__": card, "human": human}, ensure_ascii=False)
+
+
+def propose_todos_batch_tool_tool() -> Tool:
+    """把 `propose_todos_batch` 包成 Agent 工具。"""
+    return Tool(
+        name="propose_todos_batch",
+        description=(
+            "一次给**多件不同的事**出确认卡（只出提案，不写库）。"
+            "学生一句话要加两件及以上（'两个待办''一个…一个…''分别'）时，**必须用它一次**，"
+            "不要对每件分别调 propose_todo_mode_tool / propose_todo_tool / propose_todo_slots_tool。"
+            "items 每项给 title；时间能给就给 when/date/start/end，只给哪天也行（系统挑空档）。"
+            "例：[{\"title\":\"去图书馆\",\"when\":\"周六早上\"},{\"title\":\"去健身房\",\"when\":\"周日\"}]"
+            "没定下时间的会进 missing，不要替它编。"
+        ),
+        parameters={
+            "type": "object",
+            "properties": {
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "title": {"type": "string", "description": "事名，如 去图书馆"},
+                            "when": {"type": "string", "description": "时间原话，如 周六早上"},
+                            "date": {"type": "string", "description": "日期，如 2026-12-05"},
+                            "start": {"type": "string", "description": "开始钟点，如 09:00"},
+                            "end": {"type": "string", "description": "结束钟点，如 10:30"},
+                        },
+                        "required": ["title"],
+                        "additionalProperties": False,
+                    },
+                }
+            },
+            "required": ["items"],
+            "additionalProperties": False,
+        },
+        func=propose_todos_batch,
+    )
 
 
 def build_tools() -> dict[str, Tool]:
@@ -7029,6 +7143,8 @@ def build_tools() -> dict[str, Tool]:
             },
             func=propose_todo_remove_tool,
         ),
+        # 一句话多件不同的事：一次出**一张**批量卡（见函数 docstring）。
+        "propose_todos_batch": propose_todos_batch_tool_tool(),
     }
 
 
@@ -7053,6 +7169,8 @@ def build_scheduling_tools() -> dict[str, Tool]:
     picked["propose_todo_mode_tool"] = propose_todo_mode_tool_tool()
     picked["propose_todo_tool"] = propose_todo_tool_tool()
     picked["propose_todo_slots_tool"] = propose_todo_slots_tool_tool()
+    # 一句话多件不同的事：所有模块都能一次出批量卡（只读，写库仍走学生勾选后的接口）。
+    picked["propose_todos_batch"] = propose_todos_batch_tool_tool()
     # ★ #86：排程这一族里一直缺"改"这一格（课表侧有 propose_course_change，待办侧一只改的都没有）
     picked["propose_todo_change"] = propose_todo_change_tool_tool()
     return picked

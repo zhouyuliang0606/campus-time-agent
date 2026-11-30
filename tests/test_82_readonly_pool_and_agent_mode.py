@@ -59,7 +59,10 @@ WRITE12 = ["propose_clear_timetable", "propose_course_change", "propose_slots",
 #   schedule 那三只 `propose_todo_*` 来自它**自己的**工具箱（实测 B1 五行里只有 planner 这一行会变）。
 #   ⇒ 施工单 §3.3 预测的 `test_31` A3「13→14」**不会红**：那只工具没进 `planner.build_tools()`，
 #     那张账（13 只）钉的是"没有第二个人顺手往里塞"，本单塞的那一处不在这本账上（test_98 W1 两头各钉一条）。
-COUNTS = {"faq": 16, "schedule": 19, "express": 17, "takeout": 17, "planner": 26}
+# ★ #127/A7：planner 26 → **27**（多了 `propose_todos_batch`：一句话多件不同的事一次出批量卡，
+#   只读、只出确认卡，没有写库调用）。它同时进了 `build_tools()` 和 `build_scheduling_tools()`，
+#   所以本账与 test_31 的 13→14 两处一起改；另外四栏仍不动（本次没改 `_schedule_tools_allowed` 那道闸）。
+COUNTS = {"faq": 16, "schedule": 19, "express": 17, "takeout": 17, "planner": 27}
 import datetime as _dt
 _mon = _dt.date.today() + _dt.timedelta(days=(7 - _dt.date.today().weekday()) % 7 or 7)
 _NEXT_MONDAY = _mon.isoformat()
@@ -458,7 +461,7 @@ def batch_c_agent_mode():
                     len(eng_on) > 0 and any("\U0001f4a1" in p for p in ph_on)
                     and not any("生成清空提案" in p for p in ph_on), ph_on[:4])
             c.check("C2-bis 开着时模型手里确实有一整箱工具（跳过快路 ≠ 空转）——"
-                    "数字与 COUNTS['planner'] 同源，#86 之后是 26 只（多的是 `propose_todo_change`）",
+                    "数字与 COUNTS['planner'] 同源，#127/A7 之后是 27 只（多的是 `propose_todos_batch`）",
                     len(eng_on) == COUNTS["planner"], f"{len(eng_on)} 只")
 
             # 2) 3c 加待办报了准点：同样被跳过
