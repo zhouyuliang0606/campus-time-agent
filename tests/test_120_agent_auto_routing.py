@@ -23,6 +23,8 @@ from _harness import Checker, make_client, sandbox, title  # noqa: E402
 MSG = "帮我周末加两个代办，一个周六早上去图书馆，一个周日去健身房"
 MAIN = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                     "app", "main.py")
+STUDENT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                       "app", "static", "student.html")
 
 
 def main():
@@ -111,6 +113,10 @@ def main():
     c.check("W5 判定只认「多目标词/一个…一个…」，没有第二套意图表",
             "_MULTI_ACTION_WORDS" in src and "_MULTI_ACTION_RE" in src
             and "def _auto_agent_reason" in src)
+    stu = open(STUDENT, encoding="utf-8").read()
+    c.check("W6 前端文案同步：默认自动分流 + 勾选=每句都走（不再是'默认关'那套）",
+            "自动分流" in stu and "每一句都走" in stu
+            and "Agent 模式（全部）" in stu)
 
     print(c.summary("B7 Agent 自动分流"))
     return c

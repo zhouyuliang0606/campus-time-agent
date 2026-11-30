@@ -1046,7 +1046,7 @@ html.gx-glass[data-gx-refine="on"] .composer, html.gx-glass[data-gx-refine="on"]
           <select id="modelSel" class="model-sel" title="模型与 API"><option value="">默认模型（管理端配置）</option></select>
           <button class="paste-btn" id="pasteBtn" title="粘贴大段文本发给管家"><svg class="ic"><use href="#gi-doc"/></svg> 粘贴文本</button>
           <button class="paste-btn" id="probeBtn" aria-pressed="false" title="不写库、不进历史：只看它把这句话理解成什么；再点一次收起"><svg class="ic"><use href="#gi-compass"/></svg> 意图诊断</button>
-          <span class="agent-badge" id="agentBadge" title="Agent 模式开着：这一句会跳过确定性快路、走完整多轮推理（慢一点）"><svg class="ic"><use href="#gi-compass"/></svg> Agent 模式</span>
+          <span class="agent-badge" id="agentBadge" title="Agent 模式（全部）：勾选后每一句都走完整多轮推理；不勾时多目标/多动作会自动走（慢一点）"><svg class="ic"><use href="#gi-compass"/></svg> Agent 模式（全部）</span>
         </div>
         <div class="inputbar">
           <input type="file" id="file" style="display:none;" />
@@ -1154,8 +1154,9 @@ html.gx-glass[data-gx-refine="on"] .composer, html.gx-glass[data-gx-refine="on"]
       return localStorage.getItem("campustime_trace") !== "0";   // 默认 = 开
     }
 
-    // ---- Agent 模式（#61-C）：演示用开关，默认关 ----
-    // 开着 = 这一句跳过所有"替模型抢话"的确定性快路，走完整 ReAct 循环（慢一点，但循环看得见）。
+    // ---- Agent 模式（#61-C；#127/B7 起是「自动分流 + 手动全走」）----
+    // 不勾 = 默认自动：多目标/多动作的句子由服务端自动走 Agent，简单句仍走确定性快路；
+    // 勾上 = 每一句都走完整 ReAct 循环（慢一点，但每句都能看见多轮循环）。
     // 存的是 "1"/"0" 字符串，但**发给后端的是布尔**（后端两种都收，可别让它再猜一次）。
     function agentOn() {
       return localStorage.getItem("agent_mode") === "1";
@@ -3628,11 +3629,12 @@ html.gx-glass[data-gx-refine="on"] .composer, html.gx-glass[data-gx-refine="on"]
         // 演示/评委场景能回到"只看结果"的干净样子。
         '<div class="card"><h2>思考过程</h2><div class="desc">每条回复下面要不要展示"我是这么想的"（它把你的话听成了什么、依据是哪一档）。关掉之后只显示结果。</div>'+
         '<label style="display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer;"><input type="checkbox" id="setTrace" '+(traceOn()?"checked":"")+' style="width:16px;height:16px;"> 展示思考过程</label></div>'+
-        // Agent 模式（#61-C）：**演示用**开关，默认关。真机上确定性快路更快、更不会胡说，
-        // 那才是产品该有的样子；只有要让评委"每一句都看见多轮循环"时才开。
-        // 勾上之后输入框旁边会一直挂着那颗「Agent 模式」小标 —— 在不在模式里当场能证明。
-        '<div class="card"><h2>Agent 模式（多步推理）</h2><div class="desc">开着时每一句都走完整的多轮推理（思考 → 查 → 再答），思考轨迹里能看到它查了哪些资料；代价是一句要慢几秒。写库仍然要你点确认条才生效。默认关。</div>'+
-        '<label style="display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer;"><input type="checkbox" id="setAgent" '+(agentOn()?"checked":"")+' style="width:16px;height:16px;"> 每句都走多轮推理（慢一点）</label></div>'+
+        // Agent 模式（#61-C；#127/B7 起是「自动分流 + 手动全走」）：
+        // 默认**自动**——一句话里有多个目标/动作时由服务端自动走 Agent；
+        // 勾上 = 每一句都走（演示"每句都能看见多轮循环"时用）。
+        // 勾上之后输入框旁边会一直挂着那颗「Agent 模式（全部）」小标 —— 在不在全走模式里当场能证明。
+        '<div class="card"><h2>Agent 模式（多步推理 / 自动分流）</h2><div class="desc">默认自动：一句话里有多个目标/动作（「两个」「分别」「一个…一个…」）时，会自动走完整的多轮推理（思考 → 查 → 再答）；简单句仍走确定性快路。勾上 = 每一句都走，慢一点。写库仍然要你点确认条才生效。</div>'+
+        '<label style="display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer;"><input type="checkbox" id="setAgent" '+(agentOn()?"checked":"")+' style="width:16px;height:16px;"> 每一句都走多轮推理（更慢；不勾也会自动分流）</label></div>'+
         '<div class="card"><h2>背景与外观</h2><div class="desc">底图和动效只存这台浏览器，按学号分开存、不上传；「不用图」= 关掉整层玻璃，回到浅色原样。</div>'+
         '<div id="setBgList" class="persona-list"></div>'+
         '<div id="setBgLic" class="desc" style="margin:9px 0 2px;"></div>'+
