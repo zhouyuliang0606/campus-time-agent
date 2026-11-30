@@ -34,13 +34,13 @@
        原先它是一块挂在对话页顶部、点开才展开的面板 —— panel 改版那条
        `.panel-mode .notices{display:none}` 把它跟模块卡片一起藏了，通知于是彻底看不见
        （2026-10-13 用户报「学生端没地方显示通知」）。改成独立一栏：不占顶栏、不压日程首屏。 */
-    .badge { background: #ff5c8a; color: #fff; border-radius: 10px; padding: 1px 8px; font-size: 12px; }
+    .badge { background: #c62a52; color: #fff; border-radius: 10px; padding: 1px 8px; font-size: 12px; }
     .notice-item { border-top: 1px solid #eef0f6; padding: 12px 0; }
     .notice-item:first-child { border-top: 0; padding-top: 2px; }
     .notice-item b { font-size: 14px; }
     .notice-item .body { font-size: 13px; color: #4a5366; margin-top: 4px; white-space: pre-wrap; }
     /* 侧栏那颗小红点：只有比"上次看过"更新的通知才亮，打开这一栏就灭 */
-    .sb-dot { width: 7px; height: 7px; border-radius: 50%; background: #ff5c8a; margin-left: auto; display: none; }
+    .sb-dot { width: 7px; height: 7px; border-radius: 50%; background: #c62a52; margin-left: auto; display: none; }
     .sb-item.has-unread .sb-dot { display: block; }
 
     .hint { font-size: 13px; color: #6a7388; margin: 12px 2px 6px; }
@@ -58,7 +58,7 @@
       box-shadow: 0 4px 16px rgba(40,60,120,.08);
     }
     .msg { margin: 10px 0; }
-    .msg .who { font-size: 12px; color: #8a93a6; margin-bottom: 3px; }
+    .msg .who { font-size: 12px; color: var(--text-3); margin-bottom: 3px; }
     .msg .bubble {
       display: inline-block; padding: 10px 14px; border-radius: 12px;
       line-height: 1.55; white-space: pre-wrap; max-width: 92%;
@@ -85,7 +85,7 @@
     .trace:not([open]) > summary::before { content: "▸ "; }
     .trace .trace-row { margin-top: 6px; line-height: 1.5; white-space: pre-wrap; }
     .trace .trace-row .st {
-      display: inline-block; min-width: 14px; color: #9aa6c0; margin-right: 4px;
+      display: inline-block; min-width: 14px; color: var(--text-3); margin-right: 4px;
     }
     /* #86：240px 这道限高拆了 —— 它把没滚到的行**藏起来**，而这一块的卖点就是"全都能看见"。
        收短这块的动作留给 `<details>`（▸ 点一下就收起），不由系统替学生收。
@@ -123,9 +123,9 @@
     .persona:hover { border-color: #147831; }
     .persona.active { border-color: #147831; background: #e8f3ec; color: #0f5c26; font-weight: 600; }
     .persona .em { font-size: 15px; }
-    /* 档名后面的出处小标（CC0 / AI 生成 / CC BY 需署名）。只用 opacity，
-       所以深色覆盖段不必再写一条 —— 两套主题下都是同一档从属字。 */
-    .bg-lic { font-style: normal; font-size: 10.5px; opacity: .6; letter-spacing: .02em; }
+    /* 档名后面的出处小标（CC0 / AI 生成 / CC BY 需署名）。走 --text-3 token，
+       两套主题各自给值，不再靠 opacity 压暗（浅底上 opacity 会把字压到读不出）。 */
+    .bg-lic { font-style: normal; font-size: 10.5px; color: var(--text-3); letter-spacing: .02em; }
 
     /* "正在思考…" 底部提示（取代思考轨迹） */
     .thinking {
@@ -207,8 +207,8 @@
     }
     .dlg-btn.ghost { background: #fff; border-color: #d8def0; color: #4a5675; }
     .dlg-btn.ghost:hover { background: #f3f5fb; }
-    .dlg-btn.danger { background: #e23a3a; color: #fff; }
-    .dlg-btn.danger:hover { background: #c93030; }
+    .dlg-btn.danger { background: #c62828; color: #fff; }
+    .dlg-btn.danger:hover { background: #a82020; }
     .dlg-btn:disabled { opacity: .55; cursor: not-allowed; }
 
     /* 语音输入按钮 */
@@ -235,9 +235,9 @@
       border: 1px solid #d8def0; background: #fff; color: #6a7388; border-radius: 8px;
       padding: 4px 10px; font-size: 12px; cursor: pointer; font-weight: 400;
     }
-    .view-head .close:hover { color: #e0414a; border-color: #f3c2c5; }
+    .view-head .close:hover { color: #b4232b; border-color: #f3c2c5; }
     .view-body { padding: 14px 16px; max-height: 430px; overflow-y: auto; }
-    .empty { color: #8a93a6; font-size: 13px; text-align: center; padding: 16px; }
+    .empty { color: var(--text-3); font-size: 13px; text-align: center; padding: 16px; }
 
     /* ① 我的日程：周表 + 月表（精简版；完整版在 /plan） */
     .tab {
@@ -253,7 +253,7 @@
        minmax(0, 1fr) 允许列缩到 0，列宽才真正均分。
        同理，网格项（每天那个外层 <div>）也要 min-width:0，否则它继承的 auto 下限照样撑着。 */
     .wk > div { min-width: 0; }
-    .wk .wd { text-align: center; font-size: 12px; color: #6b7385; padding: 4px 0 2px; font-weight: 600; }
+    .wk .wd { text-align: center; font-size: 12px; color: var(--text-3); padding: 4px 0 2px; font-weight: 600; }
     .wk .wd.today { color: #147831; font-weight: 700; }
     .wk .day {
       background: #fff; border: 1px solid #e8ecf5; border-radius: 10px;
@@ -271,17 +271,17 @@
     .evt.course { background: linear-gradient(135deg, #e8f3ec 0%, #d5ead9 100%); border-color: #147831; color: #1e3a66; }
     .evt.todo   { background: linear-gradient(135deg, #fff8ed 0%, #fff0d6 100%); border-color: #f0a03c; color: #7a5212; }
     .evt.todo.done { background: #eef7ef; border-color: #7dc48a; color: #3f6b48; text-decoration: line-through; }
-    .evt .tm { font-size: 10px; color: #5a6a85; opacity: .9; display: block; margin-bottom: 1px; }
+    .evt .tm { font-size: 10px; color: var(--text-2); display: block; margin-bottom: 1px; }
     /* 时间撞车：面板是列表式排版（无时间轴），同一时段的两条只能上下排，
        看着像"界面重叠/画错了"。给撞上的条目加红边 + 右上角「撞」角标，
        明确告诉学生这是**时间冲突**而不是渲染 bug。 */
     .evt.clash { border-color: #e24b4a !important; box-shadow: inset 0 0 0 1px rgba(226,75,74,.35); }
     .evt .clash-tag {
-      float: right; background: #e24b4a; color: #fff; font-size: 9px;
+      float: right; background: #c22a33; color: #fff; font-size: 9px;
       border-radius: 6px; padding: 0 4px; margin-left: 2px; line-height: 1.5;
     }
     .mcal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
-    .mcal .wd { text-align: center; font-size: 12px; color: #6b7385; font-weight: 600; }
+    .mcal .wd { text-align: center; font-size: 12px; color: var(--text-3); font-weight: 600; }
     .mcal .d {
       min-height: 64px; border: 1px solid #e8ecf5; border-radius: 10px;
       padding: 5px; font-size: 12px; cursor: pointer; position: relative; background: #fff;
@@ -292,7 +292,7 @@
     .mcal .d.today { border-color: #147831; background: #f3f8f5; box-shadow: 0 0 0 1px #147831, 0 1px 3px rgba(31,39,51,.06); }
     .mcal .d.sel { background: #e8f3ec; }
     .mcal .tdy { font-size: 10px; color: #147831; font-weight: 700; }
-    .mcal .more { font-size: 10px; color: #8a93a6; margin-top: 2px; }
+    .mcal .more { font-size: 10px; color: var(--text-3); margin-top: 2px; }
 
     /* ②③ 快递/外卖列表行 */
     .row {
@@ -301,13 +301,13 @@
     }
     .row .code { font-weight: 700; color: #0f5c26; font-size: 15px; min-width: 68px; }
     .row .info { flex: 1; font-size: 13px; }
-    .row .info .sub { color: #8a93a6; font-size: 12px; margin-top: 2px; }
+    .row .info .sub { color: var(--text-3); font-size: 12px; margin-top: 2px; }
     .st { display: inline-block; border-radius: 10px; padding: 2px 9px; font-size: 12px; color: #fff; flex: none; }
-    .st.wait { background: #f0a03c; }
-    .st.stay { background: #e0414a; }
-    .st.done { background: #7dc48a; }
+    .st.wait { background: #a15c00; }
+    .st.stay { background: #c22a33; }
+    .st.done { background: #2f7a45; }
     .st.cook { background: #147831; }
-    .st.move { background: #8a6fe8; }
+    .st.move { background: #5b46b8; }
 
     /* 快递工单（本地记录，学生端无账号体系，与助手名字/性格同一套取舍） */
     .wo-form { border: 1px dashed #d8def0; border-radius: 10px; padding: 10px 12px; margin: 6px 0 14px; }
@@ -324,7 +324,7 @@
       border-radius: 10px; padding: 8px 12px; margin-bottom: 8px; font-size: 13px;
     }
     .wo-item .t { flex: 1; }
-    .wo-item .t .sub { color: #8a93a6; font-size: 12px; margin-top: 2px; }
+    .wo-item .t .sub { color: var(--text-3); font-size: 12px; margin-top: 2px; }
     .wo-item .mini {
       padding: 4px 10px; border: 1px solid #d8def0; border-radius: 6px;
       background: #fff; cursor: pointer; font-size: 12px; color: #147831; flex: none;
@@ -357,7 +357,7 @@
   .sb-profile:hover { border-color: #147831; }
   .sb-avatar { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; background: #147831; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 18px; flex: none; }
   .sb-name { font-size: 14px; font-weight: 600; color: #1f2733; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .sb-sub { font-size: 11px; color: #8a93a6; }
+  .sb-sub { font-size: 11px; color: var(--text-3); }
   .sb-nav { display: flex; flex-direction: column; gap: 2px; }
   .sb-item { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 10px; cursor: pointer; font-size: 14px; color: #4a5366; user-select: none; border: 1px solid transparent; }
   .sb-item:hover { background: #f4f7f5; }
@@ -370,7 +370,7 @@
   .sb-pop.show { display: block; }
   .sb-pop .pi { padding: 10px 12px; font-size: 13px; color: #1f2733; border-radius: 8px; cursor: pointer; }
   .sb-pop .pi:hover { background: #f4f7f5; }
-  .sb-foot { margin-top: auto; font-size: 11px; color: #aab1c2; padding-left: 6px; }
+  .sb-foot { margin-top: auto; font-size: 11px; color: var(--text-3); padding-left: 6px; }
   .main { flex: 1; display: flex; flex-direction: column; min-width: 0; height: 100vh; }
   .topbar { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 1px solid #eef0f6; background: #fff; }
   .topbar .t { font-size: 15px; font-weight: 600; color: #1f2733; }
@@ -379,7 +379,7 @@
   /* 学生身份那一格（#32）：这一屏是**谁的**库必须写在脸上——所有读写都跟着 cookie 走，
      看不见"现在是谁"就会发生最难查的那种事故：把 A 的课表当成 B 的改了。 */
   .tb-id { font-size: 12px; color: #147831; background: #e8f3ec; padding: 5px 10px; border-radius: 8px; white-space: nowrap; }
-  .tb-id.guest { color: #8a93a6; background: #f4f6fa; cursor: pointer; }
+  .tb-id.guest { color: var(--text-3); background: #f4f6fa; cursor: pointer; }
   .tb-out { font-size: 12px; color: #6a7388; background: transparent; border: 1px solid #dfe3ec; padding: 4px 10px; border-radius: 8px; cursor: pointer; }
   .tb-link:hover { background: #e2e9ff; }
   .stage { flex: 1; overflow-y: auto; padding: 16px; }
@@ -448,7 +448,7 @@
      代办那颗的刷新函数是按 `.todo-badge` 这个类整批写的（一起清空 textContent/display），
      共用类名就等于代办每刷一次，上报那颗的数被它抹掉一次 —— 两处各画一半，
      正好是"角标变了列表没变"那一族的另一半。共用的是**样式**，不是**归属**。 */
-  .todo-badge, .report-badge { background: #ff3b30; color: #fff; border-radius: 9px; padding: 0 6px;
+  .todo-badge, .report-badge { background: #d92d20; color: #fff; border-radius: 9px; padding: 0 6px;
                 min-width: 16px; height: 16px; line-height: 16px; font-size: 11px; font-weight: 700;
                 text-align: center; display: none; flex: none; }
   .sb-item .report-badge { margin-left: auto; }
@@ -459,20 +459,20 @@
   .rpHead { display: flex; align-items: center; gap: 8px; font-size: 14px; }
   .rpDeptTag { font-size: 11px; color: #b4530f; background: #fff1e8; border: 1px solid #f6d9c6;
                border-radius: 999px; padding: 1px 8px; }
-  .rpSrc { font-size: 11px; color: #7b86a3; margin-left: auto; }
+  .rpSrc { font-size: 11px; color: var(--text-3); margin-left: auto; }
   .rpDetail { font-size: 12px; color: #55606d; margin-top: 4px; word-break: break-all; }
   .rpSteps { display: flex; align-items: stretch; gap: 4px; margin-top: 8px; }
-  .rpStep { flex: 1; text-align: center; font-size: 11px; color: #a9b1c2; border-top: 2px solid #e6eaf4;
+  .rpStep { flex: 1; text-align: center; font-size: 11px; color: var(--text-3); border-top: 2px solid #e6eaf4;
             padding-top: 5px; }
   .rpStep b { display: block; font-weight: 600; }
-  .rpStep i { font-style: normal; font-size: 10px; color: #b9c0cf; }
+  .rpStep i { font-style: normal; font-size: 10px; color: var(--text-3); }
   .rpStep.hit { color: #1f7a4d; border-top-color: #1f7a4d; }
   .rpStep.hit i { color: #1f7a4d; }
-  .rpStep.now { color: #d94b68; border-top-color: #d94b68; font-weight: 700; }
-  .rpArrow { align-self: center; color: #d5dae7; font-size: 11px; }
-  .rpFlat { font-size: 12px; color: #7b86a3; margin-top: 8px; }
-  .rpAge { font-size: 11px; color: #8a93a6; margin-top: 4px; }
-  .todo-group { font-size: 12px; color: #8a93a6; letter-spacing: .04em; margin: 4px 2px -2px; }
+  .rpStep.now { color: #b0243c; border-top-color: #b0243c; font-weight: 700; }
+  .rpArrow { align-self: center; color: var(--text-3); font-size: 11px; }
+  .rpFlat { font-size: 12px; color: var(--text-3); margin-top: 8px; }
+  .rpAge { font-size: 11px; color: var(--text-3); margin-top: 4px; }
+  .todo-group { font-size: 12px; color: var(--text-3); letter-spacing: .04em; margin: 4px 2px -2px; }
   /* 「今天要做」单独一个框（用户 2026-10-13：当天的任务置顶、框出来）。
      底色刻意和下面的分组行不一样：进这一栏第一眼要落到这个框上，不是先读一遍标题。
      深色玻璃档下面另有一条走 token 的覆盖，别在这儿写死浅色值。 */
@@ -482,15 +482,15 @@
   .today-head b { font-size: 15px; }
   .todo-main { flex: 1; min-width: 0; }
   .todo-title { font-size: 14px; font-weight: 500; }
-  .todo-sub { font-size: 12px; color: #8a93a6; margin-top: 2px; }
-  .todo-del { padding: 5px 12px; border: 1px solid #f3c2c5; background: #fff; color: #e0414a; border-radius: 8px; font-size: 12px; cursor: pointer; flex: none; }
+  .todo-sub { font-size: 12px; color: var(--text-3); margin-top: 2px; }
+  .todo-del { padding: 5px 12px; border: 1px solid #f3c2c5; background: #fff; color: #c22a33; border-radius: 8px; font-size: 12px; cursor: pointer; flex: none; }
   .todo-del:hover { background: #fff0f0; }
   .up-drop { border: 2px dashed #d8def0; border-radius: 12px; padding: 22px; text-align: center; color: #6a7388; font-size: 13px; margin-bottom: 12px; }
   .up-drop.over { border-color: #147831; background: #f3f7ff; }
   .up-list { display: flex; flex-direction: column; gap: 6px; }
   .up-row { display: flex; align-items: center; gap: 10px; border: 1px solid #eef0f6; border-radius: 9px; padding: 8px 12px; font-size: 13px; }
   .up-name { flex: 1; font-weight: 500; }
-  .up-sub { color: #8a93a6; font-size: 12px; }
+  .up-sub { color: var(--text-3); font-size: 12px; }
   .up-link { color: #147831; cursor: pointer; text-decoration: none; }
   .av-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
   .av-opt { aspect-ratio: 1; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; cursor: pointer; color: #fff; border: 2px solid transparent; }
@@ -749,7 +749,7 @@ html.gx-glass[data-gx-refine="on"] .composer, html.gx-glass[data-gx-refine="on"]
     --line-strong: rgba(20,40,28,.18);
     --text: #182230;
     --text-2: #4b5b52;
-    --text-3: #8a978f;
+    --text-3: #5f6e66;
     --brand: #147831;
     --brand-fg: #fff;
     --brand-soft: rgba(20,120,49,.10);
@@ -809,6 +809,15 @@ html.gx-glass[data-gx-refine="on"] .composer, html.gx-glass[data-gx-refine="on"]
   html.gx-glass[data-gx-tone="light"] .view-head .close,
   html.gx-glass[data-gx-tone="light"] .dlg-btn { background: rgba(255,255,255,.72); color: var(--text-2); }
   html.gx-glass[data-gx-tone="light"] .evt.course { background: #e8f3ec; border-color: #147831; color: #14532d; }
+  /* 深色玻璃档里那批"浅字压暗底"的语义色，在浅色档会变成浅字压浅底（2026-11-30 实测最差 1.1:1）。
+     这里按同一套语义各给一份浅底深字，不动上面深色那份。 */
+  html.gx-glass[data-gx-tone="light"] .dlg-warn { background: #fff8ec; border-color: #f0dcb8; color: #7a5212; }
+  html.gx-glass[data-gx-tone="light"] .dlg-foot { background: #f7faf8; border-top-color: #e4ebe6; }
+  html.gx-glass[data-gx-tone="light"] .dlg-btn.danger { background: #c62828; color: #fff; border-color: #c62828; }
+  html.gx-glass[data-gx-tone="light"] .dlg-btn.ghost:hover { background: #fdf2f2; color: #b4232b; border-color: #f3c2c5; }
+  html.gx-glass[data-gx-tone="light"] .sys .bubble { background: #fff7e8; color: #7a5212; border-color: #f0dcb8; }
+  html.gx-glass[data-gx-tone="light"] .mic:hover { background: #fdeeee; color: #b4232b; border-color: #f3c2c5; }
+  html.gx-glass[data-gx-tone="light"] .inputbar input::placeholder { color: #5f6e66; }
   html.gx-glass[data-gx-tone="light"] .notice-item .body { color: var(--text-2); }
 
   @media (max-width: 720px) {
@@ -3363,7 +3372,7 @@ html.gx-glass[data-gx-refine="on"] .composer, html.gx-glass[data-gx-refine="on"]
         '<input id="mModel" placeholder="deepseek-chat" value="'+esc((cfg&&cfg.model)||"")+'" style="width:100%;padding:9px 11px;border:1px solid #d8def0;border-radius:9px;font-size:13px;outline:none;margin-bottom:10px;" />'+
         '<div style="font-size:13px;color:#6a7388;margin-bottom:6px;">API Key</div>'+
         '<input id="mKey" type="password" placeholder="sk-..." value="'+esc((cfg&&cfg.api_key)||"")+'" style="width:100%;padding:9px 11px;border:1px solid #d8def0;border-radius:9px;font-size:13px;outline:none;" />'+
-        '<div style="font-size:12px;color:#8a93a6;margin-top:8px;line-height:1.6;">'+
+        '<div style="font-size:12px;color:var(--text-3);margin-top:8px;line-height:1.6;">'+
           'Key 存在这台浏览器的本地存储里。<b>每次对话都会把它发给服务器</b>——'+
           '是服务器拿它去调用大模型（不是你直连），所以这一步省不掉。<br>'+
           '服务器只在这一轮请求里用它，不会写进任何文件、也不会出现在管理后台的配置里；'+
@@ -3431,7 +3440,7 @@ html.gx-glass[data-gx-refine="on"] .composer, html.gx-glass[data-gx-refine="on"]
             '<input type="checkbox" '+(done?"checked":"")+' data-id="'+esc(t.id)+'" data-on="'+esc(on)+'" class="todo-done" />'+
             '<div class="todo-main"><div class="todo-title">'+esc(t.title)+'</div>'+
             '<div class="todo-sub">'+when+' '+esc(t.start||"")+'-'+esc(t.end||"")
-              +(onlyThis ? ' <span style="color:#8a93a6;">'+onlyThis+'</span>' : '')+'</div></div>'+
+              +(onlyThis ? ' <span style="color:var(--text-3);">'+onlyThis+'</span>' : '')+'</div></div>'+
             '<button class="todo-del" data-id="'+esc(t.id)+'">删除</button></div>';
         };
         var sorted=list.slice().sort(function(a,b){ return (a.date+a.start).localeCompare(b.date+b.start); });
