@@ -2486,7 +2486,7 @@ async def _run_agent_loop(*, module_key, session_id, message, prompt, tools,
             final_answer = _candidates_answer(_listed, _aux2)
             final_trace = list(result.get("trace") or []) + [{
                 "step": 1,
-                "phase": "🛟 模型只列了清单、没调提案工具 → 把清单落进暂存（下一句按钟点/序号解析）",
+                "phase": "🛟 这一轮只把待办念在了文字里 → 系统把清单记下（下一句按钟点/序号接着办）",
                 "answer": f"候选 {len(_listed)} 条",
             }]
         elif looks_like_tool_echo(result["answer"] or ""):
