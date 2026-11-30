@@ -9,7 +9,7 @@
   * { box-sizing: border-box; }
   body {
     margin: 0; font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
-    background: #f2f4fa; color: #2a3350;
+    background: #f4f7f5; color: #182230;
     display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 20px;
   }
   /* 被学生端嵌进聊天流时：不要垂直居中和留白，紧凑贴着消息，
@@ -17,7 +17,7 @@
   body.embed { min-height: auto; padding: 0; align-items: stretch; }
   body.embed .dlg {
     width: 100%; border-radius: 12px; box-shadow: none;
-    border: 1px solid #e6ecfb;
+    border: 1px solid #e4ebe6;
   }
   body.embed .dlg-head { padding: 10px 14px; font-size: 14px; }
   body.embed .dlg-body { padding: 12px 14px; }
@@ -28,8 +28,8 @@
     box-shadow: 0 18px 48px rgba(20, 26, 45, .18);
   }
   .dlg-head {
-    padding: 14px 18px; font-size: 15px; font-weight: 700; color: #2b4a8b;
-    border-bottom: 1px solid #e6ecfb; background: #f4f8ff;
+    padding: 14px 18px; font-size: 15px; font-weight: 700; color: #0f5c26;
+    border-bottom: 1px solid #e4ebe6; background: #f1f7f3;
   }
   .dlg-head.danger { color: #c0392b; border-bottom-color: #f0e2e2; background: #fff6f6; }
   .dlg-body { padding: 16px 18px; font-size: 13px; line-height: 1.7; }
@@ -38,31 +38,31 @@
     padding: 10px 12px; font-size: 12px; color: #8a6522; margin-top: 10px;
   }
   .summary { margin: 0 0 6px; font-size: 14px; font-weight: 600; color: #223; }
-  .meta { color: #6b7593; font-size: 12.5px; }
+  .meta { color: #4b5b52; font-size: 12.5px; }
   ul.courses { margin: 8px 0 0; padding-left: 18px; }
   ul.courses li { margin: 2px 0; }
   .dlg-foot {
     display: flex; justify-content: flex-end; gap: 10px;
-    padding: 12px 18px; border-top: 1px solid #eef1f8; background: #fafbff;
+    padding: 12px 18px; border-top: 1px solid #e4ebe6; background: #f7faf8;
   }
   .dlg-btn {
     padding: 8px 18px; border-radius: 10px; font-size: 13px; cursor: pointer; border: 1px solid transparent;
   }
-  .dlg-btn.ghost { background: #fff; border-color: #d8def0; color: #4a5675; }
-  .dlg-btn.ghost:hover { background: #f3f5fb; }
-  .dlg-btn.primary { background: #3a6ff0; color: #fff; }
-  .dlg-btn.primary:hover { background: #2f5ed6; }
+  .dlg-btn.ghost { background: #fff; border-color: #d5e0d8; color: #4b5b52; }
+  .dlg-btn.ghost:hover { background: #f3f8f5; }
+  .dlg-btn.primary { background: #147831; color: #fff; }
+  .dlg-btn.primary:hover { background: #0f5c26; }
   .dlg-btn.danger { background: #e23a3a; color: #fff; }
   .dlg-btn.danger:hover { background: #c93030; }
   .dlg-btn:disabled { opacity: .55; cursor: not-allowed; }
-  .empty { text-align: center; color: #7b86a3; padding: 10px 0 4px; }
+  .empty { text-align: center; color: #8a978f; padding: 10px 0 4px; }
   /* 失败提示条：插在正文上面，颜色沿用 .dlg-head.danger 那一档，不新造一套红 */
   .cfErr { background: #fff6f6; border: 1px solid #f0e2e2; color: #c0392b;
            border-radius: 8px; padding: 8px 10px; margin-bottom: 8px; font-size: 13px; }
   .done { text-align: center; padding: 8px 0 2px; }
   .done .big { font-size: 28px; }
-  .back { margin-top: 12px; text-align: center; font-size: 12px; color: #7b86a3; }
-  .back a { color: #3a6ff0; text-decoration: none; }
+  .back { margin-top: 12px; text-align: center; font-size: 12px; color: #8a978f; }
+  .back a { color: #147831; text-decoration: none; }
 
   /* 候选时段（勾时间）：每一行就是一个"可以排在这儿"的时刻。
      整行都可点（label 包着 checkbox），手机上手指点哪儿都行。 */
@@ -70,35 +70,35 @@
   .slot {
     display: flex; align-items: center; gap: 9px; cursor: pointer;
     padding: 9px 11px; margin-bottom: 6px; border-radius: 10px;
-    background: #f7f9ff; border: 1px solid #e6ecfb;
+    background: #f7f9ff; border: 1px solid #e4ebe6;
   }
   .slot:hover { background: #eef3ff; border-color: #cfdcfb; }
   .slot.on { background: #eaf1ff; border-color: #9fbcff; }
-  .slot input { width: 15px; height: 15px; accent-color: #3a6ff0; cursor: pointer; }
+  .slot input { width: 15px; height: 15px; accent-color: #147831; cursor: pointer; }
   .slot-t { flex: 1; font-size: 13.5px; font-weight: 600; color: #24304f; }
   .slot-m { font-size: 11.5px; color: #8a93ab; white-space: nowrap; }
   /* 「其他时间」：学生自己写一句。这是学生明确要的口子——
      "这个选项可以由我来自行补充"，不给他这条路，几段候选不合意就只能放弃。 */
   .other { margin-top: 10px; padding-top: 10px; border-top: 1px dashed #e3e8f5; }
-  .other-l { display: block; font-size: 12.5px; font-weight: 600; color: #4a5675; margin-bottom: 5px; }
+  .other-l { display: block; font-size: 12.5px; font-weight: 600; color: #4b5b52; margin-bottom: 5px; }
 
   /* 低代码服务的登记表单（#22 单子 4）：字段是运行时数据（collect_fields），
      一项服务两三个、另一项五六个都可能，所以样式给通用一份，不逐服务写死。 */
   .cf-fields { margin-top: 10px; }
   .cf-fields label {
-    display: block; font-size: 12.5px; font-weight: 600; color: #4a5675; margin: 8px 0 4px;
+    display: block; font-size: 12.5px; font-weight: 600; color: #4b5b52; margin: 8px 0 4px;
   }
   .cf-fields input {
     width: 100%; padding: 8px 10px; font: inherit; font-size: 13px;
-    border: 1px solid #d8def0; border-radius: 9px; box-sizing: border-box; outline: none;
+    border: 1px solid #d5e0d8; border-radius: 9px; box-sizing: border-box; outline: none;
   }
   .cf-fields input:focus { border-color: #9fbcff; }
   .other input {
-    width: 100%; padding: 8px 11px; font-size: 13px; color: #2a3350;
-    border: 1px solid #d8def0; border-radius: 9px; background: #fff;
+    width: 100%; padding: 8px 11px; font-size: 13px; color: #182230;
+    border: 1px solid #d5e0d8; border-radius: 9px; background: #fff;
     font-family: inherit;
   }
-  .other input:focus { outline: none; border-color: #3a6ff0; box-shadow: 0 0 0 3px #e8efff; }
+  .other input:focus { outline: none; border-color: #147831; box-shadow: 0 0 0 3px #e8efff; }
   .other-h { font-size: 11.5px; color: #8a93ab; margin-top: 5px; line-height: 1.6; }
 
   /* 二选一（时间由谁定）：两颗**整块可点**的按钮，各自带一句说明。
@@ -107,13 +107,13 @@
   .mode-btn {
     display: block; width: 100%; text-align: left; cursor: pointer;
     margin-top: 8px; padding: 11px 13px; border-radius: 11px;
-    background: #f7f9ff; border: 1.5px solid #e6ecfb; font-family: inherit;
+    background: #f7f9ff; border: 1.5px solid #e4ebe6; font-family: inherit;
     transition: background .12s, border-color .12s;
   }
   .mode-btn:hover:not(:disabled) { background: #eef3ff; border-color: #9fbcff; }
   .mode-btn:disabled { cursor: default; opacity: .6; }
   .mode-t { display: block; font-size: 13.5px; font-weight: 600; color: #24304f; }
-  .mode-s { display: block; font-size: 11.5px; color: #7b86a3; margin-top: 3px; line-height: 1.6; }
+  .mode-s { display: block; font-size: 11.5px; color: #8a978f; margin-top: 3px; line-height: 1.6; }
 
   /* 「为什么排在这儿」：学生选了"你帮我挑"之后，看到的是一个**自己没指定**的时间，
      第一反应就是"凭什么"。这句话就是答案，不能省。 */
@@ -566,8 +566,8 @@ const KIND = {
       const daily = (p.repeat === "daily");
       return `<p class="summary">${weekly || daily ? "🔁 " : ""}${esc(p.title || "待办")}</p>
         <div class="meta">${esc(p.hint || "避开了课和已有的安排，挑一个方便的勾上（可以勾好几个）。")}</div>
-        ${weekly ? '<div class="meta" style="color:#4f7cff;">每周重复 · 勾中的时段会**每周都出现**（只建一条，勾完成只算当周）</div>' : ""}
-        ${daily ? '<div class="meta" style="color:#4f7cff;">每天重复 · 只建一条，以后**每天出现在「代办事项」里**（勾完成只算当天；习惯不画进日程格子）</div>' : ""}
+        ${weekly ? '<div class="meta" style="color:#147831;">每周重复 · 勾中的时段会**每周都出现**（只建一条，勾完成只算当周）</div>' : ""}
+        ${daily ? '<div class="meta" style="color:#147831;">每天重复 · 只建一条，以后**每天出现在「代办事项」里**（勾完成只算当天；习惯不画进日程格子）</div>' : ""}
         <div class="slots">${rows || '<div class="empty">没有可用的空档。</div>'}</div>
         <div class="other">
           <label class="other-l" for="cfOther">其他时间（自己写一个）</label>
@@ -704,7 +704,7 @@ function render(p) {
       去<b>学生端聊天</b>里说一句「把课表全部删除」或「把今天的复习线代安排到 19:00」，<br>
       聊天里就会挂出一条确认条。</span><br><br>
       <a href="/student" style="display:inline-block;padding:8px 18px;border-radius:10px;
-         background:#3a6ff0;color:#fff;text-decoration:none;font-size:13px;">← 去学生端发起</a></div>`;
+         background:#147831;color:#fff;text-decoration:none;font-size:13px;">← 去学生端发起</a></div>`;
     okBtn.disabled = true;
     okBtn.style.display = "none";
     tellParent("empty", {});

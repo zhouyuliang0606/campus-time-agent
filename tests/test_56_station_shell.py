@@ -62,20 +62,23 @@ def batch_a_shell():
     c.check("标题表 NAV_TITLE 的键与按钮 data-nav 同一批（两份表各说各话 = 点进去顶栏还是上一块的名字）",
             set(re.findall(r'(\w+):\s*"[^"]+"', st[st.index("const NAV_TITLE"):st.index("const NAV_TITLE") + 200])) >=
             {"chat", "wo", "svc", "persona"}, "")
-    c.check("主色还是驿站那套青绿，没把学生端的蓝抄过来（抄错色是这类改造最常见的整族不一致）",
-            "#4f7cff" not in st and "#17b8a6" in st, "")
-    c.check("依赖（#93 改口）：这页必须引 glass.css 与 bg.js，且各有位置要求；但仍然没有 SVG 精灵、没有框架。"
-            " ⚠️ 原来这条钉的是「只引 esc.js、不许有 glass.css」—— 那个口径被 2026-10-31 那张口头单（#93 驿站端接玻璃档）推翻了；"
-            " 同时把 count('<script src=')==1 这种**计数**换成**位置**判据（计数会被下一个合法改动顶成假红）。",
+    c.check("主色统一走校徽绿（2026-11-30 用户要求四页统一，旧「驿站青绿」让位）",
+            "#4f7cff" not in st and "#17b8a6" not in st and "#147831" in st, "")
+    c.check("依赖（2026-11-30 改口）：glass.css + bg.js + 共享图标精灵；仍不引框架、不内联 symbol。"
+            " ⚠️ 旧口径是「只引 esc.js、不许有 glass.css」，已被 #93 与这次白绿统一先后推翻；"
+            " count('<script src=')==1 这种**计数**也早就换成了**位置/存在**判据。",
             'href="/static/glass.css"' in st and 'src="/static/bg.js"' in st
             and st.index("</style>") < st.index('href="/static/glass.css"')
             and st.index('src="/static/bg.js"') < st.index("window.CT_BG_SRC")
-            and "esc.js" in st and not any(k in st for k in ("<symbol", "react", "vue")),
-            "glass.css=%s bg.js=%s CT_BG_SRC=%s" % ('href="/static/glass.css"' in st,
-                                                    'src="/static/bg.js"' in st,
-                                                    "window.CT_BG_SRC" in st))
-    c.check("图标用 emoji，不给学生端那套 <use> 引 symbol（引精灵 = 凭空 20 行死代码）",
-            "💬" in st and "🛠️" in st and "🧩" in st and "🎭" in st, "")
+            and "esc.js" in st and 'src="/static/icons.js"' in st
+            and not any(k in st for k in ("<symbol", "react", "vue")),
+            "glass.css=%s bg.js=%s icons.js=%s" % ('href="/static/glass.css"' in st,
+                                                   'src="/static/bg.js"' in st,
+                                                   'src="/static/icons.js"' in st))
+    c.check("导航图标走共享线性精灵（<use href=\"#gi-…\">），不再用 emoji 当图标",
+            'href="#gi-chat"' in st and 'href="#gi-tools"' in st
+            and 'href="#gi-puzzle"' in st and 'href="#gi-mask"' in st
+            and not any(e in st for e in ("💬", "🛠️", "🧩", "🎭")), "")
     return c
 
 

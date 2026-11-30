@@ -432,12 +432,12 @@ def batch_d_front():
     # D8 的范围要跟 test_44 那条一致：它管的是**图标位/按钮位**（chrome），不管正文文案。
     #   这一档的正文里确实提到 🔧/📦 —— 那是在指轨迹里的标记名（跟 test_44 自己保留的 KEPT_IN_REPLY 同一类），
     #   把文案一起扫进来只会得到一种红：教人把断言删掉。JS 里的 has("🧭") 同理，那是**比对轨迹的字面量**。
-    head = st[:st.index("<script")]
+    head = st[:st.index('<script src="/static/esc.js">')] if '<script src="/static/esc.js">' in st else st[:st.index("<script")]
     nav_line = [ln for ln in head.splitlines() if 'data-nav="trace"' in ln]
-    ico = re.findall(r'data-nav="trace"><span class="ico">(.).*?</span>', nav_line[0] if nav_line else "")
-    ch = ico[0] if ico else ""
-    c.check("D8 左栏那一档的图标位没用到下线字形（⚙/🧭 都在 test_44 那份名单里；这一档用的是 🧾）",
-            bool(ch) and ch not in RETIRED, f"图标 = {ch!r}")
+    ico = re.findall(r'data-nav="trace"><span class="ico">(.*?)</span>', nav_line[0] if nav_line else "")
+    ch = ico[0].strip() if ico else ""
+    c.check("D8 那一档的图标位已改用线性 SVG（<use href=\"#gi-…\">），不再用下线字形",
+            'href="#gi-' in ch and not any(e in ch for e in RETIRED), f"图标 = {ch[:60]!r}")
     vstart = head.index('id="view-trace"')
     vend = head.find('id="view-kb"', vstart)
     view = head[vstart:vend if vend > 0 else len(head)]
@@ -445,10 +445,10 @@ def batch_d_front():
     bad = [b.strip() for b in btns if any(x in RETIRED for x in b)]
     c.check("D8-bis 这一档的**按钮文案**里也没有下线字形（按钮是 chrome；正文里那两处 🔧/📦 是在指轨迹标记名，不是按钮）",
             not bad and len(btns) >= 2, f"按钮 {len(btns)} 颗，带下线字形的：{bad}")
-    c.check("D9 Agent 那一枚是**纯文字芯片**：这页一份精灵表都没有（实测 <svg 零次）、也不许引 glass.css 与 <symbol，"
-            "所以照单据那句「用页面已有的线性 SVG」做不到 —— 换成文字后语义没变",
-            "<symbol" not in st and "glass.css" not in st and st.count("<svg") == 0
-            and 'r.agent_mode ? "Agent" : "普通"' in st, f"本页 <svg 次数={st.count('<svg')}")
+    c.check("D9 图标走共享精灵（admin 引 glass.css + icons.js，不再内联 <symbol>）；Agent 那一枚仍是纯文字芯片",
+            "<symbol" not in st and 'href="/static/glass.css"' in st
+            and 'src="/static/icons.js"' in st
+            and 'r.agent_mode ? "Agent" : "普通"' in st, f"icons.js={'/static/icons.js' in st}")
     js = st[st.index("Agent 工作流（#64）"):]          # 这一档自己的 JS（不是整页）
     c.check("D10 摘要那一列用的是 answer_head（列表接口把 trace 剥了；不存这一截那一列就只剩一个字数）",
             "answer_head" in js, "")

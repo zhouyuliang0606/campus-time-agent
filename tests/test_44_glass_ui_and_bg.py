@@ -103,7 +103,7 @@ def batch_tokens(ck):
     # 深色值只能出现在 html.gx-glass 覆盖块里。两边必须成对存在，缺一即坏。
     # （值前有多个对齐空格，所以用正则而不是字面量匹配 —— 字面量会被排版差异绊倒）
     ck.check("浅色基线在 :root、深色值在 html.gx-glass 下（成对）",
-             "#f7f8fa" in block and "html.gx-glass {" in src
+             "#f4f7f5" in block and "html.gx-glass {" in src
              and re.search(r"--surface:\s+rgba\(16,36,28,\.52\)", src) is not None)
 
 
@@ -140,15 +140,13 @@ def batch_pref(ck):
     ck.check("「星空」「草坪」两档已摘除（许可不明的图不许悄悄回来）",
              'label:"星空"' not in src and 'label:"草坪"' not in src,
              [k for k in ("星空", "草坪") if ('label:"%s"' % k) in src])
-    for key in ["ct_bg", "ct_gx_scrim", "ct_gx_vm", "ct_gx_bd", "ct_gx_core", "ct_gx_fx"]:
+    for key in ["ct_bg", "ct_gx_fx"]:
         ck.check("localStorage 键 %s 被使用" % key, key in src)
-    ck.check("偏好只写 CSS 变量，不碰接口",
-             "setProperty(t[1]" in src and "gxVal('ct_bg'" in src)
-    # 换图必须把四个旋钮与动效都交回该图自己的反解默认值，
-    # 否则会在银河上沿用雾松林的薄遮罩 —— 那是调性打架，不是偏好
-    ck.check("换图时清掉四个旋钮与动效（resetTunes）",
-             "resetTunes" in src
-             and "ct_gx_scrim','ct_gx_vm','ct_gx_bd','ct_gx_core','ct_gx_fx" in src)
+    ck.check("偏好只改类名/装饰节点，不碰接口（也不再写 CSS 变量旋钮）",
+             "setProperty(t[1]" not in src and "gxVal('ct_bg'" in src)
+    # 2026-11-30 精简：四个旋钮与玻璃档撤掉，换图只把动效交回该图默认值
+    ck.check("换图时把动效交回该图默认值（resetFx）",
+             "resetFx" in src and "removeItem(gxKey('ct_gx_fx'))" in src)
     ck.check("reduced-motion 下连节点都不生成",
              "prefers-reduced-motion" in src and "buildGxFx" in src)
     # 这条说的是「引导段里有一处顶层调用」。早先写成「第一处出现的 applyBackdrop();」——
@@ -172,7 +170,7 @@ def batch_pref(ck):
 
 def batch_gate(ck):
     """G. 总闸与旋钮：设置页每一项都必须真有对应效果，否则它是个会说谎的控件。"""
-    title("G. 玻璃总闸 / 四档 / 精修层 / 四个旋钮")
+    title("G. 玻璃总闸 / 动效 / 精简后的外观偏好")
     src = read(STUDENT)
     glass = read(GLASS)
     # 总闸：深色值与补丁段全部挂在 html.gx-glass 下，关掉即整层失效
@@ -199,8 +197,8 @@ def batch_gate(ck):
                  ('data-gx-lv="%s"]' % lv) in block and blur in block)
     # 精修层：勾选框必须真有对应规则
     ck.check("精修层存在且键在 data-gx-refine 上", 'data-gx-refine="on"]' in src)
-    ck.check("设置页标签写的是「精修」，且界面里不再出现「去土」字样",
-             " 精修（强调色收口 + 字阶拉开）" in src and "去土（" not in src)
+    ck.check("设置页不再摆「精修」勾选（精简后固定开启，界面不给死旋钮）",
+             "精修（强调色收口 + 字阶拉开）" not in src and "去土（" not in src)
     ck.check("精修确实动了字阶（23px 标题）",
              re.search(r'data-gx-refine="on"\] \.topbar \.t \{ font-size: 23px', src) is not None)
     ck.check("精修确实收了强调色（状态标签改 2px 色杠）",
@@ -215,13 +213,15 @@ def batch_gate(ck):
     ck.check("页面里确实还有内联浅色的表单（这条兜底不是空转）",
              src.count("border:1px solid #d8def0") - src.count(LEAK) >= 8,
              "内联 %d 处" % (src.count("border:1px solid #d8def0") - src.count(LEAK)))
-    # 四个旋钮 + 五个偏好键
-    for key in ["ct_gx_scrim", "ct_gx_vm", "ct_gx_bd", "ct_gx_core", "ct_gx_lv", "ct_gx_fx", "ct_gx_refine"]:
+    # 精简后只剩两个偏好键：背景图 + 动效
+    for key in ["ct_bg", "ct_gx_fx"]:
         ck.check("偏好键 %s 有读写" % key, key in src)
-    ck.check("四个旋钮都进了 GX_TUNES", src.count('"--gx-') >= 4)
-    # 换图必须把旋钮交回该图自己的反解默认值，否则会在银河上沿用雾松林的薄遮罩
-    ck.check("换图时清掉四个旋钮（resetTunes）",
-             "resetTunes" in src and "ct_gx_scrim','ct_gx_vm','ct_gx_bd','ct_gx_core'" in src)
+    ck.check("四个旋钮与玻璃档已从 JS 撤掉（GX_TUNES/GX_LV 不再存在）",
+             "GX_TUNES" not in src and "GX_LV" not in src
+             and "setGxTunes" not in src and "setGxLv" not in src)
+    # 换图只把动效交回该图自己的默认值
+    ck.check("换图时清掉动效偏好（resetFx）",
+             "resetFx" in src and "removeItem(gxKey('ct_gx_fx'))" in src)
     # 四张登记过的图 + 不用图，五档选择
     # 判据打在**引用形式**上（`src:"/static/bg/x.jpg"`），不是"文件名字符串出没出现过"——
     # 注释里写一句"space.jpg 已撤"是历史记录，不该把测试绊红（同 4c）。
@@ -336,7 +336,7 @@ def _css_pairs(text):
     for sel, body in re.findall(r"([^{}]+)\{([^{}]*)\}", head):
         for s in sel.split(","):
             s = " ".join(s.split())
-            if not s or s.startswith("@"):
+            if not s or s.startswith("@") or 'data-gx-tone="light"' in s:
                 continue
             (glass if s.startswith("html.gx-glass") else base).setdefault(
                 s.replace("html.gx-glass ", "").strip(), []).append(body)
@@ -515,7 +515,7 @@ def batch_plan_glass(ck):
     ck.check("I6 「不用图」是摘总闸不是黑底（classList.toggle('gx-glass', …)）",
              "root.classList.toggle('gx-glass', !!on)" in src)
     ck.check("I6-bis 关掉总闸这页就是原来那套浅色（基线 body 底色没被动）",
-             "background: #f4f6fb" in " ".join(base.get("body", [])))
+             "background: #f4f7f5" in " ".join(base.get("body", [])))
     ck.check("I7 背景表两处逐项相等（bg.js ↔ student.html 的 GX_BGS，谁也不许拼路径）",
              sorted(re.findall(r'^\s*(\w+):\s*"(/static/bg/[\w.]+)"', js, re.M))
              == sorted(re.findall(r'(\w+):\s*\{[^}]*?src:"(/static/bg/[\w.]+)"', st))
@@ -777,8 +777,8 @@ def batch_station_glass(ck):
     ck.check("J11 「不用图」是摘总闸不是黑底（classList.toggle('gx-glass', …)）",
              "root.classList.toggle('gx-glass', !!on)" in src)
     ck.check("J11-bis 关掉总闸这页就是原来那套浅色（基线 body 底色与字色都没被动）",
-             "background: #f4f6fb" in " ".join(base.get("body", []))
-             and "color: #1f2733" in " ".join(base.get("body", [])))
+             "background: #f4f7f5" in " ".join(base.get("body", []))
+             and "color: #182230" in " ".join(base.get("body", [])))
     ck.check("J12 这页不自己拼图片路径（只走 bg.js 那张表；撤过的 park/space 拼出来就是 404 白屏）",
              "/static/bg/" not in src, "拼路径字样出现 %d 次" % src.count("/static/bg/"))
     tb_at = src.find('<div class="topbar">')
