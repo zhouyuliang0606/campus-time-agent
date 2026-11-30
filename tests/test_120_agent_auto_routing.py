@@ -104,7 +104,9 @@ def main():
     title("W. 接线：短路条件 / meta / reasons / env")
     src = open(MAIN, encoding="utf-8").read()
     c.check("W1 短路条件用 `_use_agent`（不是只看手动开关）",
-            "if _use_agent and not _any_pending(session_id) and not _is_material:" in src)
+            # #128：状态那一维换成 `_holding_choice`（卡或候选清单）；`_any_pending`
+            # 仍只认卡，别把候选清单塞进它的语义（test_83 C 批钉着）。
+            "if _use_agent and not _holding_choice(session_id) and not _is_material:" in src)
     c.check("W2 meta 记的是「实际走没走」",
             'meta["agent_mode"] = _use_agent' in src)
     c.check("W3 自动分流写进 reasons（学生端/管理台看得见）",
