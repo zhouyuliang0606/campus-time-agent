@@ -247,6 +247,9 @@ def batch_r_verbal_confirm():
         def key_ok(*a, **k):
             return {"api_key": "test-key", "base_url": "http://x", "model": "m"}
 
+        async def fake_classify(*a, **k):
+            return None
+
         # R2：模型只口头问、没调工具 → _run_agent_loop 补卡
         it = iter([plain(Q)])
 
@@ -274,6 +277,56 @@ def batch_r_verbal_confirm():
         c.check("R2-bis 卡真的落进暂存（下一句「确认」才执行得了）",
                 (M._pending_todo_remove("t100-r2") or {}).get("start") == "15:40")
 
+        # R6：模型自己用 list_day_todos 列了两条、没调提案工具 → 清单落暂存，
+        #     下一句「19点的那一条」不再掉回模型。
+        LIST = ("周五（12-04）有两条待办，名字一样，都是「复现Java」：\n\n"
+                "- 复现Java 12-04 15:40~17:10\n- 复现Java 12-04 19:00~20:30\n\n"
+                "你说的哪一条？告诉我时间点，我就出确认条。")
+        it6 = iter([plain(LIST)])
+
+        async def fake_ask6(self, messages):
+            try:
+                return next(it6)
+            except StopIteration:
+                return plain("（脚本用完了）")
+
+        saved6 = (AgentEngine._ask, M.get_llm_config)
+        AgentEngine._ask, M.get_llm_config = fake_ask6, key_ok
+        try:
+            out6 = _await(M._run_agent_loop(
+                module_key="planner", session_id="t100-r6",
+                message="周五有个代办撞时间了删一下", prompt="测试用提示",
+                tools=P.build_tools(), persona_key="warm",
+                model_config=None, emit=None))
+        finally:
+            AgentEngine._ask, M.get_llm_config = saved6
+        c.check("R6 模型只列两条、没调提案工具 → 清单落进暂存",
+                len(M._pending_remove_candidates("t100-r6")) == 2
+                and "15:40" in (out6.get("answer") or "")
+                and "19:00" in (out6.get("answer") or ""),
+                str(len(M._pending_remove_candidates("t100-r6"))))
+
+        calls6 = {"n": 0}
+
+        async def fake_ask6b(self, messages):
+            calls6["n"] += 1
+            return plain("（这一轮不该叫模型）")
+
+        saved6b = (AgentEngine._ask, M.classify, M.get_llm_config)
+        AgentEngine._ask, M.classify, M.get_llm_config = fake_ask6b, fake_classify, key_ok
+        try:
+            cli6 = make_client()
+            d6 = cli6.post("/api/chat", json={
+                "message": "19点的那一条", "module": "planner",
+                "agent_mode": True, "session_id": "t100-r6"}).json() or {}
+        finally:
+            AgentEngine._ask, M.classify, M.get_llm_config = saved6b
+        cards6 = [o for o in (d6.get("options") or []) if o.get("kind") == "todo_remove"]
+        c.check("R6-bis 「19点的那一条」→ 模型 0 调用、直接出 19:00 的删除卡",
+                calls6["n"] == 0 and len(cards6) == 1
+                and cards6[0].get("start") == "19:00",
+                str((calls6["n"], [(o.get("start"), o.get("end")) for o in cards6])))
+
         # R3/R4：回「确认」时暂存里没卡 → 补挂；有卡 → 正常执行
         M.clear_pending("t100-r3")
         M.append_conversation("t100-r3", "user", "你把周五那个撞时间的代办删了啊")
@@ -287,9 +340,6 @@ def batch_r_verbal_confirm():
                 return next(it3)
             except StopIteration:
                 return plain("（脚本用完了）")
-
-        async def fake_classify(*a, **k):
-            return None
 
         saved3 = (AgentEngine._ask, M.classify, M.get_llm_config)
         AgentEngine._ask, M.classify, M.get_llm_config = fake_ask3, fake_classify, key_ok

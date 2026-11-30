@@ -118,6 +118,7 @@ from app.modules.planner import (
     render_todo_done_list,
     rescue_proposal_from_reply,
     rescue_todo_action_from_reply,   # 只口头问「确定要删吗」却没挂卡 → 按库里那条补提案
+    collect_todo_mentions,           # 模型自己列了清单没调工具 → 把清单落进暂存
     looks_like_tool_echo,
     textual_tool_card,
     resolve_todo_remove,
@@ -1176,6 +1177,21 @@ def _aux_candidates(options: list) -> tuple:
             if isinstance(todos, list) and todos:
                 return todos, o.get("kind")
     return [], ""
+
+
+def _choice_kind_of(message: str) -> str:
+    """这句是在删还是在标记完成（只给"模型只列了清单"那一档定候选的 kind）。
+
+    ⚠️ 这里不是第二套意图判定：主链路的 3g/3h 仍各判各的；它只决定
+       "把模型列出的清单存成 todo_remove_candidates 还是 todo_done_candidates"。
+       「代办」是学生常见笔误，必须一起认——真机那句就是「有个代办撞时间了删一下」。
+    """
+    m = message or ""
+    if "删" in m and not any(w in m for w in ("课", "节", "课表")):
+        return "remove"
+    if any(w in m for w in ("完成", "勾掉", "标记")):
+        return "done"
+    return ""
 
 
 def _action_card_answer(prop: dict) -> str:
@@ -2416,6 +2432,12 @@ async def _run_agent_loop(*, module_key, session_id, message, prompt, tools,
         _action_resc = (None if _aux_cands else
                         (rescue_todo_action_from_reply(result["answer"], "remove")
                          or rescue_todo_action_from_reply(result["answer"], "done")))
+        # 模型自己用 list_day_todos 列了两条、没调提案工具（真机第一幕就是这种）——
+        # 它只是把清单念在文字里；系统得把这份清单落进暂存，学生下一句
+        # 「19点那一条」才有状态可查，而不是又掉回模型重新查。
+        _choice_kind = ("" if _aux_cands else _choice_kind_of(message))
+        _listed = (collect_todo_mentions(result["answer"])
+                   if (_choice_kind and _action_resc is None) else [])
         # ★ 工具只回了候选清单（命中多条）→ 这一轮**没有卡**，模型那句
         #   "确认条已经挂出来了"是假话。这时别拿"要加什么"的纠正去接删待办：
         #   把候选清单原样念清楚，等学生点名（下一句由系统解析，不再交给模型）。
@@ -2452,6 +2474,21 @@ async def _run_agent_loop(*, module_key, session_id, message, prompt, tools,
                     "phase": "🛟 它只口头问'确定要删/标记吗'但点到了多条 → 列清单等他点名",
                     "answer": f"候选 {len(_todos)} 条",
                 }]
+        elif _choice_kind and len(_listed) >= 2:
+            # 模型只把清单念在文字里、没调提案工具 → 清单落暂存，回话换成统一的人话
+            # （它原文里"告诉我时间点，我就出确认条"可以留着，但换了更稳：
+            #   下一句不管回序号、钟点还是名字，系统都接得住）。
+            _aux2 = ("todo_remove_candidates" if _choice_kind == "remove"
+                     else "todo_done_candidates")
+            _card = {"kind": _aux2, "todos": _listed,
+                     "summary": "待删候选" if _choice_kind == "remove" else "待标记候选"}
+            save_pending(session_id, [_card])
+            final_answer = _candidates_answer(_listed, _aux2)
+            final_trace = list(result.get("trace") or []) + [{
+                "step": 1,
+                "phase": "🛟 模型只列了清单、没调提案工具 → 把清单落进暂存（下一句按钟点/序号解析）",
+                "answer": f"候选 {len(_listed)} 条",
+            }]
         elif looks_like_tool_echo(result["answer"] or ""):
             echoed = textual_tool_card(result["answer"])
             if echoed is not None:

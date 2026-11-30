@@ -6178,6 +6178,15 @@ def _todo_mentioned(item: dict, text: str) -> bool:
     return bool(start and start in t and (date_ok or not date))
 
 
+def collect_todo_mentions(text: str) -> list:
+    """这段话里**点全了**哪几条待办（标题 + 日期/整段时段；不要求它在问确认）。
+
+    用于"模型自己用 list_day_todos 列了两条、没调提案工具"那一档：系统得把这份清单
+    落进暂存，学生下一句「19点那一条」才有状态可查。核对不上就是空表，不猜。
+    """
+    return [x for x in list_todos() if _todo_mentioned(x, text)]
+
+
 def rescue_todo_action_from_reply(text: str, kind: str = "remove") -> dict | None:
     """模型只口头问「确定要删/标记吗」却没挂卡 → 按**库里那条**把提案补出来。
 
@@ -6192,7 +6201,7 @@ def rescue_todo_action_from_reply(text: str, kind: str = "remove") -> dict | Non
     t = _action_text_norm(text)
     if not any(w in t for w in _ACTION_CONFIRM_WORDS.get(kind, ())):
         return None
-    hits = [x for x in list_todos() if _todo_mentioned(x, t)]
+    hits = collect_todo_mentions(t)
     if not hits:
         return None
     # 模型有时先列两条、再点名一条（「你要删的是 19:00~20:30 那条，对吧？」）。
