@@ -109,6 +109,7 @@ class DeepSeekClient:
         tool_choice: str = "auto",
         override: dict | None = None,
         max_tokens: int | None = None,
+        response_format: dict | None = None,
     ) -> dict:
         """发一次对话请求，返回模型的一条消息（人话：把上下文发给模型，模型回你一句）。
 
@@ -143,6 +144,10 @@ class DeepSeekClient:
         # 判定层要，引擎/润色不能要。
         if max_tokens is not None:
             payload["max_tokens"] = max_tokens
+        # 判定层用 JSON mode（#127/A5）：让上游保证回一个 JSON 对象，少一类"抠不出 JSON"。
+        # 只有明确要的调用才带；引擎/润色不带（它们要自然语言）。
+        if response_format is not None:
+            payload["response_format"] = response_format
 
         # 发请求前先自查：没配 Key 就别去打扰接口了，直接给个能照着做的提示
         if not api_key:
