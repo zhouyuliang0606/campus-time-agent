@@ -6195,6 +6195,18 @@ def rescue_todo_action_from_reply(text: str, kind: str = "remove") -> dict | Non
     hits = [x for x in list_todos() if _todo_mentioned(x, t)]
     if not hits:
         return None
+    # 模型有时先列两条、再点名一条（「你要删的是 19:00~20:30 那条，对吧？」）。
+    # 这种就在候选里按**确认句附近的那一段**再收窄一次；收窄成唯一就出卡，
+    # 不再把刚列过的两条原样再问一遍。
+    m = re.search(r"(?:要删的是|删的是|要标记的是|确认一下[，, ]*|就删|就标记)\s*"
+                  r"(\d{1,2}:\d{2})(?:\s*[-~～–—]\s*(\d{1,2}:\d{2}))?", t)
+    if m:
+        _s, _e = m.group(1), m.group(2)
+        _narrow = [x for x in hits if _same_clock(x.get("start"), _s)]
+        if _e:
+            _narrow = [x for x in _narrow if _same_clock(x.get("end"), _e)]
+        if _narrow:
+            hits = _narrow
     if len(hits) == 1:
         prop = (_todo_remove_proposal(hits[0]) if kind == "remove"
                 else _todo_done_proposal(hits[0]))

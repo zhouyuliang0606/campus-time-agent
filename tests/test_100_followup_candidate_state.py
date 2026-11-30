@@ -235,6 +235,15 @@ def batch_r_verbal_confirm():
                 and (r.get("proposal") or {}).get("start") == "15:40",
                 str((r or {}).get("status")))
 
+        Q2 = ("宝，系统还是把两条都列出来了，得你点一下才能定：\n"
+              "- 复现Java 12-04 15:40~17:10\n- 复现Java 12-04 19:00~20:30\n"
+              "你要删的是 19:00~20:30 那条，对吧？确认一下，我马上把确认条挂出来。")
+        r5 = P.rescue_todo_action_from_reply(Q2, "remove")
+        c.check("R5 先列两条、再点名 19:00 → 直接认回 19:00（不是又列一遍）",
+                bool(r5) and r5.get("status") == "ok"
+                and (r5.get("proposal") or {}).get("start") == "19:00",
+                str((r5 or {}).get("status")))
+
         def key_ok(*a, **k):
             return {"api_key": "test-key", "base_url": "http://x", "model": "m"}
 
