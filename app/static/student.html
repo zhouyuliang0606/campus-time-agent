@@ -1609,9 +1609,14 @@ html.gx-glass[data-gx-refine="on"] .composer, html.gx-glass[data-gx-refine="on"]
       if (mats.length) {
         const mc = mats[mats.length - 1];
         const mItems = mc.items || [];
+        // source=agent 是"一句话多件事"的批量卡；没有 source 的是材料分支。
+        // 两种卡共用同一套勾选 + /api/todos/items_add，只是文案别串味。
+        const isMaterial = mc.source !== "agent";
         const hint = document.createElement("div");
         hint.className = "opt-hint";
-        hint.textContent = `📋 这段材料里提出 ${mItems.length} 条要排的事——不是你的那几条取消掉，再点【加入日程】：`;
+        hint.textContent = (isMaterial
+          ? `📋 这段材料里提出 ${mItems.length} 条要排的事——不是你的那几条取消掉，再点【加入日程】：`
+          : `📋 我提出 ${mItems.length} 条要排的事——不是你的那几条取消掉，再点【加入日程】：`);
         wrap.appendChild(hint);
         const mbox = document.createElement("div");
         mbox.className = "opt-card";
@@ -1624,7 +1629,8 @@ html.gx-glass[data-gx-refine="on"] .composer, html.gx-glass[data-gx-refine="on"]
         if ((mc.missing || []).length) {
           const ms = document.createElement("div");
           ms.className = "small";
-          ms.textContent = "材料里这几条没写日期或钟点，我没替它编：" + mc.missing.join("、")
+          ms.textContent = (isMaterial ? "材料里这几条" : "这几条")
+            + "没写日期或钟点，我没替它编：" + mc.missing.join("、")
             + "。说一声哪天几点，我就把它列进来。";
           wrap.appendChild(ms);
         }

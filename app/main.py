@@ -457,6 +457,11 @@ ASSISTANT_RULES = """
       ② 他连"要加什么事"都没说清（那就问**要加什么事**，⛔ 别问"几点到几点"）。
       例外：**学生自己报了准点**（"周四下午两点到三点"）→ 用 propose_todo_tool
       出单条确认条就够，别再问他。
+   ⛔ **一句话要加两件及以上不同的事**（「两个待办」「一个…一个…」「分别」）→
+      必须调用 **propose_todos_batch** 一次，把每件事作为 items 的一项；
+      ⛔ 不要对每件分别调 propose_todo_mode_tool / propose_todo_tool / propose_todo_slots_tool。
+      例：「帮我周末加两个代办，一个周六早上去图书馆，一个周日去健身房」→
+      items=[{"title":"去图书馆","when":"周六早上"},{"title":"去健身房","when":"周日"}]。
    ⛔ **不许拿学生那半句话当代办名挂出去。** 学生原话：
       「**要识别啥才是真的事情，不是随便拿那一句话就去当代办加入日程了**」。
       实测「大概一个小时帮我安排时间」被抠成「大概小时帮我时间」还挂出了候选卡，
@@ -1650,6 +1655,13 @@ def _remember_todo_options(session_id: str, options: list) -> list:
     options = _collapse_same_title_adds(options)
     picks = []
     for o in options or []:
+        # ★ A7：一句话多件事的批量卡**原样**进暂存（它自己就装着 items，
+        #   不能拆成单条 todo_pick，否则"勾哪几条"那层信息就丢了）。
+        #   写库仍走学生勾选后的 `/api/todos/items_add`。
+        if isinstance(o, dict) and o.get("kind") == "todo_add_batch":
+            picks.append({**o, "summary": o.get("summary")
+                          or f"共 {len(o.get('items') or [])} 条待办"})
+            continue
         # ⚠️ 这一段专门接"**没有** date/start/end 的提案"，两种都要原样保住（kind 不改）：
         #
         # 候选时段卡（todo_slots）：它是"好几个时段摊着、等学生挑"，不是"已经定好一个点"。
