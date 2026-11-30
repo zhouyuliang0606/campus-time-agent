@@ -220,10 +220,12 @@ def batch_a_shape():
     # ⚠️ #62 起短路条件多了两维（`and not _any_pending(session_id) and not _is_material`），
     #   所以这里不能钉"整个条件 == `_agent_mode`"。要钉的从来就不是那句字面文本，而是
     #   "有这么一块：开关打头、块里只叫引擎"——位置（闸门圈内 / 红线之后 / 3b 之前）一条都不放松。
+    # ★ #127/B7：开关打头从 `_agent_mode` 换成 `_use_agent`（= 手动开关 or 自动分流）。
+    #   要钉的仍是"有这么一块：开关打头、块里只叫引擎"，位置一条都不放松。
     br = [n for n in ast.walk(impl) if isinstance(n, ast.If)
-          and ast.unparse(n.test).strip().startswith("_agent_mode")
+          and ast.unparse(n.test).strip().startswith(("_agent_mode", "_use_agent"))
           and "_run_agent_loop" in ast.unparse(n)]
-    c.check("A12 短路块只有一处、而且就在闸门圈内",
+    c.check("A12 短路块只有一处、而且就在闸门圈内（#127/B7 起开关打头是 `_use_agent`）",
             len(br) == 1 and gspan[0] < br[0].lineno <= gspan[1], f"{[n.lineno for n in br]}")
     if br:
         # 红线的安全半边用**写入口**来定位，不靠分支的注释名：
