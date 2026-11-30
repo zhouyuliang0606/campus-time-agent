@@ -65,11 +65,13 @@ def batch_a_shell():
     c.check("每块 view 里只装原来那张卡，工单/收件箱这两张**不许有第二份**（搬家最容易漏删旧的那份，"
             "重复 id 会让 JS 只认第一个，另一份成永远刷不新的死表格）",
             all(st.count('id="' + i + '"') == 1 for i in ("woBox", "inbox", "refresh")), "")
-    c.check("配色走管理端自己的橙红，没把驿站那套青绿抄进来（#17b8a6 整页不许出现）",
-            "#17b8a6" not in st and "#ff7a59" in st and "#d94b68" in st, "")
-    c.check("没塞新依赖：只引 esc.js",
-            st.count("<script src=") == 1 and "esc.js" in st
-            and not any(k in st for k in ("glass.css", "<symbol")), "")
+    c.check("配色统一走校徽绿（2026-11-30 用户要求四页统一，旧「管理端橙红」让位）",
+            "#17b8a6" not in st and "#ff7a59" not in st and "#ff5c8a" not in st
+            and "#d94b68" not in st and "#147831" in st, "")
+    c.check("依赖（2026-11-30 改口）：玻璃层 + 共享图标精灵 + esc.js；仍不引框架、不内联 symbol",
+            'href="/static/glass.css"' in st and 'src="/static/icons.js"' in st
+            and "esc.js" in st and "<symbol" not in st
+            and not any(k in st for k in ("react", "vue")), "")
     return c
 
 

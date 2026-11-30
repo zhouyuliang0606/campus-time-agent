@@ -131,9 +131,8 @@ def batch_a_student():
     c.check("A5正控 同一支正则对一句故意的裸写必须命中（否则 A5 是空判据）",
             bool(BARE_SET.search("localStorage.setItem('ct_bg','deep');")))
 
-    c.check("A6 换图清旋钮那支：五个键的清单还在（test_44 钉的字面量不动），删除改走 gxKey",
-            "['ct_gx_scrim','ct_gx_vm','ct_gx_bd','ct_gx_core','ct_gx_fx']"
-            ".forEach(function(k){ localStorage.removeItem(gxKey(k)); })" in h)
+    c.check("A6 换图只清动效那一个键（旋钮已撤），删除仍走 gxKey",
+            "function resetFx(){ localStorage.removeItem(gxKey('ct_gx_fx')); }" in h)
 
     adopt = _fn_body(h, "function gxAdopt(){")
     c.check("A7 认领只认「第一位」：自己已经有分键就不覆盖（`=== null` 才写）",
@@ -217,10 +216,10 @@ def batch_b_plan_login():
 
 
 C_NAMES = [
-    "C1 老裸键被认领到 A（ct_bg / ct_gx_scrim）",
+    "C1 老裸键被认领到 A（ct_bg / ct_gx_fx）",
     "C2 认领后裸键已删（下一位不会继承）",
     "C3 A 读得到自己的值",
-    "C4 认领是搬不是覆盖（A 自己的 ct_gx_lv 原样）",
+    "C4 认领是搬不是覆盖（A 自己的 ct_gx_fx 原样）",
     "C5 写只落到 A 的键",
     "C6 换 B：读不到 A 的背景（回落默认 forest）",
     "C7 换人必须重套一次背景",
@@ -255,18 +254,18 @@ let applied = 0;
 globalThis.applyBackdrop = () => { applied++; };
 globalThis.window = {};
 globalThis.localStorage = fakeLS({
-  campustime_student: 'A', ct_bg: 'deep', ct_gx_scrim: '.08', ct_gx_lv: '1',
+  campustime_student: 'A', ct_bg: 'deep', ct_gx_fx: 'meteor', 'ct_gx_fx@A': 'birds',
 });
 try {
   eval(STU);
-  chk('C1 老裸键被认领到 A（ct_bg / ct_gx_scrim）',
-      localStorage.getItem('ct_bg@A') === 'deep' && localStorage.getItem('ct_gx_scrim@A') === '.08');
+  chk('C1 老裸键被认领到 A（ct_bg / ct_gx_fx）',
+      localStorage.getItem('ct_bg@A') === 'deep' && localStorage.getItem('ct_gx_fx@A') === 'birds');
   chk('C2 认领后裸键已删（下一位不会继承）',
-      localStorage.getItem('ct_bg') === null && localStorage.getItem('ct_gx_scrim') === null);
+      localStorage.getItem('ct_bg') === null && localStorage.getItem('ct_gx_fx') === null);
   chk('C3 A 读得到自己的值',
-      gxVal('ct_bg') === 'deep' && gxVal('ct_gx_scrim') === '.08');
-  chk('C4 认领是搬不是覆盖（A 自己的 ct_gx_lv 原样）',
-      localStorage.getItem('ct_gx_lv@A') === '1');
+      gxVal('ct_bg') === 'deep' && gxVal('ct_gx_fx') === 'birds');
+  chk('C4 认领是搬不是覆盖（A 自己的 ct_gx_fx 原样）',
+      localStorage.getItem('ct_gx_fx@A') === 'birds');
   localStorage.setItem(gxKey('ct_bg'), 'milky');
   chk('C5 写只落到 A 的键',
       localStorage.getItem('ct_bg@A') === 'milky' && localStorage.getItem('ct_bg') === null);

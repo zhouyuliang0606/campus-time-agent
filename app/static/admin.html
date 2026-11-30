@@ -6,38 +6,38 @@
   <title>校园时间管家 · 管理控制台</title>
   <style>
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: "PingFang SC", "Microsoft YaHei", sans-serif; background: #f4f6fb; color: #1f2733; }
+    body { margin: 0; font-family: "PingFang SC", "Microsoft YaHei", sans-serif; background: #f4f7f5; color: #182230; }
     /* 三栏外壳之后 header 与 .wrap 都不存在了，它们那四条 CSS 一并删（留孤儿样式就是"改一半"的现场）。
-       配色走管理端自己的橙红 #ff7a59 / #ff5c8a —— 驿站那套青绿、学生端那套蓝都不抄。 */
+       配色走管理端自己的橙红 #0f5c26 / #147831 —— 驿站那套青绿、学生端那套蓝都不抄。 */
     .card { background: #fff; border-radius: 12px; padding: 16px; box-shadow: 0 4px 16px rgba(40,60,120,.08); }
     .card h2 { margin: 0 0 12px; font-size: 16px; }
     .card label { font-size: 13px; color: #6a7388; display: block; margin: 8px 0 4px; }
     .card input, .card textarea {
-      width: 100%; padding: 10px 12px; border: 1px solid #d8def0; border-radius: 8px;
+      width: 100%; padding: 10px 12px; border: 1px solid #d5e0d8; border-radius: 8px;
       font-size: 14px; outline: none; font-family: inherit;
     }
     .card textarea { min-height: 80px; resize: vertical; }
     .btn {
       margin-top: 12px; padding: 10px 18px; border: none; border-radius: 8px; cursor: pointer;
-      background: #ff5c8a; color: #fff; font-size: 14px;
+      background: #147831; color: #fff; font-size: 14px;
     }
     .btn:hover { opacity: .9; }
-    .btn.ghost { background: #eef2ff; color: #4f7cff; margin-left: 8px; }
-    .mini { padding: 4px 10px; border: 1px solid #d8def0; border-radius: 6px; background: #fff; cursor: pointer; font-size: 12px; margin-right: 6px; }
+    .btn.ghost { background: #e8f3ec; color: #147831; margin-left: 8px; }
+    .mini { padding: 4px 10px; border: 1px solid #d5e0d8; border-radius: 6px; background: #fff; cursor: pointer; font-size: 12px; margin-right: 6px; }
     .mini.danger { color: #e0414a; border-color: #f3c2c5; }
     .small { font-size: 12px; color: #8a93a6; }
     .notice { border-left: 3px solid #ff9a76; background: #fff7f3; padding: 8px 10px; border-radius: 6px; margin: 8px 0; }
     .notice b { font-size: 14px; }
-    .kb { border: 1px solid #eef0f6; border-radius: 10px; padding: 10px 12px; margin: 10px 0; }
+    .kb { border: 1px solid #e4ebe6; border-radius: 10px; padding: 10px 12px; margin: 10px 0; }
     .kb-q { font-weight: 600; }
     .kb-a { font-size: 13px; color: #4a5366; margin: 4px 0; white-space: pre-wrap; }
     .toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
     /* 收件箱原来限高 360px 自己滚 —— 外壳的 stage 已经自带滚动，两处都限就是**套两层滚动条**
        （#25 那轮 V4 的同形坑），所以这里撤掉限高，让它跟着整块滚。 */
     #inbox { overflow-y: visible; }
-    .msg { border: 1px solid #eef0f6; border-radius: 10px; padding: 10px 12px; margin: 10px 0; }
+    .msg { border: 1px solid #e4ebe6; border-radius: 10px; padding: 10px 12px; margin: 10px 0; }
     .msg .top { font-size: 12px; color: #8a93a6; display: flex; gap: 8px; align-items: center; }
-    .tag { font-size: 11px; background: #eef2ff; color: #4f7cff; border-radius: 6px; padding: 1px 6px; }
+    .tag { font-size: 11px; background: #e8f3ec; color: #147831; border-radius: 6px; padding: 1px 6px; }
     /* 归属（#37）：一眼看清这条是谁报的。老记录没这个字段，显示「未登记」——
        那不是空白，是"归属这件事从哪天才开始有"的历史证据，别回填。 */
     .who { font-size: 11px; color: #7a8699; }
@@ -50,19 +50,19 @@
     /* 六个数字格：用 minmax(0,1fr) 而不是 repeat(6,1fr) —— 后者在内容宽时
        会把整行撑爆、把卡片挤变形（前端布局踩过的坑，别抄回去）。 */
     .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; }
-    .tile { border: 1px solid #eef0f6; border-radius: 10px; padding: 10px 12px; background: #fbfcff; }
+    .tile { border: 1px solid #e4ebe6; border-radius: 10px; padding: 10px 12px; background: #fbfcff; }
     .tile .n { font-size: 20px; font-weight: 700; color: #2b3a55; }
     .tile .k { font-size: 12px; color: #8a93a6; margin-top: 2px; }
     .tile.bad .n { color: #e0414a; }
     .tile.good .n { color: #2fa36b; }
     .bar-row { margin: 6px 0; }
     .bar-top { display: flex; justify-content: space-between; font-size: 12px; color: #4a5366; }
-    .bar { height: 8px; border-radius: 4px; background: #eef2ff; overflow: hidden; margin-top: 3px; }
-    .bar > i { display: block; height: 100%; background: linear-gradient(90deg, #ff7a59, #ff5c8a); }
+    .bar { height: 8px; border-radius: 4px; background: #e8f3ec; overflow: hidden; margin-top: 3px; }
+    .bar > i { display: block; height: 100%; background: linear-gradient(90deg, #0f5c26, #147831); }
     .utab { width: 100%; border-collapse: collapse; font-size: 12px; }
     .utab th, .utab td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #f0f2f8; white-space: nowrap; }
     .utab th { color: #8a93a6; font-weight: 600; }
-    .utab-wrap { max-height: 300px; overflow: auto; border: 1px solid #eef0f6; border-radius: 10px; }
+    .utab-wrap { max-height: 300px; overflow: auto; border: 1px solid #e4ebe6; border-radius: 10px; }
     .pill { font-size: 11px; border-radius: 6px; padding: 1px 6px; }
     .pill.ok { background: #e8f7ef; color: #2fa36b; }
     .pill.err { background: #fdecec; color: #e0414a; }
@@ -71,25 +71,25 @@
     /* 已归档那几行只在「看已归档」点开时出现：整行压暗 + 一个灰标签，
        让人一眼看出"这条是收起来的"，而不是混在未办的里面继续喊你有活。 */
     .msg.arch { opacity: .62; background: #fbfbfd; border-style: dashed; }
-    .archTag { font-size: 11px; background: #eef2ff; color: #6a7388; border-radius: 6px; padding: 1px 6px; }
+    .archTag { font-size: 11px; background: #e8f3ec; color: #6a7388; border-radius: 6px; padding: 1px 6px; }
     .archLine { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #8a93a6; margin-top: 8px; }
     .archLine button {
-      padding: 3px 10px; border: 1px solid #d8def0; border-radius: 7px; background: #fff;
+      padding: 3px 10px; border: 1px solid #d5e0d8; border-radius: 7px; background: #fff;
       cursor: pointer; font-size: 12px; color: #4a5366;
     }
-    .archLine button:hover { background: #f4f6fb; }
+    .archLine button:hover { background: #f4f7f5; }
 
     /* 后勤报修那一档（#54）：配色跟着管理端自己的橙红，不引驿站的青绿 */
     .rpNew { display: flex; gap: 8px; margin-bottom: 6px; }
-    .rpNew input { flex: 1; padding: 7px 10px; border: 1px solid #d8def0; border-radius: 8px; font-size: 13px; }
+    .rpNew input { flex: 1; padding: 7px 10px; border: 1px solid #d5e0d8; border-radius: 8px; font-size: 13px; }
     /* Agent 工作流那一档（#64）：筛选条 + 六段流水线 + 时间轴。颜色沿用本页的蓝灰，
        提案那一枚用橙红 —— 这一页"要处理的东西才烫"，一条流水不该烫。 */
     .tfBar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0 12px; }
-    .tfBar select, .tfBar input { padding: 6px 8px; border: 1px solid #d8def0; border-radius: 8px; font-size: 12px; background: #fff; }
+    .tfBar select, .tfBar input { padding: 6px 8px; border: 1px solid #d5e0d8; border-radius: 8px; font-size: 12px; background: #fff; }
     .tfBar input { min-width: 190px; }
     .tfBar .tfCk { display: flex; align-items: center; gap: 5px; font-size: 12px; color: #4a5366; }
     .tfBar .tfCk input { min-width: 0; width: 14px; }
-    .tfChip { font-size: 11px; border-radius: 6px; padding: 1px 6px; background: #eef2ff; color: #4f5fb3; }
+    .tfChip { font-size: 11px; border-radius: 6px; padding: 1px 6px; background: #e8f3ec; color: #4f5fb3; }
     .tfChip.agent { background: #e8f0ff; color: #2f5fd0; }
     .tfChip.plain { background: #eef1f9; color: #6a7388; }
     .tfChip.prop { background: #fff1e8; color: #b4530f; }
@@ -98,7 +98,7 @@
       color: #a9b1c6; background: #fafbfe; }
     .tfSeg.on { border-color: #b9c8f0; color: #2f4f9e; background: #eaf1ff; font-weight: 600; }
     .tfArrow { color: #c8cfe0; font-size: 12px; }
-    .tfStep { display: flex; flex-wrap: wrap; gap: 8px; padding: 7px 0; border-bottom: 1px dashed #eef0f6; font-size: 12px; }
+    .tfStep { display: flex; flex-wrap: wrap; gap: 8px; padding: 7px 0; border-bottom: 1px dashed #e4ebe6; font-size: 12px; }
     .tfStep .ph { flex: 0 0 210px; color: #4a5366; white-space: pre-wrap; word-break: break-word; }
     .tfStep .bd { flex: 1; min-width: 200px; color: #2c3346; white-space: pre-wrap; word-break: break-word; }
     .tfStep.tool { background: #f8faff; }
@@ -116,7 +116,7 @@
     .rpDept { font-size: 11px; color: #b4530f; background: #fff1e8; border: 1px solid #f6d9c6; border-radius: 999px; padding: 1px 8px; margin-left: 6px; }
     .rpPill { display: inline-block; font-size: 11px; color: #66708a; background: #eef1f9; border-radius: 999px; padding: 1px 8px; margin: 2px 4px 2px 0; }
     .rpForm { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-    .rpForm input { padding: 6px 8px; border: 1px solid #d8def0; border-radius: 7px; font-size: 12px; min-width: 120px; }
+    .rpForm input { padding: 6px 8px; border: 1px solid #d5e0d8; border-radius: 7px; font-size: 12px; min-width: 120px; }
     .rpTrail { font-size: 12px; color: #66708a; margin-top: 2px; }
 
     /* 确认框（自绘）：本页原先用原生 confirm()，连点几次会被浏览器拦「阻止此页面创建更多对话框」；
@@ -124,7 +124,7 @@
     .mask { display: none; position: fixed; inset: 0; background: rgba(20,26,45,.45); z-index: 200; align-items: center; justify-content: center; }
     .mask.show { display: flex; }
     .dlg { background: #fff; border-radius: 14px; width: min(430px, 92vw); padding: 18px; box-shadow: 0 20px 60px rgba(20,26,45,.28); }
-    .dlg-head { font-size: 15px; font-weight: 600; color: #1f2733; margin-bottom: 8px; }
+    .dlg-head { font-size: 15px; font-weight: 600; color: #182230; margin-bottom: 8px; }
     .dlg-body { font-size: 13.5px; color: #4a5366; line-height: 1.7; }
     .dlg-warn { background: #fff7e6; border: 1px dashed #ffd591; border-radius: 9px; padding: 9px 11px; font-size: 12.5px; color: #8a6d3b; margin-top: 8px; }
     .dlg-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
@@ -135,13 +135,13 @@
     /* ============ 三栏外壳（结构与 station/student 同构，配色走管理端橙红） ============ */
     .shell { display: flex; height: 100vh; overflow: hidden; }
     .sidebar {
-      width: 224px; flex: none; background: #fff; border-right: 1px solid #eef0f6;
+      width: 224px; flex: none; background: #fff; border-right: 1px solid #e4ebe6;
       display: flex; flex-direction: column; padding: 12px; gap: 4px;
       height: 100vh; overflow-y: auto;
     }
     .sb-brand {
       display: flex; align-items: center; gap: 10px; padding: 10px;
-      border-radius: 12px; background: linear-gradient(135deg, #ff7a59, #ff5c8a);
+      border-radius: 12px; background: linear-gradient(135deg, #0f5c26, #147831);
       color: #fff; margin-bottom: 10px;
     }
     .sb-brand .t { font-size: 14px; font-weight: 600; }
@@ -152,8 +152,8 @@
       border-radius: 10px; cursor: pointer; font-size: 14px; color: #4a5366;
       user-select: none; border: 1px solid transparent;
     }
-    .sb-item:hover { background: #f4f6fb; }
-    .sb-item.active { background: #fff1ee; color: #d94b68; font-weight: 600; border-color: #ffd7cd; }
+    .sb-item:hover { background: #f4f7f5; }
+    .sb-item.active { background: #e8f3ec; color: #0f5c26; font-weight: 600; border-color: #d5e0d8; }
     .sb-item .ico { width: 18px; text-align: center; font-size: 16px; }
     /* 两种数字，语义不一样，别混成一种：
        .sb-num 红 = **有活要干**（未结工单），0 就不挂；
@@ -165,7 +165,7 @@
     .sb-num.show { display: inline-block; }
     .sb-cnt {
       margin-left: auto; font-size: 11px; line-height: 16px;
-      background: #eef2ff; color: #6a7388; border-radius: 9px; padding: 0 7px;
+      background: #e8f3ec; color: #6a7388; border-radius: 9px; padding: 0 7px;
     }
     .sb-cnt.hide { display: none; }
     .sb-foot { margin-top: auto; font-size: 11px; color: #aab1c2; padding-left: 6px; }
@@ -173,19 +173,19 @@
     .main { flex: 1; display: flex; flex-direction: column; min-width: 0; height: 100vh; }
     .topbar {
       display: flex; align-items: center; gap: 10px; padding: 10px 16px;
-      border-bottom: 1px solid #eef0f6; background: #fff; flex: none;
+      border-bottom: 1px solid #e4ebe6; background: #fff; flex: none;
     }
-    .topbar .t { font-size: 15px; font-weight: 600; color: #1f2733; }
+    .topbar .t { font-size: 15px; font-weight: 600; color: #182230; }
     .topbar .grow { flex: 1; }
-    .tb-link { font-size: 13px; color: #d94b68; text-decoration: none; background: #fff1ee; padding: 5px 12px; border-radius: 8px; }
-    .tb-link:hover { background: #ffe6df; }
+    .tb-link { font-size: 13px; color: #0f5c26; text-decoration: none; background: #e8f3ec; padding: 5px 12px; border-radius: 8px; }
+    .tb-link:hover { background: #d9ebe0; }
     /* 口令条常驻顶栏：左栏每一档都吃它，藏在某一档里就等于"切个档突然全页读取失败" */
     .tb-token { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #6a7388; }
     .tb-token input {
-      padding: 6px 8px; border: 1px solid #d8def0; border-radius: 7px; font-size: 12px; width: 180px;
+      padding: 6px 8px; border: 1px solid #d5e0d8; border-radius: 7px; font-size: 12px; width: 180px;
     }
     .tb-token button {
-      padding: 5px 10px; border: none; border-radius: 7px; background: #ff5c8a; color: #fff;
+      padding: 5px 10px; border: none; border-radius: 7px; background: #147831; color: #fff;
       font-size: 12px; cursor: pointer;
       /* 375px 实测：不加这两句，flex 会把按钮压到只剩一个字的宽度，
          「用这个口令」竖着排成五行的柱子（截图 bar-375.png 修前就是这样）。 */
@@ -207,46 +207,50 @@
     @media (max-width: 720px) {
       .sidebar { width: 64px; padding: 10px 8px; }
       .sb-brand .txt, .sb-item span:not(.ico):not(.sb-num):not(.sb-cnt), .sb-foot { display: none; }
-      .sb-item { justify-content: center; position: relative; }
-      .sb-num.show, .sb-cnt { display: inline-block; position: absolute; top: 3px; right: 2px; margin-left: 0; }
-      /* 窄屏也要看得见「进没进得去」：这句原来是 display:none，等于让人盲填口令（#96）。
-         要收只许收宽度，不许把这一行本身收掉。 */
-      #tokenStatus { max-width: 120px; white-space: normal; line-height: 1.25; font-size: 11px; }
-      .tb-token input { width: 96px; }
-      /* 375px 实测：顶栏塞不下时 flex 会把每一块都压到"一个字宽"，
-         「学生工单」「还没填口令」「返回登录」全变成竖排的柱子（截图 topbar-375 修前）。
-         允许换行，并让不肯断的几块保持横排——宁可占两行，不要竖排。 */
-      .topbar { flex-wrap: wrap; row-gap: 6px; }
+      .sb-item { justify-content: center; position: relative; font-size: 0; gap: 0; padding: 10px 0; }
+      .sb-item .ico { font-size: 16px; }
+      .sb-num.show, .sb-cnt { display: inline-block; position: absolute; top: 3px; right: 2px; margin-left: 0; font-size: 11px; }
+      #tokenStatus { flex: 1 1 100%; max-width: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 11px; }
+      .tb-token { flex: 1 1 100%; order: 3; flex-wrap: wrap; }
+      .tb-token > .ico { display: none; }
+      .tb-token input { width: 120px; }
+      .tb-token button { padding: 5px 8px; font-size: 11px; }
+      .topbar { flex-wrap: wrap; row-gap: 6px; padding: 8px 12px; }
       .topbar .t, .tb-link { white-space: nowrap; flex: none; }
+      .topbar .t { font-size: 16px; }
+      .toolbar { flex-wrap: wrap; gap: 4px; }
+      .toolbar h2 { white-space: nowrap; }
     }
   </style>
+  <link rel="stylesheet" href="/static/glass.css" />
 </head>
 <body>
+<script src="/static/icons.js"></script>
   <!-- 三栏外壳（与管理端原来"七张卡竖着堆"对照）：左栏点开哪档、中间只显示哪档，正文只在中间滚。
        ⚠️ 各卡里的 id 一个都不许改（JS 是 getElementById 硬绑的），这轮只搬容器、不动业务逻辑。 -->
   <div class="shell">
     <aside class="sidebar">
       <div class="sb-brand">
-        <span style="font-size:18px;">🛡️</span>
+        <span class="ico"><svg class="ic ic-lg"><use href="#gi-shield"/></svg></span>
         <div class="txt">
           <div class="t">管理控制台</div>
           <div class="s">校园时间管家</div>
         </div>
       </div>
       <nav class="sb-nav" id="sbNav">
-        <div class="sb-item" data-nav="wo"><span class="ico">🛠️</span><span class="lbl">学生工单</span><span class="sb-num" id="woNum"></span></div>
+        <div class="sb-item" data-nav="wo"><span class="ico"><svg class="ic"><use href="#gi-tools"/></svg></span><span class="lbl">学生工单</span><span class="sb-num" id="woNum"></span></div>
         <!-- #54：后勤与驿站是并列的两条承接线 —— 学生工单（驿站那类）在前、后勤报修在后，读起来就是分工 -->
-        <div class="sb-item" data-nav="repair"><span class="ico">🧰</span><span class="lbl">后勤报修</span><span class="sb-num" id="repairNum"></span></div>
-        <div class="sb-item" data-nav="inbox"><span class="ico">📥</span><span class="lbl">学生消息</span><span class="sb-cnt" id="msgNum"></span></div>
-        <div class="sb-item" data-nav="notice"><span class="ico">📢</span><span class="lbl">发布通知</span></div>
-        <div class="sb-item" data-nav="kb"><span class="ico">📚</span><span class="lbl">知识库</span></div>
-        <div class="sb-item" data-nav="docs"><span class="ico">📄</span><span class="lbl">文档知识库</span></div>
-        <div class="sb-item" data-nav="usage"><span class="ico">📊</span><span class="lbl">用量统计</span></div>
+        <div class="sb-item" data-nav="repair"><span class="ico"><svg class="ic"><use href="#gi-toolbox"/></svg></span><span class="lbl">后勤报修</span><span class="sb-num" id="repairNum"></span></div>
+        <div class="sb-item" data-nav="inbox"><span class="ico"><svg class="ic"><use href="#gi-inbox"/></svg></span><span class="lbl">学生消息</span><span class="sb-cnt" id="msgNum"></span></div>
+        <div class="sb-item" data-nav="notice"><span class="ico"><svg class="ic"><use href="#gi-megaphone"/></svg></span><span class="lbl">发布通知</span></div>
+        <div class="sb-item" data-nav="kb"><span class="ico"><svg class="ic"><use href="#gi-book"/></svg></span><span class="lbl">知识库</span></div>
+        <div class="sb-item" data-nav="docs"><span class="ico"><svg class="ic"><use href="#gi-doc"/></svg></span><span class="lbl">文档知识库</span></div>
+        <div class="sb-item" data-nav="usage"><span class="ico"><svg class="ic"><use href="#gi-chart"/></svg></span><span class="lbl">用量统计</span></div>
         <!-- #64：这一档就在「用量统计」后面 —— 那本数的是"花了多少"，这本数的是"它是怎么走的"，
              演示时两本账连着讲最顺。图标用 🧾（流水单），它不在 test_44 那份下线字形名单里。 -->
-        <div class="sb-item" data-nav="trace"><span class="ico">🧾</span><span class="lbl">Agent 工作流</span></div>
-        <div class="sb-item" data-nav="api"><span class="ico">🔑</span><span class="lbl">API 配置</span></div>
-        <div class="sb-item" data-nav="persona"><span class="ico">🎭</span><span class="lbl">客服人格</span></div>
+        <div class="sb-item" data-nav="trace"><span class="ico"><svg class="ic"><use href="#gi-receipt"/></svg></span><span class="lbl">Agent 工作流</span></div>
+        <div class="sb-item" data-nav="api"><span class="ico"><svg class="ic"><use href="#gi-key"/></svg></span><span class="lbl">API 配置</span></div>
+        <div class="sb-item" data-nav="persona"><span class="ico"><svg class="ic"><use href="#gi-mask"/></svg></span><span class="lbl">客服人格</span></div>
       </nav>
       <div class="sb-foot">管理侧改动立即生效，不用重启服务</div>
     </aside>
@@ -260,7 +264,7 @@
              为什么要当面要：服务端 .env 里那串是唯一真相，页面不猜也不存历史，
              换一台电脑打开控制台会重新问一次——这正是要的效果。 -->
         <div class="tb-token">
-          <span>🔒</span>
+          <span class="ico"><svg class="ic"><use href="#gi-lock"/></svg></span>
           <!-- placeholder 只能写 180px 装得下的那半句：原来那句 60 字的提示在这一格里
                永远被裁在「服务端设了的那个；」就断了，后面的「或演示口令 xxx」一次都没露过面
                （2026-11-01 截图实测，1440px 屏幕也一样）。所以长句搬到 title，框里只留口令本身；
@@ -279,7 +283,7 @@
         <div id="view-wo" class="nav-view active">
           <div class="card">
             <div class="toolbar">
-              <h2 style="margin:0;">🛠️ 学生工单</h2>
+              <h2 style="margin:0;">学生工单</h2>
               <span class="small">学生确认上报的问题（快递/外卖），随收件箱每 5 秒刷新
                 <span class="small" id="woArchStatus"></span></span>
             </div>
@@ -293,7 +297,7 @@
         <div id="view-repair" class="nav-view">
           <div class="card">
             <div class="toolbar">
-              <h2 style="margin:0;">🧰 后勤报修</h2>
+              <h2 style="margin:0;">后勤报修</h2>
               <span class="small" id="repairSummary">还没读</span>
             </div>
             <div class="rpNew">
@@ -311,7 +315,7 @@
         <div id="view-inbox" class="nav-view">
           <div class="card">
             <div class="toolbar">
-              <h2 style="margin:0;">📥 学生消息收件箱</h2>
+              <h2 style="margin:0;">学生消息收件箱</h2>
               <span class="small">学生消息存档 <button class="btn" id="refresh" style="margin:0;padding:4px 10px;font-size:12px;">手动刷新</button>
                 <span class="small" id="msgArchStatus"></span></span>
             </div>
@@ -322,7 +326,7 @@
         <!-- ③ 发布通知 -->
         <div id="view-notice" class="nav-view">
           <div class="card">
-        <h2>📢 发布通知</h2>
+        <h2>发布通知</h2>
         <label>标题</label>
         <input id="ntitle" placeholder="如：关于国庆放假安排的通知" />
         <label>内容</label>
@@ -342,7 +346,7 @@
         <!-- ④ 客服人格配置 -->
         <div id="view-persona" class="nav-view">
           <div class="card">
-        <h2>🎭 客服人格配置</h2>
+        <h2>客服人格配置</h2>
         <label>客服名字</label>
         <input id="pname" placeholder="如：小园" />
         <label>角色定位</label>
@@ -359,7 +363,7 @@
         <!-- ⑤ 大模型 API 配置（在线改，改完不用重启） -->
         <div id="view-api" class="nav-view">
           <div class="card">
-      <h2>🔑 API 配置（在线修改，下一次对话立即生效，不用重启服务）</h2>
+      <h2>API 配置（在线修改，下一次对话立即生效，不用重启服务）</h2>
       <div class="grid2">
         <div>
           <label>API Key（留空表示不改；页面只会显示打码后的值）</label>
@@ -390,7 +394,7 @@
         <!-- ⑥ 模型用量统计（数据源 = 网关 app/llm/gateway.py 记的那条 JSONL 流水） -->
         <div id="view-usage" class="nav-view">
           <div class="card">
-      <h2>📊 用量统计（每 5 秒自动刷新 · 只记不写，账由网关记）</h2>
+      <h2>用量统计（每 5 秒自动刷新 · 只记不写，账由网关记）</h2>
       <div class="small" id="usageMeta">读取中…</div>
       <div class="tiles" id="usageTiles" style="margin-top:10px;"></div>
 
@@ -424,7 +428,7 @@
              同一类"只读回放"，所以并排放，后面的 ⑦⑧ 编号一个字不动。 -->
         <div id="view-trace" class="nav-view">
           <div class="card">
-            <h2>🧾 Agent 工作流（每一轮一行 · 只读回放，不参与任何写入）</h2>
+            <h2>Agent 工作流（每一轮一行 · 只读回放，不参与任何写入）</h2>
             <div class="small" id="traceMeta">读取中…</div>
 
             <div class="tfBar">
@@ -470,13 +474,13 @@
         <!-- ⑧ 知识库管理 -->
         <div id="view-kb" class="nav-view">
           <div class="card">
-      <h2>📚 知识库管理（零代码维护，学生端问答直接吃这份数据）</h2>
+      <h2>知识库管理（零代码维护，学生端问答直接吃这份数据）</h2>
       <div class="small" style="margin-bottom:10px;">
         这一档是<b>一问一答条目</b>，<b>不需要切块</b> —— 整条按关键词比对，<b>加了立刻生效、不用重启</b>。
         切块的是隔壁「📄 文档知识库」那一档（整份文件切成小块再检索，能答得更细）。
         学生问一句话时<b>两路一起查</b>，他只看到一段答案，不需要知道后面有两条路。
         关键词那栏<b>留空也行</b>：会从问题里自动提取（#46），所以"加了条目却问不到"这一条已经修掉了。<br />
-        演示版这一档<b>只放少量真实条目</b> —— 校园常识主要放在隔壁那档的整份文件里（那里能答得更细：
+        这一档<b>只放少量真实条目</b> —— 校园常识主要放在隔壁那档的整份文件里（那里能答得更细：
         开放时间、楼层分布、预约规则都写在《学生手册》里）。这一档留着给"一句话就能说清"的那种答案。
       </div>
       <div class="grid2">
@@ -488,7 +492,7 @@
           <label>关键词（逗号分隔，<b>留空按问题原文提取，建议先点自动拆词</b>）</label>
           <div class="kk-row">
             <input id="kk" placeholder="如：游泳馆, 游泳, 泳池（留空也行）" />
-            <button class="btn ghost" id="kbSplit" type="button">✨ 自动拆词</button>
+            <button class="btn ghost" id="kbSplit" type="button"><svg class="ic"><use href="#gi-spark"/></svg> 自动拆词</button>
           </div>
           <button class="btn" id="kbSave">添加条目</button>
           <button class="btn ghost" id="kbCancel" style="display:none;" onclick="cancelKB()">取消编辑</button>
@@ -513,7 +517,7 @@
         <!-- ⑧ 文档知识库：上传的那些长文件（#40） -->
         <div id="view-docs" class="nav-view">
           <div class="card">
-        <h2>📄 文档知识库（整份文件切块后，AI 才查得到后半本）</h2>
+        <h2>文档知识库（整份文件切块后，AI 才查得到后半本）</h2>
         <div class="small" style="margin-bottom:10px;">
           上一档「知识库」是一问一答的条目；这一档是<b>整份文件</b>（手册、规程、名单说明）。
           文件在本页上传时就切成带位置的小块存进 <code>uploads/&lt;id&gt;.chunks.json</code>，
@@ -569,12 +573,12 @@
       <div class="dlg-body">
         <p id="pmHint" style="margin:0 0 8px;line-height:1.6;"></p>
         <textarea id="pmInput" style="width:100%;box-sizing:border-box;min-height:150px;
-          padding:8px 10px;border:1px solid #d8def0;border-radius:8px;font-size:13px;
+          padding:8px 10px;border:1px solid #d5e0d8;border-radius:8px;font-size:13px;
           font-family:inherit;resize:vertical;"></textarea>
       </div>
       <div class="dlg-foot">
         <button class="dlg-btn ghost" id="pmCancel">取消</button>
-        <button class="dlg-btn" id="pmOk" style="background:#ff7a59;color:#fff;">保存</button>
+        <button class="dlg-btn" id="pmOk" style="background:#0f5c26;color:#fff;">保存</button>
       </div>
     </div>
   </div>
@@ -1561,7 +1565,7 @@
 
     function rpSay(text, bad) {
       const st = document.getElementById("repairStatus");
-      if (st) { st.textContent = text; st.style.color = bad ? "#d94b68" : "#8a93a6"; }
+      if (st) { st.textContent = text; st.style.color = bad ? "#0f5c26" : "#8a93a6"; }
     }
 
     // #106：编辑只开「触发词」一项，每行一条。name 与 table 不开放：name 改了要重过重名闸、

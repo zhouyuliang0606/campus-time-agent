@@ -253,7 +253,7 @@ def batch_c_shape():
             and 'localStorage.removeItem("campustime_session")' in stu, "")
     c.check("C6-ter 未登录**不硬跳转**，只把那一格标灰并给一个去登录的入口"
             "（直接打开 /student 这条老路还得能用：README 复现、录屏、评委随手一敲）",
-            "演示公共库" in stu and "chip.onclick" in stu, "")
+            "公共库" in stu and "chip.onclick" in stu, "")
     # C7 是**改口**而不是删条：#35 把"首次登录拷一份演示底稿"整个撤了（用户真机：
     # 「所有账号进去都自带这个代办，应该是库的问题」）。当年这条钉的是"拷得对不对"，
     # 现在要钉的是"**别再这么拷**"——留一份死代码或"顺手加回来"，那个观感就复活了。

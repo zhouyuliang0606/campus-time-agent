@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" class="tk-rain gx-glass" data-gx-fx="birds-wind" data-gx-lv="2" data-gx-refine="on">
+<html lang="zh-CN" class="tk-rain gx-glass" data-gx-tone="light" data-gx-fx="birds-wind" data-gx-lv="2" data-gx-refine="on">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -8,10 +8,10 @@
     * { box-sizing: border-box; }
     body {
       margin: 0; font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
-      background: #f4f6fb; color: #1f2733;
+      background: #f4f7f5; color: #1f2733;
     }
     header {
-      background: linear-gradient(135deg, #4f7cff, #6a5cff);
+      background: linear-gradient(135deg, #147831, #0f5c26);
       color: #fff; padding: 18px 24px;
     }
     header h1 { margin: 0; font-size: 20px; }
@@ -21,11 +21,11 @@
     /* 四个模块导航卡片 */
     .modules { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
     .mod {
-      background: #fff; border: 2px solid #e6eaf5; border-radius: 14px;
+      background: #fff; border: 2px solid #e3eae5; border-radius: 14px;
       padding: 14px 10px; text-align: center; cursor: pointer; transition: .15s;
     }
-    .mod:hover { transform: translateY(-2px); border-color: #4f7cff; }
-    .mod.active { border-color: #4f7cff; background: #eef2ff; }
+    .mod:hover { transform: translateY(-2px); border-color: #147831; }
+    .mod.active { border-color: #147831; background: #e8f3ec; }
     .mod .ico { font-size: 26px; }
     .mod .ico .ic { width: 24px; height: 24px; }
     .mod .nm { margin-top: 6px; font-size: 14px; font-weight: 600; }
@@ -48,9 +48,9 @@
     .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; min-height: 4px; }
     .chip {
       background: #fff; border: 1px solid #d8def0; border-radius: 16px;
-      padding: 6px 12px; font-size: 13px; cursor: pointer; color: #4f7cff;
+      padding: 6px 12px; font-size: 13px; cursor: pointer; color: #147831;
     }
-    .chip:hover { background: #eef2ff; }
+    .chip:hover { background: #e8f3ec; }
 
     #log {
       background: #fff; border-radius: 12px; padding: 16px;
@@ -63,7 +63,7 @@
       display: inline-block; padding: 10px 14px; border-radius: 12px;
       line-height: 1.55; white-space: pre-wrap; max-width: 92%;
     }
-    .user .bubble { background: #4f7cff; color: #fff; border-bottom-right-radius: 2px; }
+    .user .bubble { background: #147831; color: #fff; border-bottom-right-radius: 2px; }
     .bot .bubble { background: #f0f3fa; color: #1f2733; border-bottom-left-radius: 2px; }
     .sys .bubble { background: #fff7e6; color: #8a6d3b; border: 1px dashed #ffd591; font-size: 13px; }
     /* 「我是这么想的」——Agent 的思考轨迹（2026-09-30 起默认展示）。
@@ -77,7 +77,7 @@
       padding: 8px 10px; max-width: 92%;
     }
     .trace > summary {
-      cursor: pointer; color: #4f7cff; font-size: 12px; outline: none;
+      cursor: pointer; color: #147831; font-size: 12px; outline: none;
       user-select: none; list-style: none;
     }
     .trace > summary::-webkit-details-marker { display: none; }
@@ -97,16 +97,16 @@
     }
     .inputbar button {
       padding: 0 22px; border: none; border-radius: 10px; cursor: pointer;
-      background: #4f7cff; color: #fff; font-size: 14px;
+      background: #147831; color: #fff; font-size: 14px;
     }
     .inputbar button:disabled { opacity: .6; cursor: not-allowed; }
     /* 回形针：上传资料给管家读 */
     .attach {
-      padding: 0 14px; border: 1px solid #d8def0; background: #fff; color: #4f7cff;
+      padding: 0 14px; border: 1px solid #d8def0; background: #fff; color: #147831;
       border-radius: 10px; cursor: pointer; font-size: 18px; line-height: 1;
     }
-    .attach:hover { background: #eef2ff; }
-    .tag { display:inline-block; font-size:11px; background:#eef2ff; color:#4f7cff; border-radius:6px; padding:1px 6px; margin-left:6px;}
+    .attach:hover { background: #e8f3ec; }
+    .tag { display:inline-block; font-size:11px; background:#e8f3ec; color:#147831; border-radius:6px; padding:1px 6px; margin-left:6px;}
 
     /* 学生助手性格选择栏（自己挑一个聊天腔调，本地记住） */
     .persona-bar {
@@ -120,8 +120,8 @@
       border: 1.5px solid #d8def0; border-radius: 18px; padding: 5px 12px; font-size: 13px;
       background: #fff; color: #1f2733; transition: .15s; user-select: none;
     }
-    .persona:hover { border-color: #4f7cff; }
-    .persona.active { border-color: #4f7cff; background: #eef2ff; color: #3457d5; font-weight: 600; }
+    .persona:hover { border-color: #147831; }
+    .persona.active { border-color: #147831; background: #e8f3ec; color: #0f5c26; font-weight: 600; }
     .persona .em { font-size: 15px; }
     /* 档名后面的出处小标（CC0 / AI 生成 / CC BY 需署名）。只用 opacity，
        所以深色覆盖段不必再写一条 —— 两套主题下都是同一档从属字。 */
@@ -146,11 +146,11 @@
       display: flex; align-items: flex-start; gap: 10px; background: #f7f9ff; border: 1.5px solid #e1e7f7;
       border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; cursor: pointer; transition: .15s;
     }
-    .opt-card:hover { border-color: #4f7cff; }
-    .opt-card.checked { border-color: #4f7cff; background: #eef2ff; }
-    .opt-card input { margin-top: 3px; width: 16px; height: 16px; accent-color: #4f7cff; cursor: pointer; flex: none; }
+    .opt-card:hover { border-color: #147831; }
+    .opt-card.checked { border-color: #147831; background: #e8f3ec; }
+    .opt-card input { margin-top: 3px; width: 16px; height: 16px; accent-color: #147831; cursor: pointer; flex: none; }
     .opt-card .info { font-size: 13px; line-height: 1.5; }
-    .opt-card .info b { color: #3457d5; }
+    .opt-card .info b { color: #0f5c26; }
     .opt-card .info .meta { color: #6a7388; font-size: 12px; margin-top: 2px; }
     .opt-hint { font-size: 12px; color: #6a7388; margin-bottom: 6px; }
     /* 候选时段卡（确认页载不进来时的内嵌兜底）：一行一个时间，整行可点 */
@@ -160,14 +160,14 @@
       background: #f2f5fd; border: 1px solid #e1e7f7; font-size: 13px;
     }
     .slot-row:hover { background: #eaf1ff; }
-    .slot-row input { width: 15px; height: 15px; accent-color: #4f7cff; cursor: pointer; flex: none; }
+    .slot-row input { width: 15px; height: 15px; accent-color: #147831; cursor: pointer; flex: none; }
     .slot-other {
       width: 100%; margin-top: 8px; padding: 8px 10px; font-size: 13px;
       border: 1px solid #d8def0; border-radius: 9px; font-family: inherit; color: #2a3350;
     }
     .confirm-btn {
       margin-top: 4px; padding: 8px 16px; border: none; border-radius: 10px; cursor: pointer;
-      background: #4f7cff; color: #fff; font-size: 13px;
+      background: #147831; color: #fff; font-size: 13px;
     }
     .confirm-btn:disabled { opacity: .5; cursor: not-allowed; }
 
@@ -213,10 +213,10 @@
 
     /* 语音输入按钮 */
     .mic {
-      padding: 0 14px; border: 1px solid #d8def0; background: #fff; color: #4f7cff;
+      padding: 0 14px; border: 1px solid #d8def0; background: #fff; color: #147831;
       border-radius: 10px; cursor: pointer; font-size: 18px; line-height: 1;
     }
-    .mic:hover { background: #eef2ff; }
+    .mic:hover { background: #e8f3ec; }
     .mic.recording { background: #ffe1e1; color: #e23a3a; border-color: #ffb3b3; animation: pulse 1s infinite; }
     @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .6; } }
 
@@ -244,7 +244,7 @@
       padding: 6px 14px; border: 1px solid #d8def0; background: #fff; color: #4a5366;
       border-radius: 8px; cursor: pointer; font-size: 13px;
     }
-    .tab.active { background: #4f7cff; color: #fff; border-color: #4f7cff; }
+    .tab.active { background: #147831; color: #fff; border-color: #147831; }
     .wk { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
     /* ⚠️ `minmax(0, 1fr)` 不能写回 `1fr`：
        1fr 的隐式 min-width 是 auto，列宽会被卡片的 min-content 撑爆——
@@ -254,13 +254,13 @@
        同理，网格项（每天那个外层 <div>）也要 min-width:0，否则它继承的 auto 下限照样撑着。 */
     .wk > div { min-width: 0; }
     .wk .wd { text-align: center; font-size: 12px; color: #6b7385; padding: 4px 0 2px; font-weight: 600; }
-    .wk .wd.today { color: #4f7cff; font-weight: 700; }
+    .wk .wd.today { color: #147831; font-weight: 700; }
     .wk .day {
       background: #fff; border: 1px solid #e8ecf5; border-radius: 10px;
       min-height: 110px; padding: 6px; overflow: hidden;
       box-shadow: 0 1px 4px rgba(31, 39, 51, .04);
     }
-    .wk .day.today { border-color: #4f7cff; background: #f7faff; box-shadow: 0 0 0 1px #4f7cff, 0 1px 4px rgba(31,39,51,.06); }
+    .wk .day.today { border-color: #147831; background: #f3f8f5; box-shadow: 0 0 0 1px #147831, 0 1px 4px rgba(31,39,51,.06); }
     .evt {
       font-size: 11px; border-left: 3px solid; border-radius: 5px;
       padding: 4px 6px; margin-top: 4px; overflow: hidden;
@@ -268,7 +268,7 @@
       white-space: normal; overflow-wrap: anywhere; line-height: 1.35;
       box-shadow: 0 1px 2px rgba(31, 39, 51, .05);
     }
-    .evt.course { background: linear-gradient(135deg, #eaf2ff 0%, #dfe8fd 100%); border-color: #4f7cff; color: #1e3a66; }
+    .evt.course { background: linear-gradient(135deg, #e8f3ec 0%, #d5ead9 100%); border-color: #147831; color: #1e3a66; }
     .evt.todo   { background: linear-gradient(135deg, #fff8ed 0%, #fff0d6 100%); border-color: #f0a03c; color: #7a5212; }
     .evt.todo.done { background: #eef7ef; border-color: #7dc48a; color: #3f6b48; text-decoration: line-through; }
     .evt .tm { font-size: 10px; color: #5a6a85; opacity: .9; display: block; margin-bottom: 1px; }
@@ -287,11 +287,11 @@
       padding: 5px; font-size: 12px; cursor: pointer; position: relative; background: #fff;
       overflow: hidden; box-shadow: 0 1px 3px rgba(31, 39, 51, .04);
     }
-    .mcal .d:hover { border-color: #4f7cff; background: #fbfcff; }
+    .mcal .d:hover { border-color: #147831; background: #fbfcff; }
     .mcal .d.out { opacity: .35; }
-    .mcal .d.today { border-color: #4f7cff; background: #f7faff; box-shadow: 0 0 0 1px #4f7cff, 0 1px 3px rgba(31,39,51,.06); }
-    .mcal .d.sel { background: #eef2ff; }
-    .mcal .tdy { font-size: 10px; color: #4f7cff; font-weight: 700; }
+    .mcal .d.today { border-color: #147831; background: #f3f8f5; box-shadow: 0 0 0 1px #147831, 0 1px 3px rgba(31,39,51,.06); }
+    .mcal .d.sel { background: #e8f3ec; }
+    .mcal .tdy { font-size: 10px; color: #147831; font-weight: 700; }
     .mcal .more { font-size: 10px; color: #8a93a6; margin-top: 2px; }
 
     /* ②③ 快递/外卖列表行 */
@@ -299,14 +299,14 @@
       display: flex; align-items: center; gap: 10px; border: 1px solid #eef0f6;
       border-radius: 10px; padding: 9px 12px; margin-bottom: 8px;
     }
-    .row .code { font-weight: 700; color: #3457d5; font-size: 15px; min-width: 68px; }
+    .row .code { font-weight: 700; color: #0f5c26; font-size: 15px; min-width: 68px; }
     .row .info { flex: 1; font-size: 13px; }
     .row .info .sub { color: #8a93a6; font-size: 12px; margin-top: 2px; }
     .st { display: inline-block; border-radius: 10px; padding: 2px 9px; font-size: 12px; color: #fff; flex: none; }
     .st.wait { background: #f0a03c; }
     .st.stay { background: #e0414a; }
     .st.done { background: #7dc48a; }
-    .st.cook { background: #4f7cff; }
+    .st.cook { background: #147831; }
     .st.move { background: #8a6fe8; }
 
     /* 快递工单（本地记录，学生端无账号体系，与助手名字/性格同一套取舍） */
@@ -317,7 +317,7 @@
     }
     .wo-form button {
       margin-top: 8px; padding: 7px 16px; border: none; border-radius: 8px;
-      background: #4f7cff; color: #fff; font-size: 13px; cursor: pointer;
+      background: #147831; color: #fff; font-size: 13px; cursor: pointer;
     }
     .wo-item {
       display: flex; align-items: center; gap: 10px; border: 1px solid #eef0f6;
@@ -327,7 +327,7 @@
     .wo-item .t .sub { color: #8a93a6; font-size: 12px; margin-top: 2px; }
     .wo-item .mini {
       padding: 4px 10px; border: 1px solid #d8def0; border-radius: 6px;
-      background: #fff; cursor: pointer; font-size: 12px; color: #4f7cff; flex: none;
+      background: #fff; cursor: pointer; font-size: 12px; color: #147831; flex: none;
     }
 
     /* ④ 校园问答：高频问题按钮墙 */
@@ -337,26 +337,31 @@
       padding: 10px 8px; font-size: 13px; cursor: pointer; text-align: center;
       color: #1f2733; transition: .15s;
     }
-    .faq-btn:hover { border-color: #4f7cff; background: #eef2ff; color: #3457d5; }
+    .faq-btn:hover { border-color: #147831; background: #e8f3ec; color: #0f5c26; }
 
     @media (max-width: 600px) {
       .modules { grid-template-columns: repeat(2, 1fr); }
       .faq-grid { grid-template-columns: 1fr; }
       .wk { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      /* 周视图的列数是 JS 写在内联 style 里的（今天起 4 天 = 4 列），
+         类规则压不动内联 —— 窄屏这里必须 !important 才折成两列。 */
+      .wk[style] { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+      .view-body { overflow-x: auto; }
+      .mcal { min-width: 540px; }
     }
   
   /* ============ 三栏外壳 ============ */
   .shell { display: flex; height: 100vh; overflow: hidden; }
   .sidebar { width: 232px; flex: none; background: #fff; border-right: 1px solid #eef0f6; display: flex; flex-direction: column; padding: 12px 12px; gap: 4px; position: relative; height: 100vh; overflow-y: auto; }
   .sb-profile { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 12px; cursor: pointer; background: #f7f9ff; border: 1px solid #e7ecf8; margin-bottom: 10px; }
-  .sb-profile:hover { border-color: #4f7cff; }
-  .sb-avatar { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; background: #4f7cff; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 18px; flex: none; }
+  .sb-profile:hover { border-color: #147831; }
+  .sb-avatar { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; background: #147831; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 18px; flex: none; }
   .sb-name { font-size: 14px; font-weight: 600; color: #1f2733; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .sb-sub { font-size: 11px; color: #8a93a6; }
   .sb-nav { display: flex; flex-direction: column; gap: 2px; }
   .sb-item { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 10px; cursor: pointer; font-size: 14px; color: #4a5366; user-select: none; border: 1px solid transparent; }
-  .sb-item:hover { background: #f4f6fb; }
-  .sb-item.active { background: #eef2ff; color: #3457d5; font-weight: 600; border-color: #d8e0fb; }
+  .sb-item:hover { background: #f4f7f5; }
+  .sb-item.active { background: #e8f3ec; color: #0f5c26; font-weight: 600; border-color: #d8e0fb; }
   .sb-item .ico { width: 18px; text-align: center; font-size: 16px; }
   .sb-more { border-top: 1px solid #eef0f6; margin-top: 6px; padding-top: 6px; }
   .sb-more-body { display: none; }
@@ -364,16 +369,16 @@
   .sb-pop { display: none; position: absolute; left: 12px; top: 66px; width: 208px; z-index: 50; background: #fff; border: 1px solid #e3e8f4; border-radius: 12px; box-shadow: 0 10px 30px rgba(20,26,45,.14); padding: 6px; }
   .sb-pop.show { display: block; }
   .sb-pop .pi { padding: 10px 12px; font-size: 13px; color: #1f2733; border-radius: 8px; cursor: pointer; }
-  .sb-pop .pi:hover { background: #f4f6fb; }
+  .sb-pop .pi:hover { background: #f4f7f5; }
   .sb-foot { margin-top: auto; font-size: 11px; color: #aab1c2; padding-left: 6px; }
   .main { flex: 1; display: flex; flex-direction: column; min-width: 0; height: 100vh; }
   .topbar { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 1px solid #eef0f6; background: #fff; }
   .topbar .t { font-size: 15px; font-weight: 600; color: #1f2733; }
   .topbar .grow { flex: 1; }
-  .tb-link { font-size: 13px; color: #4f7cff; text-decoration: none; background: #eef2ff; padding: 5px 12px; border-radius: 8px; }
+  .tb-link { font-size: 13px; color: #147831; text-decoration: none; background: #e8f3ec; padding: 5px 12px; border-radius: 8px; }
   /* 学生身份那一格（#32）：这一屏是**谁的**库必须写在脸上——所有读写都跟着 cookie 走，
      看不见"现在是谁"就会发生最难查的那种事故：把 A 的课表当成 B 的改了。 */
-  .tb-id { font-size: 12px; color: #4f7cff; background: #eef2ff; padding: 5px 10px; border-radius: 8px; white-space: nowrap; }
+  .tb-id { font-size: 12px; color: #147831; background: #e8f3ec; padding: 5px 10px; border-radius: 8px; white-space: nowrap; }
   .tb-id.guest { color: #8a93a6; background: #f4f6fa; cursor: pointer; }
   .tb-out { font-size: 12px; color: #6a7388; background: transparent; border: 1px solid #dfe3ec; padding: 4px 10px; border-radius: 8px; cursor: pointer; }
   .tb-link:hover { background: #e2e9ff; }
@@ -402,11 +407,11 @@
   .composer { border-top: 1px solid #eef0f6; background: #fff; padding: 10px 16px 14px; }
   .composer-row { display: flex; gap: 8px; margin-bottom: 8px; }
   .model-sel { padding: 8px 10px; border: 1px solid #d8def0; border-radius: 9px; font-size: 13px; background: #fff; color: #4a5366; max-width: 340px; }
-  .paste-btn { padding: 8px 12px; border: 1px solid #d8def0; border-radius: 9px; background: #fff; color: #4f7cff; font-size: 13px; cursor: pointer; }
-  .paste-btn:hover { background: #eef2ff; }
+  .paste-btn { padding: 8px 12px; border: 1px solid #d8def0; border-radius: 9px; background: #fff; color: #147831; font-size: 13px; cursor: pointer; }
+  .paste-btn:hover { background: #e8f3ec; }
   /* #61-C4：Agent 模式的状态小标（勾上才显形）。它存在的唯一理由 = 演示时"我现在在不在这个模式"
      要能当场指着给评委看，不能靠操作的人记 —— 所以放在输入框同一行，不在设置页里。 */
-  .agent-badge { display: none; align-items: center; gap: 5px; padding: 7px 11px; border: 1px solid #d8def0; border-radius: 9px; background: #eef2ff; color: #4f7cff; font-size: 12.5px; }
+  .agent-badge { display: none; align-items: center; gap: 5px; padding: 7px 11px; border: 1px solid #d8def0; border-radius: 9px; background: #e8f3ec; color: #147831; font-size: 12.5px; }
   .agent-badge.on { display: inline-flex; }
   /* <svg class="ic"><use href="#gi-compass"/></svg> 意图诊断的结果条：默认不出现（display:none），点了按钮才 .show。
      用中性灰蓝而不是彩色，免得跟聊天气泡抢注意力——它只是个"看一眼"的工具。 */
@@ -427,14 +432,14 @@
   .card { background: #fff; border-radius: 14px; padding: 18px 18px 20px; margin-bottom: 16px; box-shadow: 0 4px 16px rgba(40,60,120,.08); }
   .card h2 { margin: 0 0 4px; font-size: 16px; }
   .card .desc { font-size: 13px; color: #6a7388; margin: 0 0 14px; }
-  .btn { padding: 0 20px; border: none; border-radius: 10px; cursor: pointer; background: #4f7cff; color: #fff; font-size: 14px; height: 40px; }
-  .btn.ghost { background: #eef2ff; color: #3457d5; }
+  .btn { padding: 0 20px; border: none; border-radius: 10px; cursor: pointer; background: #147831; color: #fff; font-size: 14px; height: 40px; }
+  .btn.ghost { background: #e8f3ec; color: #0f5c26; }
   .persona-list { display: flex; flex-wrap: wrap; gap: 8px; }
   .todo-list { display: flex; flex-direction: column; gap: 8px; }
   .todo-row { display: flex; align-items: center; gap: 10px; border: 1px solid #eef0f6; border-radius: 10px; padding: 10px 12px; }
   .todo-row.done { opacity: .6; }
   .todo-row.done .todo-title { text-decoration: line-through; }
-  .todo-row input[type=checkbox] { width: 16px; height: 16px; accent-color: #4f7cff; flex: none; }
+  .todo-row input[type=checkbox] { width: 16px; height: 16px; accent-color: #147831; flex: none; }
   /* 代办入口的红角标 = 今天还没勾掉的条数（用户 2026-10-13 点名要红数字）。
      侧栏那颗靠 margin-left:auto 顶到行尾；窄屏（下面那条 media）会把 span 全隐藏，
      所以补一条**写在隐藏规则之后**的例外，不然手机上正好看不见最该看的东西。 */
@@ -473,7 +478,7 @@
      深色玻璃档下面另有一条走 token 的覆盖，别在这儿写死浅色值。 */
   .today-box { border: 1px solid #c9d6ff; background: #f4f7ff; border-radius: 12px;
                padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
-  .today-head { font-size: 13px; font-weight: 600; color: #3457d5; margin-bottom: 2px; }
+  .today-head { font-size: 13px; font-weight: 600; color: #0f5c26; margin-bottom: 2px; }
   .today-head b { font-size: 15px; }
   .todo-main { flex: 1; min-width: 0; }
   .todo-title { font-size: 14px; font-weight: 500; }
@@ -481,12 +486,12 @@
   .todo-del { padding: 5px 12px; border: 1px solid #f3c2c5; background: #fff; color: #e0414a; border-radius: 8px; font-size: 12px; cursor: pointer; flex: none; }
   .todo-del:hover { background: #fff0f0; }
   .up-drop { border: 2px dashed #d8def0; border-radius: 12px; padding: 22px; text-align: center; color: #6a7388; font-size: 13px; margin-bottom: 12px; }
-  .up-drop.over { border-color: #4f7cff; background: #f3f7ff; }
+  .up-drop.over { border-color: #147831; background: #f3f7ff; }
   .up-list { display: flex; flex-direction: column; gap: 6px; }
   .up-row { display: flex; align-items: center; gap: 10px; border: 1px solid #eef0f6; border-radius: 9px; padding: 8px 12px; font-size: 13px; }
   .up-name { flex: 1; font-weight: 500; }
   .up-sub { color: #8a93a6; font-size: 12px; }
-  .up-link { color: #4f7cff; cursor: pointer; text-decoration: none; }
+  .up-link { color: #147831; cursor: pointer; text-decoration: none; }
   .av-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
   .av-opt { aspect-ratio: 1; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; cursor: pointer; color: #fff; border: 2px solid transparent; }
   .av-opt.sel { border-color: #1f2733; }
@@ -497,17 +502,17 @@
      ① 同权重下后者覆盖前者，所以能盖掉上面那些旧样式；
      ② 又在移动端断点之前，所以 @media 里的响应式规则依旧生效（不会被这次改版破坏）。 */
   :root {
-    --bg:              #f7f8fa;
+    --bg:              #f4f7f5;
     --surface:         #fff;
-    --line:            #eaedf3;
-    --line-strong:     #dee4ee;
-    --text:            #22283a;
-    --text-2:          #5b6579;
-    --text-3:          #8d96a8;
-    --brand:           #4d6bb5;
+    --line:            #e4ebe6;
+    --line-strong:     #d5e0d8;
+    --text:            #182230;
+    --text-2:          #4b5b52;
+    --text-3:          #8a978f;
+    --brand:           #147831;
     --brand-fg:        #fff;
-    --brand-soft:      #eef2fb;
-    --brand-soft-2:    #f6f8fd;
+    --brand-soft:      #e8f3ec;
+    --brand-soft-2:    #f3f8f5;
     --radius:          10px;
     --radius-lg:       14px;
     --gap:             16px;
@@ -732,11 +737,101 @@ html.gx-glass[data-gx-refine="on"] .composer, html.gx-glass[data-gx-refine="on"]
   border-color: transparent;
   box-shadow: 0 1px 0 rgba(255,255,255,.16) inset, 0 22px 48px -26px rgba(0,0,0,.65); }
 
+  /* ============ 浅色学术风（2026-11-30） ============
+     白卡 + 校徽绿 #147831。挂 data-gx-tone="light"，深色块原样留着：
+     设置里换成深色图时仍可回退到原来的玻璃档。
+     总闸仍是 html.gx-glass —— 初始 HTML 就挂着它，所以「不先闪一下浅色」
+     那条接线（test_44 A）不变；变的是这一档下 token 与遮罩的值。 */
+  html.gx-glass[data-gx-tone="light"] {
+    --bg: #f4f7f5;
+    --surface: rgba(255,255,255,.86);
+    --line: rgba(20,40,28,.10);
+    --line-strong: rgba(20,40,28,.18);
+    --text: #182230;
+    --text-2: #4b5b52;
+    --text-3: #8a978f;
+    --brand: #147831;
+    --brand-fg: #fff;
+    --brand-soft: rgba(20,120,49,.10);
+    --brand-soft-2: rgba(20,120,49,.05);
+    --fill-rgb: 255,255,255;
+    --glass-rgb: 255,255,255;
+    --veil-rgb: 244,247,245;
+    --primary-rgb: 20,120,49;
+    --theme-fg: #182230;
+    --theme-fg2: #4b5b52;
+    --theme-muted-fg: #8a978f;
+    --theme-border: rgba(20,40,28,.10);
+    --theme-border2: rgba(20,40,28,.16);
+    --theme-primary: #147831;
+    --theme-primary-fg: #fff;
+    --theme-ring: rgba(20,120,49,.45);
+  }
+  /* 遮罩直接写成浅色渐变：四个旋钮是 applyBackdrop 用内联样式写的，
+     靠 --gx-scrim 覆盖不过它；这里换的是 .gx-veil 自己的背景。 */
+  html.gx-glass[data-gx-tone="light"] .gx-veil {
+    background:
+      linear-gradient(180deg, rgba(244,247,245,.94) 0%, rgba(244,247,245,.74) 38%, rgba(244,247,245,.84) 100%),
+      radial-gradient(620px 340px at 50% 45%, rgba(255,255,255,.35), rgba(255,255,255,0) 72%);
+  }
+  html.gx-glass[data-gx-tone="light"] .gx-backdrop { filter: brightness(1.05) saturate(.92) contrast(.92); }
+  html.gx-glass[data-gx-tone="light"] .gx-bird svg { fill: rgba(20,120,49,.55); }
+  html.gx-glass[data-gx-tone="light"] .gx-leaf svg { fill: rgba(20,120,49,.45); }
+  html.gx-glass[data-gx-tone="light"] .sidebar,
+  html.gx-glass[data-gx-tone="light"] .topbar,
+  html.gx-glass[data-gx-tone="light"] .composer { background: rgba(255,255,255,.82); }
+  html.gx-glass[data-gx-tone="light"] .card,
+  html.gx-glass[data-gx-tone="light"] #log,
+  html.gx-glass[data-gx-tone="light"] .view,
+  html.gx-glass[data-gx-tone="light"] .mod,
+  html.gx-glass[data-gx-tone="light"] .dlg { background: rgba(255,255,255,.88); }
+  html.gx-glass[data-gx-tone="light"] header { background: rgba(255,255,255,.82); color: var(--text); }
+  html.gx-glass[data-gx-tone="light"] .user .bubble { background: #147831; color: #fff; }
+  html.gx-glass[data-gx-tone="light"] .bot .bubble { background: #f1f5f2; color: var(--text); }
+  html.gx-glass[data-gx-tone="light"] .trace { background: #f3f8f5; border-color: var(--line); color: var(--text-2); }
+  html.gx-glass[data-gx-tone="light"] .trace > summary { color: var(--brand); }
+  html.gx-glass[data-gx-tone="light"] .tab.active { background: #147831; color: #fff; border-color: #147831; text-shadow: none; }
+  html.gx-glass[data-gx-tone="light"] .btn,
+  html.gx-glass[data-gx-tone="light"] .confirm-btn,
+  html.gx-glass[data-gx-tone="light"] .inputbar button,
+  html.gx-glass[data-gx-tone="light"] .wo-form button { background: #147831; color: #fff; border: 1px solid #147831; text-shadow: none; }
+  html.gx-glass[data-gx-tone="light"] .btn.ghost { background: var(--brand-soft); color: var(--brand); border: 1px solid var(--line); }
+  html.gx-glass[data-gx-tone="light"] .sb-avatar { background: #147831; color: #fff; }
+  html.gx-glass[data-gx-tone="light"] .inputbar input,
+  html.gx-glass[data-gx-tone="light"] .model-sel,
+  html.gx-glass[data-gx-tone="light"] .slot-other,
+  html.gx-glass[data-gx-tone="light"] .wo-form select,
+  html.gx-glass[data-gx-tone="light"] .wo-form textarea { background: rgba(255,255,255,.92); color: var(--text); border-color: var(--line-strong); }
+  html.gx-glass[data-gx-tone="light"] .mic,
+  html.gx-glass[data-gx-tone="light"] .attach,
+  html.gx-glass[data-gx-tone="light"] .persona,
+  html.gx-glass[data-gx-tone="light"] .tab,
+  html.gx-glass[data-gx-tone="light"] .view-head .close,
+  html.gx-glass[data-gx-tone="light"] .dlg-btn { background: rgba(255,255,255,.72); color: var(--text-2); }
+  html.gx-glass[data-gx-tone="light"] .evt.course { background: #e8f3ec; border-color: #147831; color: #14532d; }
+  html.gx-glass[data-gx-tone="light"] .notice-item .body { color: var(--text-2); }
+
   @media (max-width: 720px) {
     .sidebar { width: 64px; padding: 10px 8px; }
     .sb-name, .sb-sub, .sb-item span:not(.ico), .sb-more-toggle span:not(.ico), .sb-foot { display: none; }
-    .sb-item span.todo-badge, .sb-item span.report-badge { display: block; position: absolute; top: 3px; right: 2px; margin-left: 0; }
-    .sb-item { justify-content: center; position: relative; }
+    .sb-item span.todo-badge, .sb-item span.report-badge { display: block; position: absolute; top: 3px; right: 2px; margin-left: 0; font-size: 11px; }
+    /* 侧栏文字是裸文本节点（不是 span），只藏 span 藏不掉 —— 用 font-size:0 收掉，
+       角标再单独把字号还回来。 */
+    .sb-item { justify-content: center; position: relative; font-size: 0; gap: 0; padding: 11px 0; }
+    .sb-item .ico { font-size: 16px; }
+    .topbar { flex-wrap: wrap; padding: 8px 12px; gap: 6px; }
+    .topbar .t { font-size: 18px; white-space: nowrap; flex: none; }
+    .tb-link { font-size: 12px; padding: 4px 8px; white-space: nowrap; }
+    .tb-id { font-size: 11px; max-width: 108px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tb-out { font-size: 12px; padding: 4px 8px; white-space: nowrap; }
+    .stage { padding: 12px; }
+    .composer { padding: 10px 12px 14px; }
+    .composer-row { flex-wrap: wrap; margin-bottom: 6px; }
+    .composer-row .model-sel { flex: 1 1 100%; max-width: none; }
+    .composer-row .paste-btn { flex: 1; }
+    .inputbar { gap: 6px; }
+    .inputbar input { min-width: 0; }
+    .inputbar button { padding: 0 12px; font-size: 13px; }
   }
 </style>
   <!-- 玻璃质感公共层：放在内联样式之后，同权重下后者胜，才能盖住上面那些旧规则。
@@ -2101,9 +2196,9 @@ html.gx-glass[data-gx-refine="on"] .composer, html.gx-glass[data-gx-refine="on"]
         // 直接叫名字会抛 ReferenceError，把后面标身份那几行一起带走（#98 的实机回归）。
         if (typeof window.ctGxSetSid === "function") window.ctGxSetSid(sid);
       }
-      chip.textContent = sid ? ("👤 " + sid) : "👤 未登录 · 演示公共库";
+      chip.textContent = sid ? ("👤 " + sid) : "👤 未登录 · 公共库";
       chip.title = sid ? ("现在看到的是学号 " + sid + " 的课表与待办；退出登录可以换一个人")
-                       : "没有学号时用的是演示公共库（所有人共用）；点这里去登录页输一个";
+                       : "没有学号时用的是公共库（所有人共用）；点这里去登录页输一个";
       chip.classList.toggle("guest", !sid);
       btn.style.display = sid ? "" : "none";
       // 未登录时点这一格去登录页——是**引导**，不是硬跳转：
@@ -2892,7 +2987,7 @@ html.gx-glass[data-gx-refine="on"] .composer, html.gx-glass[data-gx-refine="on"]
           // 课表文件快捷入口：管家读文件 → 出「确认修改」卡片 → 学生点确认 → 系统写入周表（固定走 planner 模块）
           const ic = document.createElement("div");
           ic.className = "chip";
-          ic.style.borderColor = "#4f7cff";
+          ic.style.borderColor = "#147831";
           ic.textContent = "📅 让管家读取这份课表";
           ic.addEventListener("click", () => sendMsg(timetableImportMsg(d.file.name, d.file.chars), "planner"));
           chipsBox.appendChild(ic);
@@ -3198,14 +3293,14 @@ html.gx-glass[data-gx-refine="on"] .composer, html.gx-glass[data-gx-refine="on"]
     document.getElementById("sbPiLogout").addEventListener("click", function(){ sbPop.classList.remove("show"); location.href="/"; });
 
     var AVATARS=["🐱","🐶","🦊","🐼","🐯","🦁","🐸","🐵","🐧","🦄","🌟","🍀"];
-    var AV_BG=["#4f7cff","#17b8a6","#f0a03c","#e24b4a","#8a6fe8","#3b6d11","#ff5c8a","#185fa5","#7dc48a","#ba7517","#6a5cff","#0f6e56"];
+    var AV_BG=["#147831","#17b8a6","#f0a03c","#e24b4a","#8a6fe8","#3b6d11","#ff5c8a","#185fa5","#7dc48a","#ba7517","#0f5c26","#0f6e56"];
     function loadProfile(){
       var name=localStorage.getItem("ct_profile_name")||"同学";
       var av=localStorage.getItem("ct_profile_avatar")||"0";
       var sbName=document.getElementById("sbName"); if(sbName) sbName.textContent=name;
       var sbAvatar=document.getElementById("sbAvatar");
       if(sbAvatar){
-        if(av.indexOf("data:")===0){ sbAvatar.removeAttribute("src"); sbAvatar.style.background="#4f7cff"; sbAvatar.textContent=""; sbAvatar.src=av; }
+        if(av.indexOf("data:")===0){ sbAvatar.removeAttribute("src"); sbAvatar.style.background="#147831"; sbAvatar.textContent=""; sbAvatar.src=av; }
         else { var i=parseInt(av,10)||0; sbAvatar.removeAttribute("src"); sbAvatar.style.background=AV_BG[i%AV_BG.length]; sbAvatar.textContent=AVATARS[i%AVATARS.length]; }
       }
       var gw=document.getElementById("greetWho"); if(gw) gw.textContent=name;
@@ -3412,15 +3507,8 @@ html.gx-glass[data-gx-refine="on"] .composer, html.gx-glass[data-gx-refine="on"]
       // 补丁段全部失效，页面回到玻璃改版之前的样子。关掉即还原，不养第二套样式。
       none:   { label:"不用图（回到改版前）", lic:"", credit:"撤掉整层玻璃：深色 token、底图、遮罩、动效全部关掉，页面回到玻璃改版之前的浅色原版", src:"", vm:".31", scrim:".20", bd:".95", core:"0", fx:"off" }
     };
-    // 四个可调项：默认值随背景走（veil/遮罩/亮度/压暗都是按图**反解**出来的，换图必须重测）
-    // [localStorage 键, CSS 变量, 标签, 滑杆 min, max, step, 该图默认值取哪个字段]
-    const GX_TUNES = [
-      ["ct_gx_scrim","--gx-scrim","暗度",     0,  60,  2,  "scrim"],
-      ["ct_gx_vm",   "--gx-vm",   "渐变遮罩", 0,  80,  2,  "vm"],
-      ["ct_gx_bd",   "--gx-bd",   "背景亮度", 40, 110, 5,  "bd"],
-      ["ct_gx_core", "--gx-core", "亮核压暗", 0,  95,  5,  "core"]
-    ];
-    const GX_LV = [["0","实心"],["1","微透"],["2","半透"],["3","通透"]];
+    // 2026-11-30 精简：浅色档下遮罩/亮度/透光档都由 CSS 定死，四个旋钮与「整页玻璃」
+    // 拧了不再有反馈 ⇒ 从界面与 JS 一起撤掉，只留真正有效果的背景图与动效。
     const GX_FX = [["off","关"],["birds","飞鸟"],["wind","风"],["birds-wind","飞鸟+风"],["meteor","流星 ×6"],["meteor2","流星 ×16"]];
     // 鸟必须**内联**画，不能用 <use> 引 symbol：use 复制出来的内容在 shadow 树里，
     // 文档样式（含 .wg 的扇翅动画）选不中它，结果就是一只不会动的鸟。
@@ -3432,7 +3520,7 @@ html.gx-glass[data-gx-refine="on"] .composer, html.gx-glass[data-gx-refine="on"]
     // 第二位会继承上一位的背景。现在键名带上学号（ct_bg@<学号>）。
     // 学号先取登录页写下的 campustime_student（同步可用，首屏就能套对背景）；
     // cookie 才是权威 —— whoami 回来若不同，外面经 window.ctGxSetSid 换键重套一次。
-    const GX_SID_KEYS = ['ct_bg','ct_gx_scrim','ct_gx_vm','ct_gx_bd','ct_gx_core','ct_gx_lv','ct_gx_fx','ct_gx_refine'];
+    const GX_SID_KEYS = ['ct_bg','ct_gx_fx'];
     let gxSid = '';
     try { gxSid = localStorage.getItem('campustime_student') || ''; } catch (e) { gxSid = ''; }
     function gxKey(k){ return gxSid ? (k + '@' + gxSid) : k; }
@@ -3506,29 +3594,11 @@ html.gx-glass[data-gx-refine="on"] .composer, html.gx-glass[data-gx-refine="on"]
         if (on && b.src) { if (img.getAttribute('src') !== b.src) img.setAttribute('src', b.src); img.style.display=''; }
         else img.style.display='none';
       }
-      // 四个旋钮：用户拧过的（ct_gx_*）优先，没拧过就用这张图的反解默认值
-      // ⚠️ localStorage 里的值**必须夹回滑杆区间**再用：这里不是注入面（写的是单个属性值，
-      //    不是声明列表），但谁手改一个 `ct_gx_scrim=999` 就把整页压成黑屏，
-      //    而学生唯一的自救只有「不用图」。读不出数（NaN/空）也回落到这张图的默认值。
-      GX_TUNES.forEach(function(t){
-        const raw = parseFloat(gxVal(t[0], ''));
-        const v = isFinite(raw) ? Math.min(t[4], Math.max(t[3], raw)) : '';
-        root.style.setProperty(t[1], v !== '' ? v : b[t[6]]);
-      });
-      // 透明度档位与动效档同理：只认表里有的那几个键，认不出就回默认，
-      // 免得 localStorage 里一个错值让页面出现"没有 CSS 匹配"的第三种样子。
-      const lv = gxVal('ct_gx_lv', '2');
-      root.setAttribute('data-gx-lv', GX_LV.some(function(x){ return x[0] === lv; }) ? lv : '2');
+      // 只留动效档；背景图与动效都按学号存（ct_bg@sid / ct_gx_fx@sid），不串人。
       const fxRaw = on ? gxVal('ct_gx_fx', b.fx) : 'off';
       const fx = GX_FX.some(function(x){ return x[0] === fxRaw; }) ? fxRaw : (on ? b.fx : 'off');
       root.setAttribute('data-gx-fx', fx);
       buildGxFx(fx);
-      root.setAttribute('data-gx-refine', gxVal('ct_gx_refine','on'));
-    }
-    // 旋钮当前生效值（给滑杆回显用）：读 CSS 变量，避免"设置显示"与"页面实际"两张皮
-    function gxNow(prop){
-      const v = getComputedStyle(document.documentElement).getPropertyValue(prop);
-      return Math.round((parseFloat(v)||0)*100);
     }
     function loadSettingsView(){
       var box=document.getElementById("settingsBody"); if(!box) return;
@@ -3546,16 +3616,13 @@ html.gx-glass[data-gx-refine="on"] .composer, html.gx-glass[data-gx-refine="on"]
         // Agent 模式（#61-C）：**演示用**开关，默认关。真机上确定性快路更快、更不会胡说，
         // 那才是产品该有的样子；只有要让评委"每一句都看见多轮循环"时才开。
         // 勾上之后输入框旁边会一直挂着那颗「Agent 模式」小标 —— 在不在模式里当场能证明。
-        '<div class="card"><h2>Agent 模式（演示用）</h2><div class="desc">开着时每一句都走完整的多轮推理（思考 → 查 → 再答），思考轨迹里能看到它调了哪几只只读工具；代价是一句要慢几秒。写库仍然要你点确认条才生效。默认关。</div>'+
+        '<div class="card"><h2>Agent 模式（多步推理）</h2><div class="desc">开着时每一句都走完整的多轮推理（思考 → 查 → 再答），思考轨迹里能看到它查了哪些资料；代价是一句要慢几秒。写库仍然要你点确认条才生效。默认关。</div>'+
         '<label style="display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer;"><input type="checkbox" id="setAgent" '+(agentOn()?"checked":"")+' style="width:16px;height:16px;"> 每句都走多轮推理（慢一点）</label></div>'+
-        '<div class="card"><h2>背景与外观</h2><div class="desc">底图、玻璃透不透、遮罩多暗、有没有动效，都在这调；只存这台浏览器，不上传。「不用图」= 关掉整层玻璃，回到改版前的样子。</div>'+
+        '<div class="card"><h2>背景与外观</h2><div class="desc">底图和动效只存这台浏览器，按学号分开存、不上传；「不用图」= 关掉整层玻璃，回到浅色原样。</div>'+
         '<div id="setBgList" class="persona-list"></div>'+
         '<div id="setBgLic" class="desc" style="margin:9px 0 2px;"></div>'+
-        '<div id="setGxTunes" style="margin-top:14px;display:flex;flex-direction:column;gap:9px;"></div>'+
         '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center;">'+
-          '<span class="small">整页玻璃</span><span id="setGxLv" class="persona-list"></span>'+
-          '<span class="small" style="margin-left:10px;">动效</span><select id="setGxFx" class="model-sel"></select>'+
-          '<label class="small" style="display:flex;align-items:center;gap:6px;cursor:pointer;margin-left:10px;"><input type="checkbox" id="setGxRefine" style="width:15px;height:15px;"> 精修（强调色收口 + 字阶拉开）</label>'+
+          '<span class="small">动效</span><select id="setGxFx" class="model-sel"></select>'+
         '</div></div>'+
         '<div class="card"><h2>模型与 API</h2><div class="desc">默认用管理端配置的模型；也可填自己的 API Key（存在本机浏览器，每轮对话上传给服务器代你调模型——用完即弃，不落盘）。</div>'+
         '<div id="setModelInfo" style="font-size:13px;margin-bottom:10px;"></div>'+
@@ -3575,12 +3642,10 @@ html.gx-glass[data-gx-refine="on"] .composer, html.gx-glass[data-gx-refine="on"]
         localStorage.setItem("agent_mode", e.target.checked ? "1" : "0");
         syncAgentBadge();
       });
-      // ---- 背景与外观：改一项就立刻存本机 + 重新套一遍 ----
-      // applyBackdrop 只写 CSS 变量、类名与 .gx-fx 里的装饰节点，不碰接口与业务状态。
-      // 换图时把四个旋钮与 ct_gx_fx 清掉：让它们回到**那张图自己的**反解默认值，
-      // 否则会出现「在银河上沿用雾松林的薄遮罩」这种调性打架的组合。
+      // ---- 背景与外观：只留底图与动效；换图时把动效交回这张图自己的默认值 ----
+      // applyBackdrop 只写类名与 .gx-fx 里的装饰节点，不碰接口与业务状态。
       (function(){
-        function resetTunes(){ ['ct_gx_scrim','ct_gx_vm','ct_gx_bd','ct_gx_core','ct_gx_fx'].forEach(function(k){ localStorage.removeItem(gxKey(k)); }); }
+        function resetFx(){ localStorage.removeItem(gxKey('ct_gx_fx')); }
         var cur=gxVal('ct_bg','forest'), bl=document.getElementById('setBgList');
         // 老值（比如已撤掉的 park）回落 forest —— 与 applyBackdrop 用同一套白名单，别在这里拼出第三种样子
         var curBg = GX_BGS[cur] || GX_BGS.forest;
@@ -3591,33 +3656,8 @@ html.gx-glass[data-gx-refine="on"] .composer, html.gx-glass[data-gx-refine="on"]
         }).join('');
         document.getElementById('setBgLic').innerHTML='<span class="small">'+esc(curBg.credit)+'</span>';
         bl.querySelectorAll('.persona').forEach(function(el){ el.addEventListener('click', function(){
-          localStorage.setItem(gxKey('ct_bg'), el.dataset.bg); resetTunes();
+          localStorage.setItem(gxKey('ct_bg'), el.dataset.bg); resetFx();
           applyBackdrop(); loadSettingsView();
-        }); });
-
-        var tw=document.getElementById('setGxTunes');
-        tw.innerHTML=GX_TUNES.map(function(t){
-          return '<label style="display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text-2);">'+
-            '<span style="width:64px;flex:none;">'+esc(t[2])+'</span>'+
-            '<input type="range" data-k="'+esc(t[0])+'" data-p="'+esc(t[1])+'" min="'+t[3]+'" max="'+t[4]+'" step="'+t[5]+'" style="flex:1;accent-color:var(--brand);">'+
-            '<span class="small" data-v="'+esc(t[1])+'" style="width:38px;text-align:right;"></span></label>';
-        }).join('');
-        tw.querySelectorAll('input[type=range]').forEach(function(sl){
-          sl.value=gxNow(sl.dataset.p);
-          var lab=tw.querySelector('[data-v="'+sl.dataset.p+'"]'); if(lab) lab.textContent=sl.value+'%';
-          sl.addEventListener('input', function(){
-            localStorage.setItem(gxKey(sl.dataset.k),(sl.value/100).toFixed(2));
-            applyBackdrop();
-            sl.value=gxNow(sl.dataset.p); if(lab) lab.textContent=sl.value+'%';
-          });
-        });
-
-        var lv=document.getElementById('setGxLv'), curLv=gxVal('ct_gx_lv','2');
-        lv.innerHTML=GX_LV.map(function(x){
-          return '<div class="persona '+(x[0]===curLv?'active':'')+'" data-lv="'+x[0]+'"><span>'+esc(x[1])+'</span></div>';
-        }).join('');
-        lv.querySelectorAll('.persona').forEach(function(el){ el.addEventListener('click', function(){
-          localStorage.setItem(gxKey('ct_gx_lv'), el.dataset.lv); applyBackdrop(); loadSettingsView();
         }); });
 
         var fs=document.getElementById('setGxFx');
@@ -3626,10 +3666,6 @@ html.gx-glass[data-gx-refine="on"] .composer, html.gx-glass[data-gx-refine="on"]
           return '<option value="'+x[0]+'"'+(on?' selected':'')+'>'+esc(x[1])+'</option>';
         }).join('');
         fs.addEventListener('change', function(){ localStorage.setItem(gxKey('ct_gx_fx'), fs.value); applyBackdrop(); });
-
-        var rf=document.getElementById('setGxRefine');
-        rf.checked = gxVal('ct_gx_refine','on')==='on';
-        rf.addEventListener('change', function(){ localStorage.setItem(gxKey('ct_gx_refine'), rf.checked?'on':'off'); applyBackdrop(); });
       })();
       (async function(){
         var personas=[]; try{ personas=(await (await fetch("/api/student-personas")).json()).personas||[]; }catch(e){}

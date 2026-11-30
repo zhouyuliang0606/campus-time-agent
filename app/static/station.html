@@ -8,14 +8,14 @@
     * { box-sizing: border-box; }
     body {
       margin: 0; font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
-      background: #f4f6fb; color: #1f2733;
+      background: #f4f7f5; color: #182230;
     }
     /* 三栏外壳之后 header 与 .wrap 都不存在了，它们那三条 CSS 一并删（留孤儿就是"改一半"的现场） */
 
     /* 客服人格卡片：显示管理后台配的人设，让人一眼看到"人格是活的" */
     .persona {
       background: #fff; border-radius: 12px; padding: 14px 16px;
-      border-left: 5px solid #17b8a6; box-shadow: 0 4px 16px rgba(40,60,120,.08);
+      border-left: 5px solid #147831; box-shadow: 0 4px 16px rgba(40,60,120,.08);
       display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
     }
     .persona .left { flex: 1; }
@@ -23,21 +23,22 @@
     .persona .rl { font-size: 13px; color: #6a7388; margin: 2px 0 6px; }
     .persona .tm { font-size: 12px; color: #4a5366; }
     .persona .tm div { margin: 3px 0; }
-    .persona .tm b { color: #17b8a6; }
+    .persona .tm b { color: #147831; }
     .refresh {
-      border: 1px solid #17b8a6; background: #fff; color: #17b8a6;
+      border: 1px solid #147831; background: #fff; color: #147831;
       border-radius: 8px; padding: 6px 12px; font-size: 12px; cursor: pointer; white-space: nowrap;
     }
-    .refresh:hover { background: #e8f8f6; }
+    .refresh:hover { background: #e8f3ec; }
     .persona a { font-size: 12px; color: #6a7388; display: inline-block; margin-top: 6px; }
 
     .hint { font-size: 13px; color: #6a7388; margin: 14px 2px 6px; }
     .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
     .chip {
-      background: #fff; border: 1px solid #d8def0; border-radius: 16px;
-      padding: 6px 12px; font-size: 13px; cursor: pointer; color: #17b8a6;
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #fff; border: 1px solid #d5e0d8; border-radius: 16px;
+      padding: 6px 12px; font-size: 13px; cursor: pointer; color: #147831;
     }
-    .chip:hover { background: #e8f8f6; }
+    .chip:hover { background: #e8f3ec; }
     .chip.warn { color: #e08c2a; border-color: #f3d9b0; }
     .chip.warn:hover { background: #fff7ec; }
 
@@ -54,55 +55,55 @@
       display: inline-block; padding: 10px 14px; border-radius: 12px;
       line-height: 1.55; white-space: pre-wrap; max-width: 92%;
     }
-    .user .bubble { background: #17b8a6; color: #fff; border-bottom-right-radius: 2px; }
-    .bot .bubble { background: #f0f3fa; color: #1f2733; border-bottom-left-radius: 2px; }
+    .user .bubble { background: #147831; color: #fff; border-bottom-right-radius: 2px; }
+    .bot .bubble { background: #f0f3fa; color: #182230; border-bottom-left-radius: 2px; }
     .sys .bubble { background: #fff7e6; color: #8a6d3b; border: 1px dashed #ffd591; font-size: 13px; }
     .trace {
       margin-top: 6px; font-size: 12px; color: #6a7388;
-      background: #fafbff; border: 1px dashed #d8def0; border-radius: 8px;
+      background: #fafbff; border: 1px dashed #d5e0d8; border-radius: 8px;
       padding: 8px 10px; white-space: pre-wrap;
     }
-    .tag { display:inline-block; font-size:11px; background:#e8f8f6; color:#17b8a6; border-radius:6px; padding:1px 6px; margin-left:6px;}
+    .tag { display:inline-block; font-size:11px; background:#e8f3ec; color:#147831; border-radius:6px; padding:1px 6px; margin-left:6px;}
     .inputbar { display: flex; gap: 10px; margin-top: 14px; }
     .inputbar input {
-      flex: 1; padding: 12px 14px; border: 1px solid #d8def0; border-radius: 10px;
+      flex: 1; padding: 12px 14px; border: 1px solid #d5e0d8; border-radius: 10px;
       font-size: 14px; outline: none;
     }
     .inputbar button {
       padding: 0 22px; border: none; border-radius: 10px; cursor: pointer;
-      background: #17b8a6; color: #fff; font-size: 14px;
+      background: #147831; color: #fff; font-size: 14px;
     }
     .inputbar button:disabled { opacity: .6; cursor: not-allowed; }
     /* 回形针：上传资料（比如一批待取清单）给客服读 */
     .attach {
-      padding: 0 14px; border: 1px solid #d8def0; background: #fff; color: #17b8a6;
+      padding: 0 14px; border: 1px solid #d5e0d8; background: #fff; color: #147831;
       border-radius: 10px; cursor: pointer; font-size: 18px; line-height: 1;
     }
-    .attach:hover { background: #e8f8f6; }
+    .attach:hover { background: #e8f3ec; }
     /* 待处理问题（学生报的快递/外卖问题流到驿站，#18 单子 2） */
     .wo { background: #fff; border: 1px solid #e6ebf5; border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
-    .woHead { font-size: 14px; font-weight: 600; color: #1f2733; }
+    .woHead { font-size: 14px; font-weight: 600; color: #182230; }
     .woHead .cnt { font-weight: 400; color: #6a7388; font-size: 12px; margin-left: 6px; }
     .woItem { display: flex; gap: 10px; align-items: flex-start; border-top: 1px dashed #e6ebf5; padding: 9px 0; font-size: 13px; }
     .woItem .body { flex: 1; }
     .woItem .kind { font-weight: 600; }
     .woItem .meta { color: #8a93a5; font-size: 11px; margin-top: 2px; }
     /* 归属（#37）：驿站看的就是"该找谁"，这一枚标记比编号有用；老单显示「未登记」 */
-    .woItem .who { margin-right: 6px; color: #17b8a6; }
+    .woItem .who { margin-right: 6px; color: #147831; }
     .woItem .st { font-size: 11px; border-radius: 6px; padding: 1px 6px; background: #fff1f0; color: #cf1322; }
     .woItem .st.doing { background: #fff7e6; color: #d46b08; }
     .woItem .st.done { background: #f6ffed; color: #389e0d; }
-    .woItem button { border: 1px solid #d8def0; background: #fff; color: #17b8a6; border-radius: 7px; font-size: 11px; padding: 3px 8px; cursor: pointer; }
-    .woItem button:hover { background: #e8f8f6; }
+    .woItem button { border: 1px solid #d5e0d8; background: #fff; color: #147831; border-radius: 7px; font-size: 11px; padding: 3px 8px; cursor: pointer; }
+    .woItem button:hover { background: #e8f3ec; }
     .woEmpty { color: #8a93a5; font-size: 12px; padding-top: 8px; }
     /* 低代码新增服务（#18 单子 3） */
     .svcAdd { display: flex; gap: 8px; margin-top: 10px; }
-    .svcAdd input { flex: 1; padding: 9px 11px; border: 1px solid #d8def0; border-radius: 9px; font-size: 13px; }
-    .svcAdd button { padding: 0 16px; border: none; border-radius: 9px; background: #17b8a6; color: #fff; cursor: pointer; font-size: 13px; }
+    .svcAdd input { flex: 1; padding: 9px 11px; border: 1px solid #d5e0d8; border-radius: 9px; font-size: 13px; }
+    .svcAdd button { padding: 0 16px; border: none; border-radius: 9px; background: #147831; color: #fff; cursor: pointer; font-size: 13px; }
     .svcAdd button:disabled { opacity: .6; cursor: progress; }
     .svc { border-top: 1px dashed #e6ebf5; padding: 9px 0; font-size: 13px; }
     .svc .nm { font-weight: 600; }
-    .svc .pill { display: inline-block; font-size: 11px; background: #e8f8f6; color: #17b8a6; border-radius: 6px; padding: 1px 6px; margin: 0 4px 3px 0; }
+    .svc .pill { display: inline-block; font-size: 11px; background: #e8f3ec; color: #147831; border-radius: 6px; padding: 1px 6px; margin: 0 4px 3px 0; }
     .svc .tb { font-size: 11px; color: #8a93a5; }
     /* 学生登记条目：这是店员要照着办的活，不是这块卡的附属说明 ——
        原来比表单还小一档（12px + 灰），录屏和打印都看不清（2026-10-21 用户真机：「太小了」）。
@@ -115,20 +116,20 @@
       white-space: pre-wrap; word-break: break-all;
     }
     .svc form { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-    .svc form input { padding: 6px 8px; border: 1px solid #d8def0; border-radius: 7px; font-size: 12px; width: 150px; }
-    .svc form button { padding: 6px 12px; border: none; border-radius: 7px; background: #17b8a6; color: #fff; font-size: 12px; cursor: pointer; }
+    .svc form input { padding: 6px 8px; border: 1px solid #d5e0d8; border-radius: 7px; font-size: 12px; width: 150px; }
+    .svc form button { padding: 6px 12px; border: none; border-radius: 7px; background: #147831; color: #fff; font-size: 12px; cursor: pointer; }
     .svc .last { font-size: 12px; color: #389e0d; margin-top: 5px; }
 
     /* ============ 三栏外壳（抄 student.html 的结构与命名，配色走驿站青绿，不抄它那套蓝） ============ */
     .shell { display: flex; height: 100vh; overflow: hidden; }
     .sidebar {
-      width: 224px; flex: none; background: #fff; border-right: 1px solid #eef0f6;
+      width: 224px; flex: none; background: #fff; border-right: 1px solid #e4ebe6;
       display: flex; flex-direction: column; padding: 12px; gap: 4px;
       height: 100vh; overflow-y: auto;
     }
     .sb-brand {
       display: flex; align-items: center; gap: 10px; padding: 10px;
-      border-radius: 12px; background: linear-gradient(135deg, #17b8a6, #2f9e6f);
+      border-radius: 12px; background: linear-gradient(135deg, #147831, #0f5c26);
       color: #fff; margin-bottom: 10px;
     }
     .sb-brand .t { font-size: 14px; font-weight: 600; }
@@ -139,8 +140,8 @@
       border-radius: 10px; cursor: pointer; font-size: 14px; color: #4a5366;
       user-select: none; border: 1px solid transparent;
     }
-    .sb-item:hover { background: #f4f6fb; }
-    .sb-item.active { background: #e8f8f6; color: #0e8f80; font-weight: 600; border-color: #bfe9e3; }
+    .sb-item:hover { background: #f4f7f5; }
+    .sb-item.active { background: #e8f3ec; color: #0f5c26; font-weight: 600; border-color: #bfe9e3; }
     .sb-item .ico { width: 18px; text-align: center; font-size: 16px; }
     /* 未结角标：用站内「待处理」同一个红（#fff1f0/#cf1322），不新造一套颜色 */
     .sb-num {
@@ -153,12 +154,12 @@
     .main { flex: 1; display: flex; flex-direction: column; min-width: 0; height: 100vh; }
     .topbar {
       display: flex; align-items: center; gap: 10px; padding: 10px 16px;
-      border-bottom: 1px solid #eef0f6; background: #fff;
+      border-bottom: 1px solid #e4ebe6; background: #fff;
     }
-    .topbar .t { font-size: 15px; font-weight: 600; color: #1f2733; }
+    .topbar .t { font-size: 15px; font-weight: 600; color: #182230; }
     .topbar .grow { flex: 1; }
-    .tb-link { font-size: 13px; color: #0e8f80; text-decoration: none; background: #e8f8f6; padding: 5px 12px; border-radius: 8px; }
-    .tb-link:hover { background: #d9f3ef; }
+    .tb-link { font-size: 13px; color: #0f5c26; text-decoration: none; background: #e8f3ec; padding: 5px 12px; border-radius: 8px; }
+    .tb-link:hover { background: #d9ebe0; }
     .stage { flex: 1; overflow-y: auto; padding: 16px; min-height: 0; }
 
     /* 视图切换：只靠 display 切，DOM 全程不重建（切走再切回，正在填的表单与临时建议都还在） */
@@ -169,14 +170,14 @@
        它自己的验收第 3 条（#log.scrollHeight > clientHeight 且页面不滚）在改法下不成立，
        所以这里改成 flex 撑满 + #log 自己滚（实测值见本轮快照）。 */
     #view-chat.active { display: flex; flex-direction: column; height: 100%; }
-    .composer { border-top: 1px solid #eef0f6; background: #fff; padding: 10px 16px 14px; }
+    .composer { border-top: 1px solid #e4ebe6; background: #fff; padding: 10px 16px 14px; }
     .inputbar { margin-top: 0; }
     /* 输入区只在「对话」视图出现：其余三块纯查看，摆个输入框只会让人以为那块也能聊天 */
     body.no-chatbox .composer { display: none !important; }
 
     /* 清空按钮：跟 📎 同尺寸同气质，不抢【发送】的注意力 */
     .clear {
-      padding: 0 12px; border: 1px solid #d8def0; background: #fff; color: #8a6d3b;
+      padding: 0 12px; border: 1px solid #d5e0d8; background: #fff; color: #8a6d3b;
       border-radius: 10px; cursor: pointer; font-size: 12.5px; white-space: nowrap;
     }
     .clear:hover { background: #fff7ec; border-color: #f3d9b0; }
@@ -185,7 +186,7 @@
     .mask { display: none; position: fixed; inset: 0; background: rgba(20,26,45,.45); z-index: 200; align-items: center; justify-content: center; }
     .mask.show { display: flex; }
     .dlg { background: #fff; border-radius: 14px; width: min(420px, 92vw); padding: 18px; box-shadow: 0 20px 60px rgba(20,26,45,.28); }
-    .dlg-head { font-size: 15px; font-weight: 600; color: #1f2733; margin-bottom: 8px; }
+    .dlg-head { font-size: 15px; font-weight: 600; color: #182230; margin-bottom: 8px; }
     .dlg-body { font-size: 13.5px; color: #4a5366; line-height: 1.7; }
     .dlg-warn { background: #fff7e6; border: 1px dashed #ffd591; border-radius: 9px; padding: 9px 11px; font-size: 12.5px; color: #8a6d3b; margin-top: 8px; }
     .dlg-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
@@ -200,18 +201,24 @@
     @media (max-width: 720px) {
       .sidebar { width: 64px; padding: 10px 8px; }
       .sb-brand .txt, .sb-item span:not(.ico):not(.sb-num), .sb-foot { display: none; }
-      .sb-item { justify-content: center; position: relative; }
-      .sb-num.show { display: inline-block; position: absolute; top: 3px; right: 2px; margin-left: 0; }
+      .sb-item { justify-content: center; position: relative; font-size: 0; gap: 0; padding: 11px 0; }
+      .sb-item .ico { font-size: 16px; }
+      .sb-num.show { display: inline-block; position: absolute; top: 3px; right: 2px; margin-left: 0; font-size: 11px; }
+      .composer { padding: 10px 12px 14px; }
+      .inputbar { gap: 6px; }
+      .inputbar input { min-width: 0; }
+      .inputbar button { padding: 0 12px; font-size: 13px; }
+      .clear { padding: 0 8px; }
     }
     /* ============ 玻璃档（2026-10-31 #93）：表面透明 + 一层暗纱 + 字翻浅色 ============
        与学生页、日程页同一套口径（#92 定稿那一版：白磨砂被他否掉，这版按他要的透明做）。
-       ⚠️ 这页通体是**深字压浅底**（body #1f2733 / #f4f6fb，另有 46 处写死的 color）。
+       ⚠️ 这页通体是**深字压浅底**（body #182230 / #f4f7f5，另有 46 处写死的 color）。
        表面一透明，深字就压在星空图上 —— 就是 #89 那个病：CSS 不报错、页面照开、只是读不出字。
        所以**换底必须同时换字**，这一版把 42 条不透明表面逐条接管、写死的深字逐条翻浅。
        三条这页特有的账，别当成冗余：
        ① 三个输入框（.inputbar input / .svcAdd input / .svc form input）基线**没写 background 也没写 color**
           ⇒ 浏览器的 UA 默认是"白底黑字"，透明之后黑字压在暗底上读不出 —— 必须两个都补。
-       ② 强调色保留这页自己的青（#17b8a6 / #0e8f80）的**亮档** #6fe3cf：只提亮、不改色相，
+       ② 强调色保留这页自己的青（#147831 / #0f5c26）的**亮档** #8fd6a8：只提亮、不改色相，
           不然驿站端一开玻璃就变成和学生页同一套黄绿，两端的身份感没了。
        ③ 弹窗（.mask + .dlg）不跟着全透明：浮层要能和照片拉开，垫一层深色面（用 --fill-rgb，不是白）。
        这一段是 #93 接的玻璃档，**驿站端默认不启用**（#97）：总闸永不打开，页面就是下面那套浅色原样。 */
@@ -227,23 +234,23 @@
     html.gx-glass .sb-brand { background: linear-gradient(135deg, rgba(23,184,166,.34), rgba(47,158,111,.34)); color: var(--theme-fg); }
     html.gx-glass .sb-item { color: var(--theme-fg2); }
     html.gx-glass .sb-item:hover { background: rgba(255,255,255,.05); }
-    html.gx-glass .sb-item.active { background: rgba(23,184,166,.20); color: #6fe3cf; }
+    html.gx-glass .sb-item.active { background: rgba(23,184,166,.20); color: #8fd6a8; }
     html.gx-glass .sb-num { background: rgba(232,85,85,.22); color: #ffb3b3; }
     html.gx-glass .sb-foot { color: var(--theme-muted-fg); }
     /* 顶栏那颗返回 */
-    html.gx-glass .tb-link { background: rgba(23,184,166,.16); color: #6fe3cf; }
+    html.gx-glass .tb-link { background: rgba(23,184,166,.16); color: #8fd6a8; }
     html.gx-glass .tb-link:hover { background: rgba(23,184,166,.26); }
     /* 人设卡 / 快捷芯片 */
     html.gx-glass .persona { background: transparent; border: 1px solid var(--theme-border); }
     html.gx-glass .persona .rl, html.gx-glass .persona a { color: var(--theme-muted-fg); }
     html.gx-glass .persona .tm { color: var(--theme-fg2); }
-    html.gx-glass .persona .tm b { color: #6fe3cf; }
+    html.gx-glass .persona .tm b { color: #8fd6a8; }
     html.gx-glass .hint { color: var(--theme-muted-fg); }
-    html.gx-glass .chip { background: rgba(255,255,255,.06); color: #6fe3cf; }
+    html.gx-glass .chip { background: rgba(255,255,255,.06); color: #8fd6a8; }
     html.gx-glass .chip:hover { background: rgba(23,184,166,.22); }
     html.gx-glass .chip.warn { color: #f7ddb2; }
     html.gx-glass .chip.warn:hover { background: rgba(242,180,92,.18); }
-    html.gx-glass .refresh { background: rgba(255,255,255,.06); color: #6fe3cf; }
+    html.gx-glass .refresh { background: rgba(255,255,255,.06); color: #8fd6a8; }
     html.gx-glass .refresh:hover { background: rgba(23,184,166,.22); }
     /* 对话流：气泡的底和字**成对**改（#89 的教训就是这个"对"字） */
     html.gx-glass .msg .who { color: var(--theme-muted-fg); }
@@ -251,12 +258,12 @@
     html.gx-glass .bot .bubble { background: rgba(255,255,255,.06); color: var(--theme-fg); }
     html.gx-glass .sys .bubble { background: rgba(242,180,92,.14); color: #f7ddb2; }
     html.gx-glass .trace { background: rgba(255,255,255,.04); color: var(--theme-muted-fg); }
-    html.gx-glass .tag { background: rgba(23,184,166,.18); color: #6fe3cf; }
+    html.gx-glass .tag { background: rgba(23,184,166,.18); color: #8fd6a8; }
     /* 输入区三个框：基线没写底也没写字 ⇒ 两个都得补（漏一个就是白底黑字压在暗页上） */
     html.gx-glass .inputbar input, html.gx-glass .svcAdd input, html.gx-glass .svc form input {
       background: rgba(255,255,255,.06); border-color: var(--theme-border2); color: var(--theme-fg); }
     html.gx-glass .inputbar button { background: rgba(23,184,166,.30); color: #eafaf6; }
-    html.gx-glass .attach { background: rgba(255,255,255,.06); color: #6fe3cf; }
+    html.gx-glass .attach { background: rgba(255,255,255,.06); color: #8fd6a8; }
     html.gx-glass .attach:hover { background: rgba(23,184,166,.22); }
     html.gx-glass .clear { background: rgba(255,255,255,.06); color: #f7ddb2; }
     html.gx-glass .clear:hover { background: rgba(242,180,92,.18); }
@@ -266,15 +273,15 @@
     html.gx-glass .woHead .cnt, html.gx-glass .woEmpty { color: var(--theme-muted-fg); }
     html.gx-glass .woItem { border-bottom-color: var(--theme-border); }
     html.gx-glass .woItem .meta { color: var(--theme-muted-fg); }
-    html.gx-glass .woItem .who { color: #6fe3cf; }
+    html.gx-glass .woItem .who { color: #8fd6a8; }
     html.gx-glass .woItem .st { background: rgba(232,85,85,.20); color: #ffb3b3; }
     html.gx-glass .woItem .st.doing { background: rgba(242,180,92,.16); color: #f7ddb2; }
     html.gx-glass .woItem .st.done { background: rgba(125,196,138,.18); color: #b9e2c2; }
-    html.gx-glass .woItem button { background: rgba(255,255,255,.06); color: #6fe3cf; }
+    html.gx-glass .woItem button { background: rgba(255,255,255,.06); color: #8fd6a8; }
     html.gx-glass .woItem button:hover { background: rgba(23,184,166,.22); }
     /* 自建服务（低代码那栏） */
     html.gx-glass .svcAdd button { background: rgba(23,184,166,.30); color: #eafaf6; }
-    html.gx-glass .svc .pill { background: rgba(23,184,166,.18); color: #6fe3cf; }
+    html.gx-glass .svc .pill { background: rgba(23,184,166,.18); color: #8fd6a8; }
     html.gx-glass .svc .tb, html.gx-glass .svc .recHead { color: var(--theme-muted-fg); }
     html.gx-glass .svc .recRow { background: rgba(255,255,255,.04); }
     html.gx-glass .svc .recs { color: var(--theme-fg); }
@@ -295,6 +302,7 @@
   <link rel="stylesheet" href="/static/glass.css" />
 </head>
 <body>
+<script src="/static/icons.js"></script>
   <img class="gx-backdrop" id="gxBg" alt="" aria-hidden="true" />
   <div class="gx-veil" aria-hidden="true"></div>
   <!-- 三栏外壳（#25）：左栏点开哪块、中间只显示哪块；正文只在中间滚，输入框钉在底下。
@@ -304,17 +312,17 @@
   <div class="shell gx-root">
     <aside class="sidebar" id="sidebar">
       <div class="sb-brand">
-        <span style="font-size:18px;">🏪</span>
+        <span class="ico"><svg class="ic ic-lg"><use href="#gi-store"/></svg></span>
         <div class="txt">
           <div class="t">驿站/商户端</div>
           <div class="s">校园时间管家</div>
         </div>
       </div>
       <nav class="sb-nav" id="sbNav">
-        <div class="sb-item active" data-nav="chat"><span class="ico">💬</span>对话</div>
-        <div class="sb-item" data-nav="wo"><span class="ico">🛠️</span><span class="lbl">待处理问题</span><span class="sb-num" id="woNum"></span></div>
-        <div class="sb-item" data-nav="svc"><span class="ico">🧩</span><span class="lbl">服务与登记</span></div>
-        <div class="sb-item" data-nav="persona"><span class="ico">🎭</span><span class="lbl">客服人格</span></div>
+        <div class="sb-item active" data-nav="chat"><span class="ico"><svg class="ic"><use href="#gi-chat"/></svg></span>对话</div>
+        <div class="sb-item" data-nav="wo"><span class="ico"><svg class="ic"><use href="#gi-tools"/></svg></span><span class="lbl">待处理问题</span><span class="sb-num" id="woNum"></span></div>
+        <div class="sb-item" data-nav="svc"><span class="ico"><svg class="ic"><use href="#gi-puzzle"/></svg></span><span class="lbl">服务与登记</span></div>
+        <div class="sb-item" data-nav="persona"><span class="ico"><svg class="ic"><use href="#gi-mask"/></svg></span><span class="lbl">客服人格</span></div>
       </nav>
       <div class="sb-foot">校园时间管家 · 驿站端</div>
     </aside>
@@ -342,7 +350,7 @@
         <!-- ② 待处理问题（#18 单子 2）：原样搬进来，只换容器 -->
         <div id="view-wo" class="nav-view">
           <div class="wo">
-            <div class="woHead">🛠️ 待处理问题
+            <div class="woHead"><svg class="ic"><use href="#gi-tools"/></svg> 待处理问题
               <span class="cnt" id="woCount">加载中…</span>
               <button class="refresh" id="refreshWo" style="float:right;font-size:12px;">刷新</button>
             </div>
@@ -353,7 +361,7 @@
         <!-- ③ 服务与登记（低代码 #18 单子 3 + 登记条目 #24 决策① + 状态 #27）：原样搬进来 -->
         <div id="view-svc" class="nav-view">
           <div class="wo">
-            <div class="woHead">🧩 服务（可低代码新增）
+            <div class="woHead"><svg class="ic"><use href="#gi-puzzle"/></svg> 服务（可低代码新增）
               <span class="cnt" id="svcCount">加载中…</span>
               <button class="refresh" id="refreshSvc" style="float:right;font-size:12px;">刷新</button>
             </div>
@@ -378,8 +386,8 @@
       <div class="composer">
         <div class="inputbar">
           <input type="file" id="file" style="display:none;" />
-          <button class="attach" id="attach" title="上传资料给客服读">📎</button>
-          <button class="clear" id="clearChat" title="清空对话记录（左栏台账一条不动）">🗑 清空</button>
+          <button class="attach" id="attach" title="上传资料给客服读"><svg class="ic"><use href="#gi-clip"/></svg></button>
+          <button class="clear" id="clearChat" title="清空对话记录（左栏台账一条不动）"><svg class="ic"><use href="#gi-trash"/></svg> 清空</button>
           <input id="text" placeholder="问点什么，或让我写提醒文案…" />
           <button id="send">发送</button>
         </div>
@@ -390,7 +398,7 @@
   <!-- 清空前问一句（自绘，不用原生 confirm：演示时连点几次会被浏览器拦"阻止此页面创建更多对话框"） -->
   <div id="clearMask" class="mask">
     <div class="dlg" role="dialog" aria-modal="true">
-      <div class="dlg-head">🗑 清空对话记录</div>
+      <div class="dlg-head"><svg class="ic"><use href="#gi-trash"/></svg> 清空对话记录</div>
       <div class="dlg-body">
         <p id="clearSummary" style="margin:0 0 8px;line-height:1.6;"></p>
         <div class="dlg-warn">
@@ -429,12 +437,12 @@
       <div class="dlg-body">
         <p id="pmHint" style="margin:0 0 8px;line-height:1.6;"></p>
         <textarea id="pmInput" style="width:100%;box-sizing:border-box;min-height:150px;
-          padding:8px 10px;border:1px solid #d8def0;border-radius:8px;font-size:13px;
+          padding:8px 10px;border:1px solid #d5e0d8;border-radius:8px;font-size:13px;
           font-family:inherit;resize:vertical;"></textarea>
       </div>
       <div class="dlg-foot">
         <button class="dlg-btn ghost" id="pmCancel">取消</button>
-        <button class="dlg-btn" id="pmOk" style="background:#17b8a6;color:#fff;">保存</button>
+        <button class="dlg-btn" id="pmOk" style="background:#147831;color:#fff;">保存</button>
       </div>
     </div>
   </div>
@@ -462,11 +470,11 @@
     // 快捷操作：前两个是"主动推送"，后面是常见咨询
     // 提示词都故意写成让 Agent 去调工具，这样页面上能看到它真的读了台账
     const CHIPS = [
-      { t: "📦 列出还没取走的快递", q: "现在有哪些快递还没取走？按待取和滞留分开说明", cls: "" },
-      { t: "🔔 写一条取件提醒", q: "用你的人设语气，给还没取件的同学写一条取件提醒，附上每个人的取件码", cls: "" },
-      { t: "⚠️ 滞留件预警", q: "有哪些快递滞留超过 3 天了？用你的人设语气写一条滞留预警提醒", cls: "warn" },
-      { t: "🔍 查取件码 B-5678", q: "帮我查一下取件码 B-5678 是什么东西", cls: "" },
-      { t: "🎭 自我介绍一下", q: "用你自己的人设语气自我介绍一下，说说你是谁、说话什么风格", cls: "" },
+      { icon: "gi-box", t: "列出还没取走的快递", q: "现在有哪些快递还没取走？按待取和滞留分开说明", cls: "" },
+      { icon: "gi-bell", t: "写一条取件提醒", q: "用你的人设语气，给还没取件的同学写一条取件提醒，附上每个人的取件码", cls: "" },
+      { icon: "gi-alert", t: "滞留件预警", q: "有哪些快递滞留超过 3 天了？用你的人设语气写一条滞留预警提醒", cls: "warn" },
+      { icon: "gi-search", t: "查取件码 B-5678", q: "帮我查一下取件码 B-5678 是什么东西", cls: "" },
+      { icon: "gi-mask", t: "自我介绍一下", q: "用你自己的人设语气自我介绍一下，说说你是谁、说话什么风格", cls: "" },
     ];
 
     const log = document.getElementById("log");
@@ -480,7 +488,7 @@
       list.forEach(c => {
         const el = document.createElement("div");
         el.className = "chip " + (c.cls || "");
-        el.textContent = c.t;
+        el.innerHTML = '<svg class="ic"><use href="#' + (c.icon || "gi-chat") + '"/></svg> ' + esc(c.t);
         el.addEventListener("click", () => sendMsg(c.q));
         box.appendChild(el);
       });
@@ -521,7 +529,7 @@
         const data = await (await fetch("/api/persona")).json();
         const p = data.persona;
         document.getElementById("personaBox").innerHTML = `
-          <div class="nm">🎭 当前客服人格：${esc(p.name || "未命名")}<span class="tag">驿站/商户端</span></div>
+          <div class="nm"><svg class="ic"><use href="#gi-mask"/></svg> 当前客服人格：${esc(p.name || "未命名")}<span class="tag">驿站/商户端</span></div>
           <div class="rl">${esc(p.role || "（未设置角色定位）")}</div>
           <div class="tm">
             <div><b>语气：</b>${esc(p.tone || "（未设置）")}</div>
@@ -974,7 +982,7 @@
           el.appendChild(last);
           // 「📋 登记条目」（#24 决策①）：驿站是运营台，学生递进来的东西看不见就没法处理。
           // 先占个位，内容由 loadRecords() 单独填（台账会变，服务定义却不一定变）。
-          // ⚠️ 内置那项（table=workorders）**不摆这个块**：它的台账就是上面那块「🛠️ 待处理问题」，
+          // ⚠️ 内置那项（table=workorders）**不摆这个块**：它的台账就是上面那块「待处理问题」，
           // 在这儿显示一句"还没有一条"会让人以为 `custom/pkgloss.json` 才是它的账（其实空是必然）。
           if (String(s.table || "") !== "workorders") {
             const recs = document.createElement("div");

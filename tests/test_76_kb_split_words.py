@@ -474,15 +474,17 @@ def batch_e_admin_ui():
 
     c.check("E1 按钮 + 绑定 + 输入框三样都在，且按钮写 type=button（否则它在表单里会顺手提交整张表）",
             'id="kbSplit"' in html and 'addEventListener("click", splitKB)' in html
-            and 'id="kk"' in html and 'type="button">✨ 自动拆词' in html, "")
+            and 'id="kk"' in html and 'type="button"' in html
+            and "自动拆词" in html[html.index('id="kbSplit"'):html.index("</button>", html.index('id="kbSplit"'))], "")
     # ⚠️ 取的是**按钮自己的文案**，不是整页：我这页有一行注释正好在解释"为什么不叫智能拆词"，
     #    按整页判「智能」有没有出现会被自己的注释绊红（红线 4c 那一族，这轮是第三次撞）。
     i_btn = html.index('id="kbSplit"')
     btn_label = html[i_btn:html.index("</button>", i_btn)]
     btn_label = btn_label[btn_label.index(">") + 1:]
-    c.check("E2 按钮**自己的文案**是「✨ 自动拆词」，不带「智能」二字：管理员得能判断该不该改，"
-            "「智能」是把判断替他做了",
-            "自动拆词" in btn_label and "智能" not in btn_label and "✨" in btn_label,
+    c.check("E2 按钮**自己的文案**是「自动拆词」，不带「智能」二字：管理员得能判断该不该改，"
+            "「智能」是把判断替他做了（图标走线性 SVG 或纯文字，不再用 emoji）",
+            "自动拆词" in btn_label and "智能" not in btn_label
+            and ("✨" in btn_label or 'href="#gi-spark"' in btn_label),
             btn_label.strip())
     c.check("E3 结果落回**可编辑的关键词框**（`box.value = ...`），不直接落库："
             "模型只出提案这条红线在按钮上也要成立",

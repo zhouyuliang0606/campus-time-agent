@@ -6,80 +6,195 @@
   <title>校园时间管家 · 登录</title>
   <style>
     * { box-sizing: border-box; }
+    html, body { min-height: 100%; }
     body {
-      margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      margin: 0; min-height: 100vh; color: #182230;
       font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
-      background: linear-gradient(135deg, #4f7cff, #6a5cff); color: #fff;
+      background: linear-gradient(135deg, #eef4fd 0%, #f6fbf8 58%, #eef6f1 100%);
+      display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(380px, .8fr);
     }
+    .brand {
+      position: relative; overflow: hidden;
+      padding: 56px 64px; display: flex; flex-direction: column; justify-content: center;
+    }
+    .logo { display: flex; align-items: center; gap: 12px; margin-bottom: 44px; }
+    .logo .mark { width: 46px; height: 46px; flex: none; }
+    .logo .name { font-size: 18px; font-weight: 700; letter-spacing: .02em; }
+    .brand h1 {
+      margin: 0 0 16px; font-size: 36px; line-height: 1.28; letter-spacing: -.01em;
+      max-width: 15em;
+    }
+    .brand h1 em { font-style: normal; color: #147831; }
+    .brand p { margin: 0 0 26px; max-width: 28em; font-size: 14px; line-height: 1.8; color: #4b5b52; }
+    .art { width: min(560px, 100%); height: auto; display: block; }
+    .panel { display: flex; align-items: center; justify-content: center; padding: 40px 48px; }
     .card {
-      background: rgba(255,255,255,.12); backdrop-filter: blur(6px);
-      border: 1px solid rgba(255,255,255,.25); border-radius: 18px;
-      padding: 36px 40px; width: 360px; text-align: center;
+      width: min(430px, 100%); background: #fff; border-radius: 20px;
+      padding: 36px 34px 30px; border: 1px solid #e4ebe6;
+      box-shadow: 0 28px 70px -36px rgba(20, 60, 35, .28);
     }
-    .card h1 { margin: 0 0 6px; font-size: 24px; }
-    .card p { margin: 0 0 26px; opacity: .9; font-size: 14px; }
+    .eyebrow { font-size: 11.5px; font-weight: 700; letter-spacing: .14em; color: #147831; margin-bottom: 12px; }
+    .card h2 { margin: 0 0 6px; font-size: 26px; letter-spacing: -.01em; }
+    .card .desc { margin: 0 0 24px; font-size: 13px; color: #6b7a72; }
     .role {
-      display: block; width: 100%; margin: 12px 0; padding: 16px;
-      border: none; border-radius: 12px; cursor: pointer;
-      font-size: 16px; font-weight: 600; color: #4f7cff; background: #fff;
-      transition: .15s;
+      display: flex; align-items: center; gap: 12px; width: 100%;
+      margin: 10px 0; padding: 14px 16px; text-align: left;
+      border: 1px solid #e4ebe6; border-radius: 13px; background: #fff;
+      cursor: pointer; color: inherit; font-family: inherit;
+      transition: border-color .15s, background .15s, transform .12s;
     }
-    .role:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,.18); }
-    .role .sub { display: block; font-size: 12px; font-weight: 400; color: #6a7388; margin-top: 4px; }
-    /* 驿站在三个身份里用青绿色区分，和驿站端页面主题色保持一致 */
-    .role.station { color: #17b8a6; }
-    .foot { margin-top: 22px; font-size: 12px; opacity: .8; }
+    .role:hover { border-color: #147831; background: #f7fbf8; transform: translateY(-1px); }
+    .role .badge {
+      width: 40px; height: 40px; border-radius: 12px; flex: none;
+      display: flex; align-items: center; justify-content: center;
+      background: #e8f3ec; color: #147831;
+    }
+    .role .badge svg { width: 21px; height: 21px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .role .txt { flex: 1; min-width: 0; }
+    .role .name { font-size: 15px; font-weight: 700; }
+    .role .sub { display: block; font-size: 12px; font-weight: 400; color: #6b7a72; margin-top: 3px; }
+    .role .arrow { color: #9aa6a0; font-size: 18px; flex: none; }
+    .role.station .badge { background: #e6f5f2; color: #0f766e; }
     /* 学号那一格（#32）：就地展开，不用 prompt() 也不用弹层 ——
-       原生 prompt 连点几次会被浏览器拦（「阻止此页面创建更多对话框」，演示时最难看的一种），
+       原生 prompt 连点几次会被浏览器拦（「阻止此页面创建更多对话框」），
        而多一套遮罩就多一处要管的状态。一个输入框 + 两颗按钮，够了。 */
     .sid-box { display: none; margin: 4px 0 2px; text-align: left; }
     .sid-box.show { display: block; }
-    .sid-box label { display: block; font-size: 12px; opacity: .9; margin-bottom: 6px; }
+    .sid-box label { display: block; font-size: 12px; color: #6b7a72; margin-bottom: 6px; }
     .sid-box input {
-      width: 100%; padding: 11px 12px; border: none; border-radius: 10px;
-      font-size: 15px; background: rgba(255,255,255,.94); color: #1f2733;
+      width: 100%; padding: 12px 13px; border: 1px solid #d5e0d8; border-radius: 10px;
+      font-size: 15px; background: #f8fbf9; color: #182230; outline: none;
     }
+    .sid-box input:focus { border-color: #147831; box-shadow: 0 0 0 3px rgba(20,120,49,.12); }
     .sid-actions { display: flex; gap: 8px; margin-top: 10px; }
     .sid-actions button {
-      flex: 1; padding: 11px; border: none; border-radius: 10px; cursor: pointer;
-      font-size: 14px; font-weight: 600;
+      flex: 1; padding: 11px; border-radius: 10px; cursor: pointer;
+      font-size: 14px; font-weight: 600; font-family: inherit;
+      border: 1px solid transparent; transition: background .15s, border-color .15s;
     }
-    .sid-go { background: #fff; color: #4f7cff; }
-    .sid-back { background: rgba(255,255,255,.2); color: #fff; }
-    .sid-err { min-height: 16px; margin-top: 8px; font-size: 12px; color: #ffd9d9; }
+    .sid-go { background: #147831; color: #fff; }
+    .sid-go:hover { background: #0f5c26; }
+    .sid-go:disabled { opacity: .6; cursor: not-allowed; }
+    .sid-back { background: #fff; color: #4b5b52; border-color: #d5e0d8; }
+    .sid-back:hover { background: #f3f8f5; }
+    .sid-err { min-height: 16px; margin-top: 8px; font-size: 12px; color: #c0392b; }
+    .foot { margin-top: 20px; font-size: 12px; line-height: 1.7; color: #7d8a82; }
+    @media (max-width: 920px) {
+      body { grid-template-columns: 1fr; }
+      .brand { padding: 30px 26px 4px; }
+      .logo { margin-bottom: 22px; }
+      .brand h1 { font-size: 26px; max-width: none; }
+      .brand p { margin-bottom: 12px; }
+      .art { display: none; }
+      .panel { padding: 18px 18px 42px; }
+      .card { padding: 28px 22px 24px; }
+    }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1>校园时间管家</h1>
-    <p>请选择你的身份进入</p>
-
-    <button class="role" id="asStudent">
-      🎓 我是学生
-      <span class="sub">输入学号进入 · 课表与待办跟着学号走</span>
-    </button>
-    <div class="sid-box" id="sidBox">
-      <label for="sidInput">学号（1~20 位字母、数字、下划线或短横线）</label>
-      <input id="sidInput" placeholder="如 S001" maxlength="20" autocomplete="off" />
-      <div class="sid-actions">
-        <button class="sid-back" id="sidBack">返回</button>
-        <button class="sid-go" id="sidGo">进入</button>
+  <section class="brand">
+    <div class="logo">
+      <svg class="mark" viewBox="0 0 48 48" aria-hidden="true">
+        <circle cx="24" cy="24" r="22" fill="#147831"/>
+        <path d="M24 11a13 13 0 1 0 13 13" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/>
+        <path d="M24 17v7l4.5 3" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="37" cy="12" r="4.2" fill="#fff"/>
+        <circle cx="37" cy="12" r="2" fill="#147831"/>
+      </svg>
+      <div>
+        <div class="name">校园时间管家</div>
       </div>
-      <div class="sid-err" id="sidErr"></div>
     </div>
+    <h1>把课表、待办和校园服务<br><em>收进一个对话里</em></h1>
+    <p>学生说一句话就能排时间、查校园、找快递；驿站与管理员在同一套引擎上办公。所有写入都等你点确认。</p>
+    <svg class="art" viewBox="0 0 560 400" aria-hidden="true">
+      <defs>
+        <linearGradient id="lg1" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#f7fbff"/><stop offset="1" stop-color="#e6f1fb"/>
+        </linearGradient>
+        <linearGradient id="lg2" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#f4f9f6"/>
+        </linearGradient>
+      </defs>
+      <ellipse cx="284" cy="348" rx="206" ry="26" fill="#d9e7f6" opacity=".55"/>
+      <g transform="rotate(-7 250 210)">
+        <rect x="52" y="86" width="258" height="176" rx="18" fill="url(#lg1)" stroke="#d4e4f4"/>
+        <rect x="76" y="112" width="112" height="10" rx="5" fill="#147831" opacity=".8"/>
+        <rect x="76" y="136" width="210" height="8" rx="4" fill="#b9d0e6"/>
+        <rect x="76" y="154" width="186" height="8" rx="4" fill="#c9dcec"/>
+        <g fill="#ffffff" stroke="#d4e4f4">
+          <rect x="76" y="178" width="62" height="58" rx="10"/>
+          <rect x="146" y="178" width="62" height="58" rx="10"/>
+          <rect x="216" y="178" width="62" height="58" rx="10"/>
+        </g>
+        <rect x="86" y="192" width="42" height="7" rx="3.5" fill="#147831" opacity=".65"/>
+        <rect x="156" y="192" width="42" height="7" rx="3.5" fill="#7fb894"/>
+        <rect x="226" y="192" width="42" height="7" rx="3.5" fill="#b9d0e6"/>
+        <rect x="86" y="208" width="30" height="6" rx="3" fill="#c9dcec"/>
+        <rect x="156" y="208" width="38" height="6" rx="3" fill="#c9dcec"/>
+        <rect x="226" y="208" width="26" height="6" rx="3" fill="#c9dcec"/>
+      </g>
+      <g>
+        <rect x="296" y="166" width="216" height="146" rx="18" fill="url(#lg2)" stroke="#d4e4f4"/>
+        <rect x="318" y="188" width="120" height="34" rx="12" fill="#e8f3ec"/>
+        <rect x="330" y="199" width="86" height="8" rx="4" fill="#147831" opacity=".55"/>
+        <rect x="318" y="234" width="168" height="30" rx="12" fill="#eef4fb"/>
+        <rect x="330" y="244" width="120" height="8" rx="4" fill="#9ab5cc"/>
+        <rect x="318" y="276" width="72" height="18" rx="9" fill="#147831"/>
+        <rect x="329" y="282" width="50" height="6" rx="3" fill="#fff" opacity=".9"/>
+      </g>
+      <circle cx="112" cy="316" r="26" fill="#e8f3ec"/>
+      <path d="M101 316l8 8 15-17" fill="none" stroke="#147831" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="474" cy="120" r="10" fill="#d7ef83"/>
+      <circle cx="62" cy="72" r="6" fill="#b9d0e6"/>
+    </svg>
+  </section>
 
-    <button class="role" onclick="location.href='/admin'">
-      🛠️ 我是管理员
-      <span class="sub">发布通知 · 接收学生消息 · 知识库 · 客服人格</span>
-    </button>
+  <section class="panel">
+    <div class="card">
+      <div class="eyebrow">校园时间管家</div>
+      <h2>选择身份进入</h2>
+      <p class="desc">三个端共用同一个助手引擎、同一份知识库。</p>
 
-    <button class="role station" onclick="location.href='/station'">
-      🏪 我是驿站 / 商户
-      <span class="sub">AI 客服答咨询 · 主动推送取件提醒与滞留预警</span>
-    </button>
+      <button class="role" id="asStudent">
+        <span class="badge"><svg viewBox="0 0 24 24"><path d="M3 9l9-4 9 4-9 4-9-4z"/><path d="M7 11.5V17c2.6 1.6 7.4 1.6 10 0v-5.5"/><path d="M21 9v6"/></svg></span>
+        <span class="txt">
+          <span class="name">我是学生</span>
+          <span class="sub">输入学号进入 · 课表与待办跟着学号走</span>
+        </span>
+        <span class="arrow">›</span>
+      </button>
+      <div class="sid-box" id="sidBox">
+        <label for="sidInput">学号（1~20 位字母、数字、下划线或短横线）</label>
+        <input id="sidInput" placeholder="如 S001" maxlength="20" autocomplete="off" />
+        <div class="sid-actions">
+          <button class="sid-back" id="sidBack">返回</button>
+          <button class="sid-go" id="sidGo">进入</button>
+        </div>
+        <div class="sid-err" id="sidErr"></div>
+      </div>
 
-    <div class="foot">演示用：学生只填学号、不设密码（这不是鉴权，只是把每个人的课表待办分开）</div>
-  </div>
+      <button class="role" onclick="location.href='/admin'">
+        <span class="badge"><svg viewBox="0 0 24 24"><path d="M14.5 6.5a4.5 4.5 0 0 0-6 5.6L3 17.6V21h3.4l5.5-5.5a4.5 4.5 0 0 0 5.6-6l-2.8 2.8-2.5-.6-.6-2.5 2.9-2.7z"/></svg></span>
+        <span class="txt">
+          <span class="name">我是管理员</span>
+          <span class="sub">发布通知 · 学生消息 · 知识库 · 客服人格</span>
+        </span>
+        <span class="arrow">›</span>
+      </button>
+
+      <button class="role station" onclick="location.href='/station'">
+        <span class="badge"><svg viewBox="0 0 24 24"><path d="M4 10v10h16V10"/><path d="M3 6h18l-1.5 4a2.6 2.6 0 0 1-5 0 2.6 2.6 0 0 1-5 0 2.6 2.6 0 0 1-5 0L3 6z"/><path d="M9 20v-6h6v6"/></svg></span>
+        <span class="txt">
+          <span class="name">我是驿站 / 商户</span>
+          <span class="sub">AI 客服答咨询 · 取件提醒与滞留预警</span>
+        </span>
+        <span class="arrow">›</span>
+      </button>
+
+      <div class="foot">学生只填学号、不设密码 —— 这不是鉴权，只是把每个人的课表与待办分开存。</div>
+    </div>
+  </section>
 <script>
   // 学号 = 这台机器上"我是谁"的标签。后端把它写进 cookie（ct_student），
   // 于是几十个接口一个都不用改就能按人分库；这里只负责收一个值、POST 上去、再整页跳进 /student。
@@ -103,7 +218,7 @@
 
   async function go() {
     const sid = input.value.trim();
-    if (!sid) { err.textContent = "先填学号；不想分人就用浏览器返回，走演示公共库。"; return; }
+    if (!sid) { err.textContent = "先填学号；不想分人就用浏览器返回，走公共库。"; return; }
     const btn = document.getElementById("sidGo");
     btn.disabled = true;
     btn.textContent = "登录中…";
