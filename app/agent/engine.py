@@ -24,6 +24,32 @@ def _is_async(fn: Callable[..., Any]) -> bool:
     return asyncio.iscoroutinefunction(fn)
 
 
+# ── 工具结果截断 / 重复调用护栏（#127/A4）──────────────────────────────
+# 学生一句话最多 6 轮；一轮可能查整周课表、列几十条待办。结果整段回灌给模型
+# 既烧 token，也容易把真正要它看的那句挤掉。超过 4k 只留头尾，中间注明截断。
+TOOL_RESULT_MAX = 4096
+TOOL_RESULT_HEAD = 3000
+TOOL_RESULT_TAIL = 1000
+
+
+def _clip_tool_result(result) -> str:
+    """工具结果超过 4k → head + tail，中间写明截断（提案已先解析，不受影响）。"""
+    s = result if isinstance(result, str) else str(result)
+    if len(s) <= TOOL_RESULT_MAX:
+        return s
+    cut = len(s) - TOOL_RESULT_HEAD - TOOL_RESULT_TAIL
+    return (s[:TOOL_RESULT_HEAD]
+            + f"\n…[工具结果过长，已截断 {cut} 字符；完整内容只进服务端日志]…\n"
+            + s[-TOOL_RESULT_TAIL:])
+
+
+def _tool_result_is_error(result) -> bool:
+    """这次工具结果是"可以重试"的错误吗（参数错 / 工具内部错 / 没这只工具）？"""
+    s = result if isinstance(result, str) else str(result)
+    return ("时参数不对" in s or "时出错了" in s
+            or "没有名为" in s or s.lstrip().startswith('{"error"'))
+
+
 class AgentEngine:
     """轻量 ReAct 引擎（人话：把"模型 + 工具箱 + 系统设定"组合起来，跑上面的循环）。"""
 
@@ -109,6 +135,10 @@ class AgentEngine:
                        `{"k":"token"|"trace"}` 边跑边推出去；不给就是改前那条路。
         """
         self._on_event = on_event
+        # #127/A4：本轮已经调过的工具（同 name + 同参数）。第二次相同就跳过，
+        # 避免模型在原地打转；第一次是"可重试错误"时允许再试一次。
+        self._seen_calls: dict[tuple[str, str], Any] = {}
+        self._retried_calls: set[tuple[str, str]] = set()
         # 1) 组装对话历史：系统设定 + 可选背景 + 过往对话 + 本次问题
         messages: list[dict] = [{"role": "system", "content": self.system_prompt}]
         if context:
@@ -149,19 +179,43 @@ class AgentEngine:
                 messages.append(msg)
                 for tc in msg["tool_calls"]:
                     fn_name = tc["function"]["name"]
-                    # 模型给的参数可能是字符串形式的 JSON，安全解析
-                    try:
-                        args = json.loads(tc["function"]["arguments"] or "{}")
-                    except Exception:
-                        args = {}
+                    # 模型给的参数可能是字符串形式的 JSON，安全解析；有的客户端直接给 dict
+                    raw_args = tc["function"].get("arguments")
+                    if isinstance(raw_args, dict):
+                        args = raw_args
+                    else:
+                        try:
+                            args = json.loads(raw_args or "{}")
+                        except Exception:
+                            args = {}
 
                     await self._trace(
                         {"step": step, "phase": "🔧 调用工具", "action": fn_name, "args": args}
                     )
 
                     tool = self.tools.get(fn_name)
-                    if not tool:
+                    # #127/A4：同一 (name, 参数) 第二次调用就跳过；第一次是"可重试错误"
+                    # 时允许再试一次（临时失败别当死循环）。参数按 key 排序，避免键序不同漏判。
+                    call_key = (fn_name, json.dumps(args, sort_keys=True,
+                                                    ensure_ascii=False, default=str))
+                    prev = self._seen_calls.get(call_key)
+                    skipped_dup = False
+                    if tool and prev is not None:
+                        if _tool_result_is_error(prev) and call_key not in self._retried_calls:
+                            self._retried_calls.add(call_key)
+                        else:
+                            skipped_dup = True
+                            result = ("这次参数和上一次完全相同，已跳过重复调用。"
+                                      "请换参数，或直接回答学生。")
+                            await self._trace({
+                                "step": step, "phase": "🔁 重复调用已跳过",
+                                "action": fn_name, "args": args,
+                            })
+                    if skipped_dup:
+                        pass
+                    elif not tool:
                         result = f"错误：没有名为 {fn_name} 的工具"
+                        self._seen_calls[call_key] = result
                     else:
                         # 真正执行工具函数（跑的是 Tool.run，里面带错误围栏：
                         # 模型传错参数也不会把整轮对话搞崩，只会拿到一句看得懂的提示）
@@ -225,20 +279,23 @@ class AgentEngine:
                                         self.options = [prop]
                             except Exception:
                                 pass
+                        self._seen_calls[call_key] = result
 
                     # 4) 把工具结果作为"tool"角色消息回灌给模型，让它继续想
+                    #    超过 4k 只留头尾（提案已在上面解析过，不受截断影响）。
+                    tool_content = _clip_tool_result(result)
                     messages.append(
                         {
                             "role": "tool",
                             "tool_call_id": tc["id"],
-                            "content": str(result),
+                            "content": tool_content,
                         }
                     )
                     # ⚠️ #60-B：**上面那一路必须保持原文。**
                     # 工具返回值里那些「候选卡已经挂在下面…严禁说已经写好了」是**模型下一步的依据**，
                     # 把它一起洗掉不是隐私问题、是把 ReAct 循环改坏（护栏 C2 钉的就是模型那一头拿到的原文）。
                     if DEBUG:
-                        print(f"[tool-raw] {fn_name}: {str(result)[:600]}")   # 原文只进服务端日志
+                        print(f"[tool-raw] {fn_name}: {tool_content[:600]}")   # 原文只进服务端日志
                     await self._trace(
                         {
                             "step": step,
