@@ -1473,6 +1473,41 @@ def _agent_mode_on(body: dict) -> bool:
     return _AGENT_MODE_DEFAULT
 
 
+# ── Agent 自动分流（#127/B7）──────────────────────────────────────────────
+# 用户原话：「agent 分流我也感觉可以做，现在思考确实太呆子了」。
+# 这里只做**低风险**的一半：多目标/多动作的句子自动走 Agent，简单高置信句仍走
+# 确定性快路。显式 `agent_mode=true` 仍是全走 Agent；`CAMPUSTIME_AGENT_AUTO=0` 可关。
+#
+# 为什么只认这几个词：这不是第二套意图判定，它只决定"要不要升级到 Agent"，
+# 判错的最坏结果是"该走快路的句子多问了一次模型"，不会替学生办错事。
+# 「两个/两件/分别/一个…一个…/还有/顺便/另外/然后/接着」= 一句话里有两件以上的事。
+_AGENT_AUTO_DEFAULT = (os.getenv("CAMPUSTIME_AGENT_AUTO", "1").strip().lower()
+                       not in ("0", "false", "off", "no", ""))
+_MULTI_ACTION_WORDS = ("两个", "两件", "两样", "分别", "还有", "顺便", "另外")
+_MULTI_ACTION_RE = re.compile(r"一个.{0,30}?一个|然后|接着")
+_ACTION_INTENTS = (INTENT_ADD_TODO, INTENT_REMOVE_TODO, INTENT_RETIME,
+                   INTENT_DONE, INTENT_LIST_TODO, INTENT_CLEAR_TIMETABLE)
+
+
+def _auto_agent_reason(message: str, rule_hit: str | None,
+                       sem_intent: str | None) -> str:
+    """多目标/多动作 → 返回一句人话原因；空串 = 不走 Agent。
+
+    ⚠️ 只认"一句话里有两件以上的事"，不做语义判断：`rule_hit`/`sem_intent`
+    必须是"要动日程"的那几种意图，闲聊/问事一律不接管（问句走原路）。
+    """
+    if not _AGENT_AUTO_DEFAULT:
+        return ""
+    t = (message or "").strip()
+    if not t:
+        return ""
+    if (sem_intent or rule_hit) not in _ACTION_INTENTS:
+        return ""
+    if not (any(w in t for w in _MULTI_ACTION_WORDS) or _MULTI_ACTION_RE.search(t)):
+        return ""
+    return "这句话里有多个目标/动作，确定性快路一次只接一件 → 自动走 Agent 多步处理"
+
+
 def _rule_intent(message: str) -> str | None:
     """把所有确定性分支的开关**预检**一遍（人话：先问"规则接不接得住"）。
 
@@ -2570,6 +2605,18 @@ async def _chat_impl(req: Request, meta: dict, emit=None):
         physio=_physio, is_material=_is_material, sem=_sem, sem_intent=_sem_intent,
     )
 
+    # ★ #127/B7：多目标/多动作自动走 Agent。显式开关仍是"全走"；这里是"该走的走"。
+    #   记在 meta 里，出口统一拼进 reasons（跟 read 同一个道理：几十个 return，逐个补必漏）。
+    _auto_reason = _auto_agent_reason(message, _rule_hit, _sem_intent)
+    _use_agent = _agent_mode or bool(_auto_reason)
+    meta["agent_mode"] = _use_agent          # 轨迹/管理台记的是"实际走没走"，不是"勾没勾"
+    if _auto_reason:
+        meta["reasons"] = (meta.get("reasons") or []) + [{
+            "step": 0,
+            "phase": "🧭 自动分流：多目标/多动作 → Agent",
+            "answer": _auto_reason,
+        }]
+
     # （这里曾经有一道"问答栏不许办待办"的拦截：学生在校园问答里说删/改/标记完成，
     #  系统只回一句『这件事要在「我的日程」里办哦』+ 一颗跳转按钮。）
     # 2026-10-09 拆掉。它的前提已经不成立：
@@ -3418,7 +3465,7 @@ async def _chat_impl(req: Request, meta: dict, emit=None):
         #
         #   代价（说清）：挂着一张卡时，学生哪怕说了句完全无关的闲话，这一句也会走快路
         #   （可能被某个分支接走）。可接受 —— 那时候演示的重点已经是那张卡本身。
-        if _agent_mode and not _any_pending(session_id) and not _is_material:
+        if _use_agent and not _any_pending(session_id) and not _is_material:
             return await _run_agent_loop(
                 module_key=module_key, session_id=session_id, message=message,
                 prompt=prompt, tools=tools, persona_key=persona_key,
