@@ -45,9 +45,9 @@
 ## 五、提交
 
 ```
-3988f4e fix(#129): 无 Key 时不自动分流（多动作回到确定性快路）
-896b40d feat(#129): 无 Key 的 Mock 支持批量卡、具体日子与 08:00 窗口
-738f1a2 docs(readme): 无 Key 可演的口径补上批量卡
+58b37b3 fix(#129): 无 Key 时不自动分流（多动作回到确定性快路）
+7485272 feat(#129): 无 Key 的 Mock 支持批量卡、具体日子与 08:00 窗口
+7862b37 docs(readme): 无 Key 可演的口径补上批量卡
 ```
 
 快照提交：见 `git log -- ai-prompts/2026-12-01-ticket129-no-key-mock.md`。

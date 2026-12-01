@@ -3,10 +3,10 @@
 > 施工单原件：`2026-11-02-ticket110-remove-course-relative-day-drop-in.md`
 > （写作侧原名 `110_删除明天早上第一节课_只认周二不认明天_drop-in.md`，逐字照入，
 > md5 `da8506366e…`、16616 字节、310 行，两侧一致、行尾本来就是 LF）
-> 起手 `HEAD = ac35c88`（#103 的 docs 笔）；工作区只有用户自己那笔 `app/data/kb.json`，本单一个字没碰。
+> 起手 `HEAD = 516307f`（#103 的 docs 笔）；工作区只有用户自己那笔 `app/data/kb.json`，本单一个字没碰。
 > 三笔（第三笔就是本 docs 笔）：
-> - `9314b92` fix：`app/modules/planner.py` —— `parse_remove_course` 里 `_pick_day` 落空时兜一层 `_iso_weekday(_pick_date(...))`
-> - `c1b0d1a` test：新文件 `tests/test_110_remove_course_relative_day.py`，3 批 16 项
+> - `4fc7ead` fix：`app/modules/planner.py` —— `parse_remove_course` 里 `_pick_day` 落空时兜一层 `_iso_weekday(_pick_date(...))`
+> - `6e9592f` test：新文件 `tests/test_110_remove_course_relative_day.py`，3 批 16 项
 > 净 diff：**只动一个函数里的一处**，12 行注释 + 2 行有效代码。
 > 动了 `app/modules/planner.py` ⇒ 8000 已在收尾时重启（那台服务是 02:08 起的、命令行没带 `--reload`，
 > 所以用户 23:2x 手测时内存里还是旧代码 —— 这是他"改了却还认不出明天"的直接原因，不是判据没生效）。
@@ -108,7 +108,7 @@ POST `/api/timetable/apply` 确认 → 明天 3 节变 2 节、整表 18 门变 
 
 - 本机 `tests/run_all.py`：**通过 5825 项，失败 0 项（共 105 批）**，末行「全部通过 ✅」。
   配得起来：#103 收口 5809 → 本单 +16 = 5825；新建一个文件 ⇒ 批数 104 → 105。
-- 严格克隆（tracked-only worktree @ `c1b0d1a`）：**通过 5821 项，失败 0 项（105 批）**。
+- 严格克隆（tracked-only worktree @ `6e9592f`）：**通过 5821 项，失败 0 项（105 批）**。
   逐项差值只落在一个文件：`test_86_course_ask_not_todo.py` 本机 47 / 克隆 43，
   再细到批是「C 批（数据）」**6 ↔ 2** —— 与 #102/#103/#105/#106 四轮记的是同一条长期差项
   （运行时样本库不入提交），不是本单引入的回归。

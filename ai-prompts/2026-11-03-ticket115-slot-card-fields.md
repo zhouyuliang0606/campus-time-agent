@@ -171,7 +171,7 @@
 | | 读数 |
 |---|---|
 | 本机全量 | **通过 5928 项，失败 1 项（共 108 批）** |
-| 严格克隆（tracked-only worktree @ `7b96837`） | **通过 5924 项，失败 1 项（共 108 批）** |
+| 严格克隆（tracked-only worktree @ `fbd65d2`） | **通过 5924 项，失败 1 项（共 108 批）** |
 | 逐项差值 | **只落 `test_86`「C 批（数据）」6 ↔ 2** —— 运行时样本库不在提交里，是 #74 以来的长期差项，不是回归 |
 | 两侧的红 | **同形同字**：`test_95` C 批 P1「把游泳挪到周五」→ `unclear` |
 
@@ -184,8 +184,8 @@
 
 ## 五、提交
 
-- `71928e0` fix(#115)：`planner.py` 新增 `normalize_slot_cards` + `engine.py` 捕获处改调它
-- `7b96837` test(#115)：新文件 `test_115_slot_card_fields.py`（4 批 30 项）+ `test_04`/`test_81` 各一条改口
+- `3fd4ba2` fix(#115)：`planner.py` 新增 `normalize_slot_cards` + `engine.py` 捕获处改调它
+- `fbd65d2` test(#115)：新文件 `test_115_slot_card_fields.py`（4 批 30 项）+ `test_04`/`test_81` 各一条改口
 - 本 docs 笔：快照 + 施工单原件入库 + `ai-prompts/README.md` 两条 + `tests/README.md` 现值与清单行
 
 动了 `app/*.py` ⇒ 8000 收尾重启。

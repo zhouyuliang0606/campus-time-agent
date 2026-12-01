@@ -94,7 +94,7 @@ md5 `2d84efce8613edd46ab30a60d2272bbd`、13694 字节、274 行，行尾纯 LF�
 
 * 本机全量（`tests/run_all.py`，含新加的 `test_117`）：**通过 5986 项 / 失败 1 项（共 109 批）**
   —— 项数配得起来：#115 收口 5928 + 本单 58（**新文件一批** ⇒ 批数 108→109）= 5986 ✓。
-* 严格克隆（tracked-only worktree @ `e529d0d`）：**通过 5982 项 / 失败 1 项（共 109 批）**。
+* 严格克隆（tracked-only worktree @ `78604a1`）：**通过 5982 项 / 失败 1 项（共 109 批）**。
 * 逐项差值：只落 `test_86_course_ask_not_todo.py`「C 批（数据）」**6 ↔ 2**（运行时样本库不在提交里，
   是 #54/#65 起就登记的长期差项，不是本单引入）。
 * 两侧那 1 条红**同形同字**：`test_95_retime_weekend.py`「C 批（正控）」P1（`unclear`）——
@@ -113,8 +113,8 @@ md5 `2d84efce8613edd46ab30a60d2272bbd`、13694 字节、274 行，行尾纯 LF�
 
 ## 五 提交
 
-* `89017ed` `fix(#117)` —— `app/main.py` +58、`app/modules/planner.py` +40/-6。
-* `e529d0d` `test(#117)` —— 新文件 `tests/test_117_pick_multi_one_batch.py`（58 项）
+* `bf35482` `fix(#117)` —— `app/main.py` +58、`app/modules/planner.py` +40/-6。
+* `78604a1` `test(#117)` —— 新文件 `tests/test_117_pick_multi_one_batch.py`（58 项）
   + `tests/test_11_todo_target.py` 一条改口。
 * 本 docs 笔（原件入库 + 快照 + 两处索引 + `tests/README.md` 现值）。
 

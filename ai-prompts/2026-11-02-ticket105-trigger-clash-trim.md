@@ -4,11 +4,11 @@
 > （写作侧原名 `105_教室报修撞空调不制冷_模型编的词把整份定义毙了_drop-in.md`，逐字照入，
 > md5 `56bba13dfc7e…` 两侧一致、18803 字节）
 > 顺序按 #107 那份排期单：本单坐在 #106 落地的 `existing = rows` 上，**没有再调一次 `list_services()`**。
-> 起手 `HEAD = 209fd54`（#106 的 docs 笔）；工作区只有用户自己那笔 `app/data/kb.json`，本单一个字没碰。
+> 起手 `HEAD = 041da8c`（#106 的 docs 笔）；工作区只有用户自己那笔 `app/data/kb.json`，本单一个字没碰。
 > 三笔代码/测试 + 本 docs 笔：
-> - `d8c7a80` fix：`app/store.py`（`TRIGGER_MIN_KEEP` + 逐条剔 + `_suggest_alt`）
-> - `539d9d4` feat：`app/main.py`（`_existing_trigger_block` + 调用处 + 那一行日志）
-> - `5b1d7ed` test：`test_105_trigger_clash_trim.py` 16 项 + `test_105_prompt_has_existing.py` 13 项
+> - `fa37699` fix：`app/store.py`（`TRIGGER_MIN_KEEP` + 逐条剔 + `_suggest_alt`）
+> - `11ebc6a` feat：`app/main.py`（`_existing_trigger_block` + 调用处 + 那一行日志）
+> - `e26e1dd` test：`test_105_trigger_clash_trim.py` 16 项 + `test_105_prompt_has_existing.py` 13 项
 > 动了 `app/*.py` ⇒ **8000 要重启**（收尾已重启）。
 
 ## 〇 前提实测（逐条量，量的是副本上的真实 `services.json`）
@@ -27,7 +27,7 @@
 
 ## 一、改了什么
 
-### 1. `d8c7a80` store 层：从「一刀切」改成「有刻度」
+### 1. `fa37699` store 层：从「一刀切」改成「有刻度」
 
 - 新常量 `TRIGGER_MIN_KEEP = 2`，与 `TRIGGER_MIN_LEN` **分开**（一个管每条几个字，一个管留几条）。
 - 撞车那一段从「撞到就 `return`」改成**逐条剔**：`kept` / `dropped` 各一份，
@@ -39,7 +39,7 @@
   而这句要原样进管理员的状态行 —— 现扫全项目 `error`/`why` 文案里没有一处带 markdown 星号，
   所以落地去掉了强调符号、只留「不含」这个词（T5-b 钉的是「不含」在不在，不是星号在不在）。
 
-### 2. `539d9d4` 接口层：把已有说法给模型（治根那一半）
+### 2. `11ebc6a` 接口层：把已有说法给模型（治根那一半）
 
 - `_existing_trigger_block()`：每项最多 5 条、总共最多 12 项，表为空回空串。
 - `_draft_service` 的 system 消息改成 `_SERVICE_PROMPT + _existing_trigger_block()`，
@@ -99,7 +99,7 @@
 ## 五、回归与存量
 
 - 本机：**5786 通过 / 0 失败（104 批）** = #106 的 5757 + 29；批数 102→104 就是那两个新文件。
-- 严格克隆（tracked-only worktree @ `5b1d7ed`）：**5782 / 0**，差 4 项仍只落 `test_86`「C 批（数据）」6↔2
+- 严格克隆（tracked-only worktree @ `e26e1dd`）：**5782 / 0**，差 4 项仍只落 `test_86`「C 批（数据）」6↔2
   （两边各跑一次 test_86 对出来的，其余文件逐项相同）。
 - 邻居回归：`test_75` E 批 16/16（**E8/E9 一个字都没改**）、F/G/H/I/J 全绿；`test_53` 全绿；
   `test_106` 两文件全绿（**#107 §三 那张表的第二组交叉用例**——「编辑宿舍报修 5→4、不许说撞了」——仍绿）。

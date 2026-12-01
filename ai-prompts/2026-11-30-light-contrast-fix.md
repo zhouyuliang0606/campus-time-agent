@@ -44,9 +44,9 @@
 
 ## 改动文件
 
-- `app/static/student.html` —— `7530a78`（fix #124）
+- `app/static/student.html` —— `4056d4f`（fix #124）
 - `app/static/login.html` / `plan.html` / `station.html` / `admin.html` /
-  `settings.html` / `confirm.html` —— `4945f5d`（fix #125）
+  `settings.html` / `confirm.html` —— `a5ed779`（fix #125）
 
 ## 验证
 

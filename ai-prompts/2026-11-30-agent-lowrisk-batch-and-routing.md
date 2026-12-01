@@ -241,17 +241,17 @@ Agent 调 **一次**：
 
 | # | 提交 | 内容 |
 | --- | --- | --- |
-| 1 | `2117ace` | docs(#127) 本快照 |
-| 2 | `6bc1ddf` | feat(#127) A7 批量待办卡 propose_todos_batch |
-| 3 | `177865e` | feat(#127) B7 Agent 自动分流 |
-| 4 | `afa3e9f` | feat(#127) A5 分类层 JSON mode |
-| 5 | `2fb01fd` | fix(#127) B7 reasons 用 append，保持 test_81 A3 计数口径 |
-| 6 | `b0e8a07` | feat(#127) A4 引擎去重与结果截断 |
-| 7 | `cbe46e7` | feat(#127) A2 提案工具 schema 硬约束 |
-| 8 | `cd83cfb` | feat(#127) A1 options/courses 真数组 |
-| 9 | `e01bdf3` | fix(#127) B8 早上时段 08:00 起 |
-| 10 | `d052e28` | test(#127) 同步 B7/A4 后的三处护栏口径 |
-| 11 | `a6f43b2` | fix(#127) 前端 Agent 分流文案与状态标 |
+| 1 | `3e9fd7a` | docs(#127) 本快照 |
+| 2 | `9a6e24d` | feat(#127) A7 批量待办卡 propose_todos_batch |
+| 3 | `8932266` | feat(#127) B7 Agent 自动分流 |
+| 4 | `d384528` | feat(#127) A5 分类层 JSON mode |
+| 5 | `4bc1d37` | fix(#127) B7 reasons 用 append，保持 test_81 A3 计数口径 |
+| 6 | `fc6e012` | feat(#127) A4 引擎去重与结果截断 |
+| 7 | `5e98be7` | feat(#127) A2 提案工具 schema 硬约束 |
+| 8 | `d446e0c` | feat(#127) A1 options/courses 真数组 |
+| 9 | `a1c9d0a` | fix(#127) B8 早上时段 08:00 起 |
+| 10 | `26871b4` | test(#127) 同步 B7/A4 后的三处护栏口径 |
+| 11 | `7f6aed7` | fix(#127) 前端 Agent 分流文案与状态标 |
 
 ### 9.2 新增护栏
 
