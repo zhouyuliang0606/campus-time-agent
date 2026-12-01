@@ -2779,15 +2779,27 @@ async def _chat_impl(req: Request, meta: dict, emit=None):
     # ★ #127/B7：多目标/多动作自动走 Agent。显式开关仍是"全走"；这里是"该走的走"。
     #   记在 meta 里，出口统一拼进 reasons（跟 read 同一个道理：几十个 return，逐个补必漏）。
     _auto_reason = _auto_agent_reason(message, _rule_hit, _sem_intent)
-    _use_agent = _agent_mode or bool(_auto_reason)
+    # ★ 没配 Key 时**不自动分流**：`_run_agent_loop` 没 Key 会落到 Mock，
+    #   多动作句子（「把健身挪到周五，然后提醒我」「还有明天那个也删了」）
+    #   会被 Mock 答成"挑个时间段"，改期/删除的确定性分支根本没机会跑。
+    #   显式勾 Agent 模式仍尊重学生选择（那是他主动开的演示模式）。
+    _has_key = bool((get_llm_config(override=model_config).get("api_key") or "").strip())
+    _use_agent = _agent_mode or (bool(_auto_reason) and _has_key)
     meta["agent_mode"] = _use_agent          # 轨迹/管理台记的是"实际走没走"，不是"勾没勾"
-    if _auto_reason:
+    if _auto_reason and _has_key:
         # 用 append、不重新赋值：reasons 的整份赋值只该有 `_reason_steps` 那一处
         # （test_81 A3 钉的就是"reasons 与 read 互相独立、覆盖点不扩散"）。
         meta["reasons"].append({
             "step": 0,
             "phase": "🧭 自动分流：多目标/多动作 → Agent",
             "answer": _auto_reason,
+        })
+    elif _auto_reason and not _has_key:
+        # 轨迹要说实话：这句本来该分流，但当前没有接入问答服务，改走确定性快路。
+        meta["reasons"].append({
+            "step": 0,
+            "phase": "🧭 没接入问答服务 → 这句不自动走多轮推理",
+            "answer": "按确定性快路处理",
         })
 
     # （这里曾经有一道"问答栏不许办待办"的拦截：学生在校园问答里说删/改/标记完成，

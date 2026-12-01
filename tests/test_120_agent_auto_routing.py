@@ -18,7 +18,8 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from _harness import Checker, make_client, sandbox, title  # noqa: E402
+from _harness import (Checker, make_client, sandbox, seed_todos, title,  # noqa: E402
+                      write_timetable)
 
 MSG = "帮我周末加两个代办，一个周六早上去图书馆，一个周日去健身房"
 MAIN = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
@@ -63,6 +64,8 @@ def main():
         import app.main as M
         called = []
         orig = M._run_agent_loop
+        orig_cfg = M.get_llm_config
+        orig_cls = M.classify
 
         async def fake(**kw):
             called.append(kw.get("message"))
@@ -70,8 +73,15 @@ def main():
                     "answer": "AGENT", "trace": [], "options": [],
                     "awaiting_choice": False}
 
+        async def fake_classify(*a, **k):
+            return None
+
+        with_key = lambda *a, **k: {"api_key": "test-key", "base_url": "http://x", "model": "m"}
+        no_key = lambda *a, **k: {"api_key": "", "base_url": "http://x", "model": "m"}
         M._run_agent_loop = fake
+        M.classify = fake_classify
         try:
+            M.get_llm_config = with_key
             cli = make_client()
             r1 = cli.post("/api/chat", json={"message": MSG, "module": "planner",
                                              "session_id": "b7e1"})
@@ -97,8 +107,28 @@ def main():
             c.check("E3 显式 agent_mode=true 仍全走 Agent",
                     d3.get("answer") == "AGENT" and len(called) == 2,
                     (d3.get("answer"), len(called)))
+
+            # E4：无 Key 时多动作句子**不自动分流**（否则会掉进 Mock，答成“挑个时间段”）。
+            #     用「把健身挪到明天，然后提醒我」：确定性改期分支应直接出卡。
+            import datetime
+            write_timetable([{"day": 1, "start": "08:00", "end": "09:40",
+                              "course": "高数", "location": "A"}])
+            seed_todos([{"title": "健身", "date": datetime.date.today().isoformat(),
+                         "start": "10:00", "end": "11:00"}])
+            M.get_llm_config = no_key
+            before = len(called)
+            r4 = cli.post("/api/chat", json={
+                "message": "把健身挪到明天，然后提醒我", "module": "planner",
+                "session_id": "b7e4"})
+            d4 = r4.json() or {}
+            c.check("E4 无 Key 时多动作不自动分流（确定性改期，不进引擎/Mock）",
+                    len(called) == before and d4.get("answer") != "AGENT"
+                    and bool(d4.get("options")),
+                    (len(called), (d4.get("answer") or "")[:50]))
         finally:
             M._run_agent_loop = orig
+            M.get_llm_config = orig_cfg
+            M.classify = orig_cls
 
     # ------------------------------------------------------------ W 接线
     title("W. 接线：短路条件 / meta / reasons / env")
