@@ -157,10 +157,12 @@ def batch_w_slots():
         write_timetable(FREE_WEEK)
         r = stub_today(WED, lambda: P.mock_planner("周三下午打篮球", [], "gentle"))
         opts = r.get("options") or []
-        near = {WED, (_NMON + datetime.timedelta(days=3)).isoformat(),
-                (_NMON + datetime.timedelta(days=4)).isoformat()}
-        c.check("W5 对照不许让位过头：「周三下午打篮球」仍铺周三起三天、事名=打篮球",
-                bool(opts) and all(o["date"] in near for o in opts)
+        # #129：Mock 现在也认具体日子（和真实路径同一把 `_pick_date` 尺子）。
+        # 桩里"今天"就是周三 → 「周三」取**下一个**周三（严格往后，不排今天）；
+        # 旧口径"周三起铺三天"是 Mock 压根不认周三时的兜底，已随本次改动退役。
+        _wen = (_NMON + datetime.timedelta(days=9)).isoformat()
+        c.check("W5 具体日子现在也认：「周三下午打篮球」只铺下一个周三、事名=打篮球",
+                bool(opts) and all(o["date"] == _wen for o in opts)
                 and all(o["title"] == "打篮球" for o in opts),
                 str([(o["date"], o["title"]) for o in opts]))
 

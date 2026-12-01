@@ -1770,6 +1770,59 @@ def _guess_title(msg: str) -> str:
     return t or "待办"
 
 
+def _hhmm_from_minutes(m: int) -> str:
+    return f"{m // 60:02d}:{m % 60:02d}"
+
+
+def _clip_slot_to_window(slot: dict, lo: int, hi: int, min_minutes: int):
+    """把一段空档裁进学生说的时段窗；裁完不够长就返回 None。"""
+    try:
+        a = max(to_minutes(slot["start"]), lo)
+        b = min(to_minutes(slot["end"]), hi)
+    except Exception:
+        return None
+    if b - a < min_minutes:
+        return None
+    return {"start": _hhmm_from_minutes(a), "end": _hhmm_from_minutes(b),
+            "minutes": b - a}
+
+
+def _mock_batch_items(msg: str) -> list:
+    """从「一句话多件事」里拆出 items（无 Key 的 Mock 也要能出批量卡）。
+
+    只认两种稳定说法，拆不出来就返回 []，交给原来的单件流程，不猜：
+      · 「一个……一个……」/「两个……一个……一个……」
+      · 「分别加个健身和游泳」/「周六去图书馆，周日去健身房」（≥2 段带日期）
+    """
+    t = (msg or "").strip()
+    if not t:
+        return []
+    if "删" in t and not any(w in t for w in ("加", "排", "记", "安排")):
+        return []
+    if t.count("一个") >= 2:
+        chunks = [p.strip(" ，,。；;、") for p in t.split("一个")[1:]]
+    elif "分别" in t:
+        tail = t.split("分别", 1)[1]
+        chunks = [p.strip(" ，,。；;、")
+                  for p in re.split(r"[，,；;、]|和", tail) if p.strip()]
+    else:
+        parts = [p.strip(" ，,。；;、") for p in re.split(r"[，,；;]", t) if p.strip()]
+        chunks = [p for p in parts if _pick_date(p)]
+        if len(chunks) < 2:
+            return []
+    items = []
+    for ch in chunks:
+        title = _guess_title(ch)
+        # 「加个健身」这种，_guess_title 会把"加"留在标题里；用 todo_title_of 兜一层。
+        if not title or title in ("待办", "这件事") or title.startswith(("加", "帮", "把", "给")):
+            _t = todo_title_of(ch)
+            if _t and _t != "待办":
+                title = _t
+        if title and title not in ("待办", "这件事"):
+            items.append({"title": title, "when": ch})
+    return items if len(items) >= 2 else []
+
+
 def mock_planner(message: str, history: list | None = None, persona_key: str = None) -> dict:
     """无密钥时处理规划对话（人话：一个会查空档、会给候选、会等你确认的极简助手）。
 
@@ -1808,6 +1861,35 @@ def mock_planner(message: str, history: list | None = None, persona_key: str = N
         # 都没写入（比如撞课），把原因原样告诉学生，让他换时间
         return {"answer": "\n".join(results), "options": [], "awaiting_choice": False}
 
+    # 3.5) 一句话多件不同的事 → 无 Key 也出一张批量卡。
+    #      Mock 原来只认单件：这句会被当成一件，只摊一组候选；
+    #      批量卡是真实 Agent 才有的能力（propose_todos_batch）。这里把拆出来的
+    #      每件交给同一个 `propose_todo_tool` 定时间，再合成一张 `todo_add_batch`。
+    _batch_items = _mock_batch_items(msg)
+    if _batch_items:
+        try:
+            _batch_data = json.loads(propose_todos_batch(_batch_items))
+        except Exception:
+            _batch_data = {}
+        _batch_prop = (_batch_data.get("__proposal__")
+                       if isinstance(_batch_data, dict) else None)
+        if isinstance(_batch_prop, dict):
+            _n = len(_batch_prop.get("items") or [])
+            return {
+                "answer": f"我拆成 {_n} 件事，勾选要排的，点【加入日程】才真的加进去～",
+                "options": [_batch_prop],
+                "awaiting_choice": True,
+            }
+        _missing = (_batch_data.get("missing")
+                    if isinstance(_batch_data, dict) else None) or []
+        if _missing:
+            _names = "、".join(it["title"] for it in _batch_items)
+            return {
+                "answer": (f"我拆成了 {_names}，但还没定下日子（或排不进）——"
+                           "补一句哪天（比如周六），我再排。"),
+                "options": [], "awaiting_choice": False,
+            }
+
     # 4) 学生随口一句应答（「好的」「嗯」）或没说清要做什么的话 —— **不摊候选卡**。
     #    以前这里无条件兜底：卡上的"任务名"就是那句原话本身——
     #    实测「你帮我找一个合适的时间」整句被印在卡上当代办名。
@@ -1828,7 +1910,12 @@ def mock_planner(message: str, history: list | None = None, persona_key: str = N
     want = wanted_minutes(msg)
     min_min = want if want is not None else 60
     weekend = any(w in msg for w in _WEEKEND_WORDS)
-    if weekend:
+    # ★ 学生报了具体日子（「周六」「明天」「下周三」）就只找那一天；
+    #   以前 Mock 只认「周末」和今天+0/1/2，连「周六早上去图书馆」都会落到周三。
+    _one_day = _pick_date(msg)
+    if _one_day:
+        days = [_one_day]
+    elif weekend:
         # 「周末/双休」→ 下一个即将到来的周六+周日，同一把尺没有特例：
         #   周三说 → 周六(+3)/周日(+4)；今天就是周六 → 今天+明天；
         #   今天是周日 → 按下周六日算(+6/+7)（这个周末只剩今天，与"往后找"同解）。
@@ -1836,19 +1923,25 @@ def mock_planner(message: str, history: list | None = None, persona_key: str = N
         days = [(base + datetime.timedelta(days=sat_off + k)).isoformat() for k in (0, 1)]
     else:
         days = [(base + datetime.timedelta(days=off)).isoformat() for off in (0, 1, 2)]
+    # ★ 按「上午/下午/晚上」的窗口裁一遍：Mock 原来直接拿 find_free_slots 的
+    #   07:00 起手，和 B8 的真实路径（早上 08:00 起手）不一致。
+    win_lo, win_hi = _prefer_window(msg)
     opts = []
     for d in days:
         for s in find_free_slots(d, min_min):
             if "error" in s or "info" in s:
                 continue
+            cs = _clip_slot_to_window(s, win_lo, win_hi, min_min)
+            if cs is None:
+                continue
             opts.append({
-                "id": f"{d}-{s['start']}",
+                "id": f"{d}-{cs['start']}",
                 "title": _guess_title(msg),
                 "date": d,
                 "weekday": s["weekday"],
-                "start": s["start"],
-                "end": s["end"],
-                "minutes": s["minutes"],
+                "start": cs["start"],
+                "end": cs["end"],
+                "minutes": cs["minutes"],
             })
             if len(opts) >= 3:
                 break
@@ -1863,7 +1956,9 @@ def mock_planner(message: str, history: list | None = None, persona_key: str = N
         for d in days:
             for s in find_free_slots(d, 1):
                 if "error" not in s and "info" not in s:
-                    probe.append(s["minutes"])
+                    cs = _clip_slot_to_window(s, win_lo, win_hi, 1)
+                    if cs:
+                        probe.append(cs["minutes"])
         if want is not None and probe:
             return {
                 "answer": (f"{'这个周末' if weekend else '最近几天'}的空档最长只有一段约 "
