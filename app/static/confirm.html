@@ -303,8 +303,10 @@ const KIND = {
       // 时间是**系统替他挑的**（他选了"还没定，你帮我挑"）→ 必须说清"为什么排在这儿"。
       // 不说的话，他看到的是一个自己从没提过的时间点，第一反应就是"凭什么"。
       const why = p.reason ? `<div class="why">🤖 ${esc(p.reason)}</div>` : "";
-      return `<p class="summary">${esc(p.title || "待办")}</p>
-        <div class="meta">${esc(p.date)}（${esc(p.weekday || "")}）
+      const rep = p.repeat === "daily" ? "🔁 每天 · "
+        : (p.repeat === "weekly" ? "🔁 每周 · " : "");
+      return `<p class="summary">${rep}${esc(p.title || "待办")}</p>
+        <div class="meta">${rep ? "从 " + esc(p.date) + " 起" : esc(p.date) + "（" + esc(p.weekday || "") + "）"}
           ${esc(p.start)}-${esc(p.end)}${p.minutes ? " · 约 " + Number(p.minutes) + " 分钟" : ""}</div>
         ${why}`;
     },
@@ -328,8 +330,10 @@ const KIND = {
   todo_pick: {
     icon: "📝", title: "加入日程（选定时段）", confirm: "确认加入", danger: false,
     render(p) {
-      return `<p class="summary">${esc(p.title || "待办")}</p>
-        <div class="meta">${esc(p.date)}（${esc(p.weekday || "")}）
+      const rep = p.repeat === "daily" ? "🔁 每天 · "
+        : (p.repeat === "weekly" ? "🔁 每周 · " : "");
+      return `<p class="summary">${rep}${esc(p.title || "待办")}</p>
+        <div class="meta">${rep ? "从 " + esc(p.date) + " 起" : esc(p.date) + "（" + esc(p.weekday || "") + "）"}
           ${esc(p.start)}-${esc(p.end)}</div>`;
     },
     async apply(p) {

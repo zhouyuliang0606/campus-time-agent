@@ -7413,8 +7413,11 @@ async def todo_items_add(req: Request):
         if is_past_date(date):
             bad.append(f"第 {i} 条排在 {date}，那天已经过去了")
             continue
+        rep = str(row.get("repeat") or "").strip()
+        if rep not in (REPEAT_NONE, REPEAT_WEEKLY, REPEAT_DAILY):
+            rep = REPEAT_NONE
         clean.append({"title": title[:40], "date": date, "start": start, "end": end,
-                      "note": str(row.get("note") or "").strip()[:80]})
+                      "note": str(row.get("note") or "").strip()[:80], "repeat": rep})
     if bad:
         return JSONResponse({"error": "这批一条也没写进去：" + "；".join(bad)
                                      + "。改一下再点，我不写半批。"}, status_code=400)

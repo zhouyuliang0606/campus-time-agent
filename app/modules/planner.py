@@ -4105,7 +4105,7 @@ def auto_todo_proposal(text: str, minutes: int = 0) -> dict | None:
 
 
 def propose_todo_tool(title: str, when: str = "", date: str = "",
-                      start: str = "", end: str = "") -> str:
+                      start: str = "", end: str = "", repeat: str = "") -> str:
     """把"建议"变成一张**能点的确认条**（只读，不写库）。
 
     为什么需要它：学生问"哪天有空复习高数"，Agent 找完空档会给出建议，
@@ -4144,6 +4144,15 @@ def propose_todo_tool(title: str, when: str = "", date: str = "",
     _rej = period_reject(_raw)
     if _rej:
         return _rej
+    # 重复档的判据只有 `repeat_of` 一处（weekly 优先、daily 其次）；
+    # 模型显式传的 repeat 只在原话里没带「每天/每周」时兜底。
+    rep = repeat_of(_raw)
+    if not rep and repeat in (REPEAT_WEEKLY, REPEAT_DAILY):
+        rep = repeat
+    if rep == REPEAT_DAILY:
+        # 每天类：date 只是「从哪天开始」的锚点。整句 `_pick_date` 会把「以后天天」里的
+        # 「天天」误读成「后天」，所以只认起手式（与 `todo_slots_proposal` 同一口径），没有就今天。
+        day = start_anchor(_raw) or clock.today().isoformat()
     begin, finish = _pick_span(blob)
     if not begin and start:
         begin, _ = _pick_span(start)
@@ -4193,6 +4202,12 @@ def propose_todo_tool(title: str, when: str = "", date: str = "",
             finish = to_hhmm(to_minutes(begin) + 60)
     if not finish:
         finish = to_hhmm(to_minutes(begin) + 60)
+    if rep == REPEAT_DAILY:
+        summary = f"{name}｜每天（从 {day} 起）{begin}-{finish}"
+    elif rep == REPEAT_WEEKLY:
+        summary = f"{name}｜每{_weekday_name(day)} {begin}-{finish}"
+    else:
+        summary = f"{name}｜{day}（{_weekday_name(day)}）{begin}-{finish}"
     prop = {
         "kind": "todo_add",
         "title": name,
@@ -4201,14 +4216,27 @@ def propose_todo_tool(title: str, when: str = "", date: str = "",
         "end": finish,
         "weekday": _weekday_name(day),
         "minutes": to_minutes(finish) - to_minutes(begin),
-        "summary": f"{name}｜{day}（{_weekday_name(day)}）{begin}-{finish}",
+        "summary": summary,
     }
+    if rep:
+        prop["repeat"] = rep
     if auto_slot:
         prop["auto"] = True
-    human = (f"确认条已经挂在下面了：《{name}》{day}（{_weekday_name(day)}）"
-             f"{begin}-{finish}。点【确认加入】才会写进日程；"
-             f"你只要说一句『你可以点确认条上的按钮，或直接回确认』，"
-             f"**禁止说已经写好了**。")
+    if rep == REPEAT_DAILY:
+        human = (f"确认条已经挂在下面了：《{name}》是**每天**的习惯（从 {day} 起，每天 {begin}-{finish}）。"
+                 f"它只进代办清单、不画进日程格子；点【确认加入】只建一条。"
+                 f"你只要说一句『你可以点确认条上的按钮，或直接回确认』，"
+                 f"**禁止说已经写好了**。")
+    elif rep == REPEAT_WEEKLY:
+        human = (f"确认条已经挂在下面了：《{name}》是**每{_weekday_name(day)}**（{begin}-{finish}）。"
+                 f"点【确认加入】只建一条，以后每周都出现。"
+                 f"你只要说一句『你可以点确认条上的按钮，或直接回确认』，"
+                 f"**禁止说已经写好了**。")
+    else:
+        human = (f"确认条已经挂在下面了：《{name}》{day}（{_weekday_name(day)}）"
+                 f"{begin}-{finish}。点【确认加入】才会写进日程；"
+                 f"你只要说一句『你可以点确认条上的按钮，或直接回确认』，"
+                 f"**禁止说已经写好了**。")
     if auto_slot:
         human += ("（这个时间段是你替他从那天的空档里挑的，说清楚『我看 XX 空着，就排这儿了』，"
                   "并补一句『这个点不合适就说得改到几点』。）")
@@ -7131,6 +7159,7 @@ def propose_todos_batch(items: list) -> str:
             date=str(it.get("date") or ""),
             start=str(it.get("start") or ""),
             end=str(it.get("end") or ""),
+            repeat=str(it.get("repeat") or ""),
         )
         try:
             data = json.loads(raw)
@@ -7143,6 +7172,7 @@ def propose_todos_batch(items: list) -> str:
                 "date": prop.get("date") or "",
                 "start": prop.get("start") or "",
                 "end": prop.get("end") or "",
+                "repeat": prop.get("repeat") or "",
                 "note": "",
                 "checked": True,
             })
@@ -7178,6 +7208,7 @@ def propose_todos_batch_tool_tool() -> Tool:
             "学生一句话要加两件及以上（'两个待办''一个…一个…''分别'）时，**必须用它一次**，"
             "不要对每件分别调 propose_todo_mode_tool / propose_todo_tool / propose_todo_slots_tool。"
             "items 每项给 title；时间能给就给 when/date/start/end，只给哪天也行（系统挑空档）。"
+            "每项也可以带 repeat=daily/weekly（每天/每周重复）；没带就按 when 里的『每天/每周几』判断。"
             "例：[{\"title\":\"去图书馆\",\"when\":\"周六早上\"},{\"title\":\"去健身房\",\"when\":\"周日\"}]"
             "没定下时间的会进 missing，不要替它编。"
             "⛔ 其中只要有一件是**往周表里加课**（'加一节 / 加门课'），不要塞进 items；"
@@ -7201,6 +7232,9 @@ def propose_todos_batch_tool_tool() -> Tool:
                                       "description": "开始钟点，如 09:00"},
                             "end": {"type": "string", "pattern": r"^\d{2}:\d{2}$",
                                     "description": "结束钟点，如 10:30"},
+                            "repeat": {"type": "string", "enum": ["", "daily", "weekly"],
+                                       "description": "这件是每天/每周重复才填；没说留空",
+                                       "default": ""},
                         },
                         "required": ["title"],
                         "additionalProperties": False,
@@ -7590,8 +7624,10 @@ def propose_todo_tool_tool() -> Tool:
             "用 propose_course_change(op=add)。用错了的结果是：课表一个字没变、日程里多出一条事，"
             "而他明明是要排课。（Agent 模式下「加课优先于加待办」没有确定性分支兜底，"
             "这一路只有这句描述在守。）"
-            "⛔ 学生说的那件事**每周/每天重复**时，本工具**不支持重复**（入参里没有 repeat）："
-            "如实说明这一限制，不要默默加成一次性 —— 那会把每天的习惯改成只这一天。"
+            "学生说的那件事**每周/每天重复**时照样能用：把学生原话放进 when（如 '每天 21:00-21:30'、"
+            "'每周三 19:00-20:00'），或显式给 repeat=daily/weekly；系统只建**一条**，"
+            "每天/每周都出现（daily 只进代办清单、不画进日程格子）。"
+            "每月/每年这类还不支持：如实说明这一限制，不要默默加成一次性。"
             "调用成功界面上会挂出【确认加入】按钮，学生点了才写库；"
             "没调用这个工具就不要说'提案已发给你'。"
         ),
@@ -7610,6 +7646,9 @@ def propose_todo_tool_tool() -> Tool:
                           "default": ""},
                 "end": {"type": "string", "description": "结束时间，如 '18:00'；可空（默认一小时）",
                         "default": ""},
+                "repeat": {"type": "string", "enum": ["", "daily", "weekly"],
+                           "description": "学生说是每天/每周重复才填：daily=每天，weekly=每周几；没说留空",
+                           "default": ""},
             },
             "required": ["title"],
             "additionalProperties": False,
@@ -7757,6 +7796,7 @@ def propose_todo_slots_tool_tool() -> Tool:
             "勾完点【加入日程】才由系统写库。"
             "⛔ 不要先出二选一卡、也不要为了凑时间反问学生'你想几点'（他要的就是'哪几段空着'）；"
             "⛔ 学生已经报了准点时改用 propose_todo_tool；"
+            "学生说『每天/每周几』时也用它：把原话放进 when，卡会按每天/每周落成一条重复（不占日历格子）。"
             "⛔ 没调用工具就不要说'提案已发给你'、更不要说'已经排好了'。"
         ),
         parameters={

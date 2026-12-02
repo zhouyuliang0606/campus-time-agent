@@ -1624,7 +1624,7 @@ html.gx-glass[data-gx-refine="on"] .composer, html.gx-glass[data-gx-refine="on"]
         mbox.innerHTML = `<div class="info">` + mItems.map((it, i) =>
           `<label class="slot-row" data-i="${i}">
              <input type="checkbox" class="mat-cb" value="${i}"${it.checked === false ? "" : " checked"}>
-             <span><b>${esc(it.title || "待办")}</b> ${esc(it.date || "")} ${esc(it.start || "")}-${esc(it.end || "")}</span>
+             <span><b>${esc(it.title || "待办")}</b> ${it.repeat === "daily" ? "🔁 每天 " : (it.repeat === "weekly" ? "🔁 每周 " : "")}${esc(it.date || "")} ${esc(it.start || "")}-${esc(it.end || "")}</span>
            </label>`).join("") + `</div>`;
         wrap.appendChild(mbox);
         if ((mc.missing || []).length) {
@@ -1646,7 +1646,8 @@ html.gx-glass[data-gx-refine="on"] .composer, html.gx-glass[data-gx-refine="on"]
               const it = mItems[Number(cb.value)];
               if (it) {
                 picked.push({ title: it.title, date: it.date, start: it.start,
-                              end: it.end, note: it.note || "" });
+                              end: it.end, note: it.note || "",
+                              repeat: it.repeat || "" });
               }
             }
           });
@@ -1707,8 +1708,10 @@ html.gx-glass[data-gx-refine="on"] .composer, html.gx-glass[data-gx-refine="on"]
         adds.forEach(card => {
           const box = document.createElement("div");
           box.className = "opt-card checked";
+          const repBadge = card.repeat === "daily" ? "🔁 每天 · "
+            : (card.repeat === "weekly" ? "🔁 每周 · " : "");
           box.innerHTML = `<div class="info"><b>${esc(card.title || "待办")}</b>` +
-            `<div class="meta">${esc(card.date || "")}（${esc(card.weekday || "")}）` +
+            `<div class="meta">${repBadge}${esc(card.date || "")}（${esc(card.weekday || "")}）` +
             ` ${esc(card.start || "")}-${esc(card.end || "")}` +
             ` · 约 ${esc(card.minutes != null ? card.minutes : "?")} 分钟</div></div>`;
           wrap.appendChild(box);
@@ -1727,6 +1730,8 @@ html.gx-glass[data-gx-refine="on"] .composer, html.gx-glass[data-gx-refine="on"]
                 body: JSON.stringify({
                   title: card.title, date: card.date,
                   start: card.start, end: card.end, note: card.note || "",
+                  // 重复档必须一起递：daily/weekly 的卡少了这格，确认后只剩一次性
+                  repeat: card.repeat || "",
                   old_todo_id: card.old_todo_id || "",
                   session_id: sessionId(),   // 好让"已加入日程"这句话进历史，刷新后还在
                   // from_card = 「这是点卡片上的【确认加入】走到这里的」，后端据此在写成功后**销卡**（#33）。

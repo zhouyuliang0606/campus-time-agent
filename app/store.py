@@ -1407,6 +1407,9 @@ def add_todos_batch(rows: list) -> tuple:
             skipped.append({"title": title, "date": date, "start": start, "end": end})
             continue
         have.add(key)
+        rep = str(row.get("repeat") or "").strip()
+        if rep not in REPEAT_VALUES:
+            rep = REPEAT_NONE
         item = {
             "id": uuid.uuid4().hex[:8],
             "title": title,
@@ -1418,6 +1421,15 @@ def add_todos_batch(rows: list) -> tuple:
             "status": "planned",
             "created_at": _now(),
         }
+        if rep == REPEAT_DAILY:
+            # 习惯只需要 done_dates：少了它，勾今天会把整条划掉（同 add_todo 的理由）
+            item["repeat"] = rep
+            item["done_dates"] = []
+        elif rep == REPEAT_WEEKLY:
+            wd = iso_weekday_of(date) or 0
+            item["repeat"] = rep
+            item["weekday"] = wd if 1 <= wd <= 7 else 0
+            item["done_dates"] = []
         todos.append(item)
         added.append(item)
     if added:
