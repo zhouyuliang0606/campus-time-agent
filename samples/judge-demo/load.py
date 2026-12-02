@@ -24,6 +24,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 DEMO_JSON = os.path.join(HERE, "demo_state.json")
 BAK_MARK = ".bak-judge-demo-"
+MANIFEST = ".judge-demo-manifest.json"
 
 
 def _now() -> str:
@@ -60,15 +61,6 @@ def _backup(path: str):
     return bak
 
 
-def _latest_backup(path: str):
-    folder = os.path.dirname(path) or "."
-    prefix = os.path.basename(path) + BAK_MARK
-    if not os.path.isdir(folder):
-        return None
-    cands = [os.path.join(folder, n) for n in os.listdir(folder) if n.startswith(prefix)]
-    return max(cands, key=os.path.getmtime) if cands else None
-
-
 def _student_paths(data_dir: str, student: str):
     tdir = os.path.join(data_dir, "student", student)
     return os.path.join(tdir, "timetable.json"), os.path.join(tdir, "todos.json")
@@ -102,10 +94,21 @@ def do_load(data_dir: str, student: str) -> int:
     timetable = {"updated_at": _now(), "courses": demo.get("timetable", {}).get("courses", [])}
 
     tpath, dpath = _student_paths(data_dir, student)
-    backups = [b for b in (_backup(tpath), _backup(dpath)) if b]
+    tdir = os.path.dirname(tpath)
+    files = {}
+    for path in (tpath, dpath):
+        existed = os.path.exists(path)
+        bak = _backup(path)
+        files[os.path.basename(path)] = {
+            "existed": existed,
+            "backup": os.path.basename(bak) if bak else "",
+        }
     _write_json(tpath, timetable)
     _write_json(dpath, {"todos": todos})
+    # 清单记下“装之前每个文件在不在、备份叫什么”——reset 才能把“装载时新建的文件”也还原掉。
+    _write_json(os.path.join(tdir, MANIFEST), {"files": files})
     print(f"已装载：{student} 课表 {len(timetable['courses'])} 门 / 待办 {len(todos)} 条（日期按今天推算）")
+    backups = [os.path.join(tdir, v["backup"]) for v in files.values() if v["backup"]]
     if backups:
         print("装载前的文件已备份：")
         for b in backups:
@@ -115,21 +118,39 @@ def do_load(data_dir: str, student: str) -> int:
 
 
 def do_reset(data_dir: str, student: str) -> int:
-    """只还原本脚本做过的备份；没有备份就什么都不动（不去清别人的数据）。"""
-    tpath, dpath = _student_paths(data_dir, student)
-    restored = []
-    for path in (tpath, dpath):
-        bak = _latest_backup(path)
-        if bak:
+    """还原装载前的状态：有备份的还原，装载时新建的文件删掉；从没装载过就不动。"""
+    tpath, _ = _student_paths(data_dir, student)
+    tdir = os.path.dirname(tpath)
+    manifest_path = os.path.join(tdir, MANIFEST)
+    manifest = _read_json(manifest_path, None)
+    if not isinstance(manifest, dict) or not isinstance(manifest.get("files"), dict):
+        print("没有找到本脚本的装载记录，未改动任何文件。")
+        return 0
+    restored, removed = [], []
+    for name, info in (manifest.get("files") or {}).items():
+        path = os.path.join(tdir, name)
+        bak_name = (info or {}).get("backup") or ""
+        bak = os.path.join(tdir, bak_name) if bak_name else None
+        if bak and os.path.exists(bak):
             shutil.copy2(bak, path)
             os.remove(bak)
             restored.append(path)
-    if not restored:
-        print("没有找到由本脚本做的备份，未改动任何文件。")
-        return 0
-    print("已还原装载前的文件：")
-    for p in restored:
-        print("  " + p)
+        elif not (info or {}).get("existed"):
+            # 装载前这个文件不存在 → 装载时是我们新建的，删掉才算还原
+            if os.path.exists(path):
+                os.remove(path)
+                removed.append(path)
+    os.remove(manifest_path)
+    if restored:
+        print("已还原装载前的文件：")
+        for p in restored:
+            print("  " + p)
+    if removed:
+        print("已删除装载时新建的文件（装载前本来没有）：")
+        for p in removed:
+            print("  " + p)
+    if not restored and not removed:
+        print("装载记录里没有需要还原的内容。")
     print("刷新学生端页面即可。")
     return 0
 
