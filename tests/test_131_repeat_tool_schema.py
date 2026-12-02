@@ -4,12 +4,14 @@
 现场：确定性分支一直支持 daily/weekly，但模型能调的 `propose_todo_tool` 入参没有 repeat、
 描述里还写着「本工具不支持重复」。Agent 模式下这句就落到模型手里，它只能如实说做不到。
 
-四批：
+五批：
   A 单件工具：每天 → repeat=daily + 锚点今天；每周几 → weekly + 星期几对得上；普通事不误标。
   B 批量工具：一件 daily、一件 weekly，各自带档不串。
   C 护栏：每月/每年仍明确拒绝；schema 里 repeat 只认三档；描述不再说"不支持"。
   D 落库：store.add_todos_batch 与 /api/todos/items_add 都把 repeat 写进去；
            前端两个确认口都把 repeat 一起发。
+  E 与删除/完成撞车：同名同日同时段的一条习惯 + 一条一次性，**不许**当成"重复的两份"
+           替他挑一条（等价判据必须含重复档）。
 """
 import datetime
 import json
@@ -142,13 +144,50 @@ def batch_d_write():
     return c.summary("D 批（落库/前端）")
 
 
+def batch_e_collision():
+    c = Checker()
+    title("E. 与删除撞车：习惯 + 一次性同名同日同时段，不许当成“重复的两份”")
+    with sandbox():
+        from app.store import add_todo
+        today = TODAY.isoformat()
+        add_todo("背单词", today, "21:00", "21:30", repeat="daily")
+        add_todo("背单词", today, "21:00", "21:30")
+        r = P.resolve_todo_remove("删掉背单词")
+        c.check("E1 一条习惯 + 一条一次性 → 必须问“哪一条”（many），不许替他挑",
+                r.get("status") == "many", str(r.get("status")))
+        dup = P._one_per_group(P.list_todos())
+        c.check("E4 「每个删一个」不把习惯和一次性算成重复",
+                not [x for x in dup if x.get("title") == "背单词"],
+                [x.get("title") for x in dup])
+
+    with sandbox():
+        from app.store import add_todo
+        today = TODAY.isoformat()
+        add_todo("交电费", today, "09:00", "09:30")
+        add_todo("交电费", today, "09:00", "09:30")
+        r = P.resolve_todo_remove("删掉交电费")
+        c.check("E2 两条真·一模一样的一次性 → 仍可直接出卡（等价判据没被改宽）",
+                r.get("status") == "ok", str(r.get("status")))
+
+    with sandbox():
+        from app.store import add_todo
+        today = TODAY.isoformat()
+        add_todo("晨跑", today, "07:00", "07:30", repeat="daily")
+        add_todo("晨跑", today, "07:00", "07:30", repeat="daily")
+        r = P.resolve_todo_remove("删掉晨跑")
+        c.check("E3 两条一样的每天习惯 → 删哪条都一样，仍可直接出卡",
+                r.get("status") == "ok", str(r.get("status")))
+    return c.summary("E 批（删除撞车）")
+
+
 def main():
     code = 0
     ran = 0
     for label, fn in (("A 批（单件）", batch_a_single),
                       ("B 批（批量）", batch_b_batch),
                       ("C 批（schema）", batch_c_schema),
-                      ("D 批（落库/前端）", batch_d_write)):
+                      ("D 批（落库/前端）", batch_d_write),
+                      ("E 批（删除撞车）", batch_e_collision)):
         ran += 1
         try:
             rc = fn()
@@ -158,7 +197,7 @@ def main():
             print(f"  \u274c {label} 崩了：{type(e).__name__}: {e}")
             rc = 1
         code = code or rc
-    assert ran == 4, f"只跑了 {ran}/4 批"
+    assert ran == 5, f"只跑了 {ran}/5 批"
     print("\n退出码：", code)
     raise SystemExit(code)
 
