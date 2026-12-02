@@ -27,9 +27,38 @@
 import io
 import os
 import re
+import socket
 
 from _harness import Checker, make_client, sandbox, title
 from app.store import set_settings
+import app.config as _cfg
+
+# ⚠️ 本机 DNS 可能被代理接管（如 Clash 的 fake-IP 把公网域名解析成 198.18.0.0/15），
+#    那样"该放"的 api.deepseek.com 会被 SSRF 闸门按保留地址拒掉 —— 闸门没错，是测试
+#    不该依赖本机 DNS。这里用桩解析把"公网 / 内网 / 解析不了"三种结果固定下来：
+#    · 认识的主机 → 固定返回（公网或内网）；
+#    · .invalid 后缀 → 抛 gaierror（保留"解析不了"那一路）；
+#    · 其它主机 → 仍走真解析（目前没有测试依赖它）。
+_REAL_GAI = socket.getaddrinfo
+_STUB_HOSTS = {
+    "api.deepseek.com": "93.184.216.34",
+    "open.bigmodel.cn": "93.184.216.34",
+    "private.example": "10.0.0.7",
+}
+
+
+def _stub_gai(host, port, *args, **kwargs):
+    h = str(host or "").rstrip(".").lower()
+    if h in _STUB_HOSTS:
+        return [(socket.AF_INET, socket.SOCK_STREAM, socket.IPPROTO_TCP, "",
+                 (_STUB_HOSTS[h], port or 443))]
+    if h.endswith(".invalid"):
+        raise socket.gaierror(socket.EAI_NONAME, "stub: invalid TLD")
+    return _REAL_GAI(host, port, *args, **kwargs)
+
+
+socket.getaddrinfo = _stub_gai
+_cfg._IP_CACHE.clear()
 
 MAIN = "app/main.py"
 CLIENT = "app/llm/client.py"
@@ -64,6 +93,14 @@ def batch_a_validator():
             c.check(f"该放：{u!r}", got.startswith("https://"), got)
         except BaseUrlError as e:
             c.check(f"该放：{u!r}", False, f"被误拦：{e}")
+
+    # 域名解析到内网 IP 时必须拦（桩解析：private.example → 10.0.0.7）
+    resolved_private_blocked = False
+    try:
+        validate_base_url("https://private.example/v1")
+    except BaseUrlError:
+        resolved_private_blocked = True
+    c.check("域名解析到内网 IP 时也拦（桩解析，不依赖本机 DNS）", resolved_private_blocked)
 
     # 尾部点（FQDN 写法）不该被当成另一个主机
     c.check("尾部点不影响放行（api.deepseek.com. 是同一个主机）",
