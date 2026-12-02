@@ -297,11 +297,11 @@ CampusTime/
 │   ├── _check_static_js.js   JS 语法闸：扫 `app/static` 全部页面的内联 script 与外链 `.js`
 │   ├── _harness.py             测试工具箱：Checker 打分员 + sandbox 数据沙箱 + make_client 假浏览器
 │   └── test_*_*.py           分主题各一批（文件数随开发增长，`ls tests/test_*.py | wc -l` 即知；最新几批见 `ls tests/test_*.py | tail`）
-├── samples/                    合成/脱敏演示数据：timetable_sample.*、kb/（知识库测试样本）
+├── samples/                    合成/脱敏演示数据：timetable_sample.*、kb/（知识库测试样本）、judge-demo/（一键装载的课表+待办）
 ├── demo_timetable/             三份课表样例（xlsx / txt / docx，可直接上传演示）
 ├── ai-prompts/                 ★ AI 协同开发 Prompt 快照（份数随会话增长，`ls ai-prompts/*.md` 即知）
 ├── ai-logs/                    开发日记（早期迭代）
-├── docs/                       技术文档 PDF + 生成脚本 + 演示视频分镜
+├── docs/                       技术文档 PDF + 生成脚本 + 演示视频分镜 + intro_shots/（作品介绍 PDF 的界面截图）
 ├── EXPLAIN.md                  每个文件「人话在干啥」
 ├── requirements.txt            依赖清单
 └── .env.example                密钥样板
@@ -672,11 +672,13 @@ pytest
   都按学号过滤。台账是本地的演示 JSON（`app/data/express.json` 8 件、`app/data/takeout.json` 5 单，
   按 owner 分成 admin1 / admin2 / demo），**没有对接真实驿站系统**；未登录（无身份）时按 demo 口径
   各只看到 1 条，看起来像空的 —— 那是演示公共库的口径，不是这两块没做。
-- **没有真实用户数据 / 真实部署验证**：仓库里是合成课表与虚构知识库样本（`demo_timetable/`、`samples/kb/`），
+- **没有真实用户数据 / 真实部署验证**：仓库里是合成课表与虚构知识库样本（`demo_timetable/`、`samples/kb/`、`samples/judge-demo/`），
   效果来自作者自测与小样本验证；真实校园部署还要补鉴权、审计与数据授权。
 - **演示视频需本地录制**：沙箱环境无法录屏，逐镜脚本见 `docs/演示视频分镜.md`。
-- **周期性待办只到"每周某一天"**：标了 weekly 的那条会跟着星期几往后长（`todo_occurs_on` 展开，上限 `WEEKLY_HORIZON_MONTHS = 3` 个月，#39），
-  「一周去三次」这种**频次**目前仍是铺 N 条独立待办，不是一条会自己长出来的习惯（#35 的口径，见 §8 路线图）。
+- **周期性待办支持「每天」与「每周某一天」**：标了 daily / weekly 的那条**只建一条**，按天往后展开
+  （weekly 上限 `WEEKLY_HORIZON_MONTHS = 3` 个月，#39；daily 只进代办清单、不画日历格子）；
+  「一周去三次」这种**频次**仍是铺 N 条独立待办，不是一条会自己长出来的习惯（#35 的口径，见 §8 路线图）；
+  「每月 / 每年」明确不支持，不会假装成一次性。
 
 ---
 
