@@ -4906,11 +4906,15 @@ def _one_per_group(items: list) -> list:
 def _equiv_key(item: dict) -> tuple:
     """两条待办"在业务上等价"的判据（人话：删哪条学生看到的日程都一样）。
 
-    标题 + 日期 + 起止 + 状态，四项全同才算等价。
+    标题 + 日期 + 起止 + 状态 + **重复档**，五项全同才算等价。
     状态必须进 key：一条 planned、一条 done 的两条同名待办，删哪条**不一样**。
+    重复档也必须进 key（2026-12-02）：一条「每天」的习惯和一条一次性、
+    同名同日同时段的两条，删哪条**不一样**——一个以后天天都有、一个只这一次。
+    少了这一维，删除/完成会把它们当成"重复的两份"替他挑一条。
     """
     return (item.get("title", ""), item.get("date", ""),
-            item.get("start", ""), item.get("end", ""), item.get("status", ""))
+            item.get("start", ""), item.get("end", ""), item.get("status", ""),
+            item.get("repeat", "") or "", item.get("weekday", 0) or 0)
 
 
 def _single_equiv_group(items: list) -> list | None:
