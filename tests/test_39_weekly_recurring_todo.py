@@ -691,8 +691,9 @@ def batch_i_daily_habit():
             pl.count("=> todoOccurs(") == 0, pl.count("=> todoOccurs("))
     c.check("confirm.html 的候选卡把 daily 显出来（不显就是 surprise）",
             'p.repeat === "daily"' in cf and "每天重复" in cf)
-    c.check("后端三处 repeat 白名单都认 daily（漏一处=前端传 daily 被退回一次性）",
-            mn.count("(REPEAT_NONE, REPEAT_WEEKLY, REPEAT_DAILY)") == 3,
+    c.check("后端四处 repeat 白名单都认 daily（单条/候选时段/材料批量/单件工具流；"
+            "漏一处=前端传 daily 被退回一次性）",
+            mn.count("(REPEAT_NONE, REPEAT_WEEKLY, REPEAT_DAILY)") == 4,
             mn.count("(REPEAT_NONE, REPEAT_WEEKLY, REPEAT_DAILY)"))
     # 角标：数的是"今天还没勾掉的"，必须含习惯，所以它问的是 todoOccurs 而不是被滤过的那份
     c.check("红角标在侧栏和代办标题各一颗，且数的是 todoOccurs（含习惯）",

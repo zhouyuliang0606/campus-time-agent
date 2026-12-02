@@ -799,11 +799,12 @@ def batch_p_exit_and_gate():
             "模型收到一个没见过的出口就会把同一个过去的点再传一遍）",
             "past_slot" in (t.description or ""), str((t.description or "")[:60]))
     own_pl = _P2.build_tools()
-    c.check("P20 §1.3 那两行在 `propose_todo_tool` 的说明书里：加课别用我（指向 op=add）/ 不支持重复"
-            "（Agent 模式下确定性加课分支**走不到**，这句是那一路上唯一的优先闸）",
-            "propose_course_change" in (tools["propose_todo_tool"].description or "")
-            and "不支持重复" in (tools["propose_todo_tool"].description or ""),
-            (tools["propose_todo_tool"].description or "")[-90:])
+    _desc = tools["propose_todo_tool"].description or ""
+    c.check("P20 §1.3 那几行在 `propose_todo_tool` 的说明书里：加课别用我（指向 op=add）/ "
+            "每天每周支持、每月每年不支持（Agent 模式下确定性加课分支**走不到**，"
+            "加课那句是那一路上唯一的优先闸）",
+            "propose_course_change" in _desc and "daily" in _desc and "每月" in _desc,
+            _desc[-90:])
     c.check("P21 `list_todos_range` 说明书里有「放宽再查一次」（治 C2 那套视野：查空了别直接回「没有」）"
             "⚠️ 这只工具在 planner **自己**那 13 只里（`build_tools()`），不在 scheduling 那 8 只里 —— "
             "拿错工具箱就是 KeyError（我自己撞了一次）",
