@@ -87,6 +87,8 @@ def batch_a_load():
                         for n in ("workorders.json", "services.json", "uploads.json")))
         baks = glob.glob(os.path.join(tdir, "*.bak-judge-demo-*"))
         c.check("A7 装载前先备份原文件（两份都在）", len(baks) == 2, str(len(baks)))
+        c.check("A8 装载时写下清单（reset 靠它判断哪些文件是这次新建的）",
+                os.path.exists(os.path.join(tdir, ".judge-demo-manifest.json")))
     finally:
         shutil.rmtree(root, ignore_errors=True)
     return c.summary("A 批（装载）")
@@ -106,8 +108,9 @@ def batch_b_reset():
         c.check("B1 --reset 成功（退出码 0）", r.returncode == 0, (r.stdout or r.stderr)[-120:])
         c.check("B2 课表还原成装载前那份", tt == ORIG_TT)
         c.check("B3 待办还原成装载前那条", td == ORIG_TODOS)
-        c.check("B4 备份用过即删（不堆 .bak）",
-                not glob.glob(os.path.join(tdir, "*.bak-judge-demo-*")))
+        c.check("B4 备份用过即删（不堆 .bak / 清单）",
+                not glob.glob(os.path.join(tdir, "*.bak-judge-demo-*"))
+                and not os.path.exists(os.path.join(tdir, ".judge-demo-manifest.json")))
         r2 = _run("--data-dir", root, "--student", "admin1", "--reset")
         c.check("B5 再跑一次 reset：没有备份就不改动（文件仍是原内容）",
                 r2.returncode == 0 and _read(os.path.join(tdir, "timetable.json")) == ORIG_TT
@@ -120,6 +123,24 @@ def batch_b_reset():
                     r3.returncode == 0 and not leftover)
         finally:
             shutil.rmtree(empty, ignore_errors=True)
+
+        # 装载前只有课表、没有 todos.json：reset 必须把“装载时新建的 todos”删掉才算还原
+        root2 = tempfile.mkdtemp(prefix="ct-demo-created-")
+        try:
+            folder = os.path.join(root2, "student", "admin1")
+            os.makedirs(folder)
+            with open(os.path.join(folder, "timetable.json"), "w", encoding="utf-8") as f:
+                json.dump(ORIG_TT, f, ensure_ascii=False)
+            _run("--data-dir", root2, "--student", "admin1")
+            dpath = os.path.join(folder, "todos.json")
+            c.check("B7 装载前没有 todos.json → 装载后有 5 条", os.path.exists(dpath)
+                    and len(_read(dpath)["todos"]) == 5)
+            _run("--data-dir", root2, "--student", "admin1", "--reset")
+            c.check("B8 reset 删掉装载时新建的 todos，并把课表还原",
+                    not os.path.exists(dpath)
+                    and _read(os.path.join(folder, "timetable.json")) == ORIG_TT)
+        finally:
+            shutil.rmtree(root2, ignore_errors=True)
     finally:
         shutil.rmtree(root, ignore_errors=True)
     return c.summary("B 批（还原）")
