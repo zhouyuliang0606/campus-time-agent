@@ -729,8 +729,8 @@ story.append(Paragraph(
     "<b>不是。</b>本项目从零开发，未基于任何已有项目、模板或开源骨架。"
     "仓库的第一笔提交就是项目自身的初始化，此后 {} 个提交全部是本项目的演进。".format(COMMITS), BODY))
 story.append(Paragraph("外部依赖只有公开的第三方库，均通过 <font face='%s'>requirements.txt</font> 声明：" % FONT
-                       + "Web 框架（FastAPI / Uvicorn）、PDF 与文件解析（pypdf / python-docx / openpyxl / "
-                       "python-pptx）、表格导出（XlsxWriter）。除这些通用库之外，"
+                       + "Web 框架（FastAPI / Uvicorn）、PDF 与 Office 文件解析（pypdf / python-docx / "
+                       "openpyxl / python-pptx）。除这些通用库之外，"
                        "业务代码（判定层、排期引擎、工具循环、七个前端页面）100% 自己写。", BODY))
 story.append(Paragraph(
     "另需说明的一点：项目里确实存在「复用」—— 但复用的是<b>本项目自己早期的实现</b>。"
