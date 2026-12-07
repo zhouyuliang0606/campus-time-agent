@@ -94,7 +94,7 @@ async def main():
 
         # ---------- 03 多选候选卡（干净会话，第一句就是多段排期）----------
         page = await fresh_student(ctx)
-        await say(page, "这周安排两次打乒乓球，一次两小时")
+        await say(page, "周末安排两次打乒乓球，一次两小时")
         await shot(page, "03-学生端-多选候选卡.png")
         await page.close()
 
