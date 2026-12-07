@@ -31,6 +31,7 @@ from reportlab.platypus import (
     SimpleDocTemplate, Spacer, Table, TableStyle,
 )
 from reportlab.platypus.flowables import HRFlowable
+from PIL import Image as PILImage
 
 # ---------------------------------------------------------------- 字体（与
 # 技术文档同一套：优先嵌系统 TTF，嵌不进去才退回 CID。CID 不嵌入，
@@ -330,6 +331,32 @@ def shot_card(img_path, cap, iw, ih):
     return t
 
 
+DIAG_DIR = os.path.join(BASE, "intro-diagrams", "out")
+
+
+def diagram(fn, cap, max_h_mm=104):
+    """整幅流程图：白底细框 + 图注，宽度铺满版面。"""
+    p = os.path.join(DIAG_DIR, fn)
+    im = PILImage.open(p)
+    iw, ih = im.size
+    tw = W - 5 * mm
+    th = tw * ih / iw
+    if th > max_h_mm * mm:
+        th = max_h_mm * mm
+        tw = th * iw / ih
+    t = Table([[Image(p, width=tw, height=th)], [Paragraph(cap, CAP)]], colWidths=[W])
+    t.setStyle(TableStyle([
+        ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+        ("BACKGROUND", (0, 0), (-1, -1), colors.white),
+        ("BOX", (0, 0), (-1, -1), 0.6, RULE),
+        ("LEFTPADDING", (0, 0), (-1, -1), 3 * mm), ("RIGHTPADDING", (0, 0), (-1, -1), 3 * mm),
+        ("TOPPADDING", (0, 0), (0, 0), 3 * mm), ("BOTTOMPADDING", (0, 0), (0, 0), 2 * mm),
+        ("TOPPADDING", (0, 1), (0, 1), 0), ("BOTTOMPADDING", (0, 1), (0, 1), 3 * mm),
+    ]))
+    return t
+
+
 def footer(canvas, doc):
     canvas.saveState()
     canvas.setStrokeColor(RULE)
@@ -366,16 +393,25 @@ _cover_head = [
     Paragraph("一个把「学生说的那句人话」变成「日程里真的一条」的校园助手。", COVERLEAD),
     Paragraph("AI 只提案，系统才执行 —— 写库这件事从头到尾不归模型管。", COVERLEAD),
 ]
-_block = Table([[_cover_head]], colWidths=[W])
+_ci = PILImage.open(os.path.join(BASE, "intro_shots", "02-学生端对话-确认卡.png"))
+_ciw, _cih = _ci.size
+_img_a = Image(os.path.join(BASE, "intro_shots", "02-学生端对话-确认卡.png"),
+               width=44 * mm, height=44 * mm * _cih / _ciw)
+_img_b = Image(os.path.join(BASE, "intro_shots", "04-我的日程-周视图.png"),
+               width=44 * mm, height=44 * mm * _cih / _ciw)
+_block = Table([[_cover_head, [_img_a, Spacer(1, 3 * mm), _img_b]]],
+               colWidths=[W * 0.58, W * 0.42])
 _block.setStyle(TableStyle([
     ("BACKGROUND", (0, 0), (-1, -1), DEEP),
-    ("LEFTPADDING", (0, 0), (-1, -1), 13 * mm), ("RIGHTPADDING", (0, 0), (-1, -1), 13 * mm),
-    ("TOPPADDING", (0, 0), (-1, -1), 15 * mm), ("BOTTOMPADDING", (0, 0), (-1, -1), 15 * mm),
+    ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+    ("LEFTPADDING", (0, 0), (0, 0), 12 * mm), ("RIGHTPADDING", (0, 0), (0, 0), 4 * mm),
+    ("LEFTPADDING", (1, 0), (1, 0), 0), ("RIGHTPADDING", (1, 0), (1, 0), 10 * mm),
+    ("TOPPADDING", (0, 0), (-1, -1), 11 * mm), ("BOTTOMPADDING", (0, 0), (-1, -1), 11 * mm),
 ]))
-story += [Spacer(1, 22 * mm), _block, Spacer(1, 3 * mm),
+story += [Spacer(1, 12 * mm), _block, Spacer(1, 3 * mm),
           HRFlowable(width="100%", thickness=3, color=ACCENT, spaceBefore=0, spaceAfter=0)]
 
-story.append(Spacer(1, 13 * mm))
+story.append(Spacer(1, 9 * mm))
 _meta = [
     ("作品名称", "校园时间管家（CampusTime）"),
     ("作品类型", "AI 创新应用 · Web 应用（Python / FastAPI）"),
@@ -396,15 +432,15 @@ _mt.setStyle(TableStyle([
     ("LINEBELOW", (0, 0), (-1, -2), 0.4, RULE),
 ]))
 story.append(_mt)
-story.append(Spacer(1, 10 * mm))
+story.append(Spacer(1, 8 * mm))
 story.append(Paragraph(
     "本文件对应 2026 传智杯国赛《作品介绍文档》一节；代码、护栏与技术细节见仓库 "
     "<font face='%s'>docs/技术文档.pdf</font>（27 页）与 <font face='%s'>ai-prompts/</font>（%d 份材料）。"
     % (FONT, FONT, PROMPT_ALL), CAP))
 story.append(PageBreak())
 
-# ===== 第 2 页：一眼看 + 与表单七条要求的对应 =====
-story.append(Paragraph("本文件怎么读", H1))
+# ===== 第 2 页：一页看懂 =====
+story.append(Paragraph("一页看懂", H1))
 story.append(stat_strip([
     (str(COMMITS), "个提交"),
     (str(ROUTES), "条路由"),
@@ -413,27 +449,18 @@ story.append(stat_strip([
 ]))
 story.append(Spacer(1, 6 * mm))
 story.append(Paragraph(
-    "本文件对应表单第 6 项的七条要求，<b>逐条一节、顺序与要求一致</b>，"
-    "可以对着要求打勾读；架构细节不在这里（那是仓库里 27 页技术文档的事）。", BODY))
-_rows = [
-    ["表单要求", "章节", "一句话"],
-    ["(1) 项目详情及使用方式", "一", "它替学生省掉哪一步、谁在用、怎么起来、几条主要路径"],
-    ["(2) 项目亮点", "二", "五条；第一条是「AI 只提案，系统才执行」，且由护栏钉住"],
-    ["(3) AI 技术落地使用情况", "三", "模型干什么、不干什么；没配 Key 怎么降级；Prompt 怎么迭代"],
-    ["(4) 涉及的关键技术", "四", "十一项技术，各自用在哪、要点是什么"],
-    ["(5) 项目相关图片", "五", "八张真机界面，本地起服务现截，未做美化"],
-    ["(6) 是否发表或获奖", "六", "首次参赛；校赛初审通过、进入省赛推荐名单；本次报送国赛"],
-    ["(7) 是否基于其他项目", "七", "不是；从零开发，外部依赖逐个点名"],
-]
-story.append(kv_table(_rows, [42 * mm, 22 * mm, W - 64 * mm]))
-story.append(Spacer(1, 5 * mm))
-story.append(note(
-    "全篇的数字（提交数、路由数、自测项数、Prompt 材料份数）都是<b>构建文档时现算</b>的，不是手抄 —— "
-    "仓库里出现过「封面 81 条路由 / 附录 84 条」那种自相矛盾，就是因为一半数字是手写的。"))
+    "学生、管理员、驿站共用一个 Agent 引擎、一份知识库、一份模型配置。"
+    "<b>模型只参与“听懂”，写库只发生在学生确认之后。</b>", BODY))
+story.append(diagram("overview.png",
+                     "产品框架：三个端共享同一个引擎；AI 只提案，系统才执行。"))
 story.append(Spacer(1, 4 * mm))
+story.append(Paragraph(
+    "本文件按国赛表单七条要求逐条写成：<b>一</b> 项目详情与使用方式 · <b>二</b> 项目亮点 · "
+    "<b>三</b> AI 技术落地 · <b>四</b> 关键技术 · <b>五</b> 项目界面 · "
+    "<b>六</b> 发表与获奖 · <b>七</b> 是否基于其他项目。", BODY))
 story.append(note(
-    "<b>技术选型的一条原则：能写成确定性代码的，不交给模型。</b>"
-    "模型只出现在“听懂人话”和“组织答案”这两个位置上，别处一律让位给可复现的实现。"))
+    "全篇的数字（提交数、路由数、自测项数、Prompt 材料份数）都是<b>构建文档时现算</b>的，不是手抄。"
+    "技术选型只守一条：<b>能写成确定性代码的，不交给模型。</b>"))
 story.append(PageBreak())
 
 
@@ -449,6 +476,8 @@ story.append(Paragraph(
     "这个项目把「翻译」这一步接了下来：你说一句「周末安排两次打乒乓球，一次三小时」，"
     "它去查你的课表和已有待办，把这一段摊成几个空着的候选时段让你勾，"
     "勾完点一下【加入日程】才真的写进去。中间任何一步你没确认，库里一条都不会多。", BODY))
+story.append(diagram("pipeline.png",
+                     "核心工作流：模型只在第 1 步“听懂”；查空档、出卡、写库都由系统完成，学生点确认才执行。"))
 
 story.append(Paragraph("1.2 三个角色，一个引擎", H2))
 story.append(kv_table([
@@ -479,22 +508,11 @@ story.append(Paragraph(
     "（仓库 README 第五节有一份逐步的复现指南，含国内镜像与两个真实踩过的坑。）", SMALL))
 
 story.append(Paragraph("1.4 怎么用：几条主要路径", H2))
-story.append(kv_table([
-    ["你想干的事", "你说的话", "你会看到"],
-    ["加一件事", "「帮我把复习线性代数安排到周四 19:00–20:30」",
-     "一张确认卡，写着事名 / 日期 / 起止；<b>点确认才写库</b>"],
-    ["一次说好几件事", "「周末安排两次打乒乓球，一次三小时」",
-     "几个空档摊成一张多选卡，勾两段点一次【加入日程】写两条"],
-    ["删 / 完成一件事", "「把周四那个瑜伽删掉」「把 8 点那条标记完成」",
-     "先落成候选清单或确认条；点名 / 确认后才由系统改库，避免“两条一样”时误删"],
-    ["一段通知排多条", "粘进一段带日期、地点的通知",
-     "一张多选卡，只从这段材料提取；勾完点一次【加入日程】批量写"],
-    ["每周重复", "「每个周天都加一个写作业的代办」",
-     "只建一条带 🔁 的记录，以后每个周日自动出现；完成只算当周"],
-    ["查一遍待办", "「我的代办呢」", "念出真实待办清单（真查库，不编）"],
-    ["问一件校园事", "「图书馆几点关门」「我要去哪里取快递」",
-     "走知识库检索 / 快递台账，<b>不会被误当成“加个待办”</b>"],
-], [26 * mm, 66 * mm, W - 92 * mm]))
+story.append(Paragraph(
+    "单条、批量、重复、报障、低代码服务，全部走同一条「提案 → 确认 → 写库」主线：", BODY))
+story.append(diagram("flows.png",
+                     "场景工作流：同一套护栏覆盖五个高频场景；模型只出提案，学生点确认才写库。",
+                     max_h_mm=112))
 story.append(Paragraph(
     "回复下面还有一块「🧠 我是这么想的」：写着它把这句话听成了「办事」还是「问事」、"
     "依据是哪一档、事名读成了什么。结果不对时，学生能一眼看出是哪一步错了 —— "
@@ -517,6 +535,8 @@ story.append(Paragraph(
     "这句话不由人设保证，由护栏钉住：有一个测试文件用 AST 扫全部工具定义，"
     "确认模型侧一个写接口都没有。它同时是产品设计和技术约束 —— "
     "<b>模型可以错，错了最多出一张没人点的卡</b>。", SMALL))
+story.append(diagram("guardrails.png",
+                     "三条红线：模型没有写库工具、提案卡由系统盖章、没 Key 就降级不编。"))
 
 story.append(Paragraph("2.2 说人话就能办：三档兜底，越往下越保守", H2))
 story.append(kv_table([
@@ -573,6 +593,8 @@ story.append(kv_table([
 story.append(Paragraph(
     "一句话概括：<b>模型负责“听懂”，系统负责“办事”</b>。"
     "这条分界挡掉的是最危险的一类错误 —— 答得漂亮、库里没有。", SMALL))
+story.append(diagram("agent.png",
+                     "Agent 六段流水线：每一轮都留痕；工具只读，写侧只有提案。"))
 
 story.append(Paragraph("3.2 成本与降级", H2))
 story.append(bullets([
@@ -590,15 +612,10 @@ story.append(Paragraph(
     "<b>{} 项 / {} 批</b>，一次全量约 {} 分钟，克隆下来一条命令就能复跑：".format(
         TEST_ITEMS, TEST_BATCHES, TEST_MINUTES), BODY))
 story.append(Paragraph("<font face='%s'>python tests/run_all.py</font>" % FONT, SMALL))
-story.append(Paragraph("三条做法值得单说：", BODY))
-story.append(bullets([
-    "<b>变异测试</b>：每写一条断言，就把被测的那行代码改坏一次，要求它必须变红。"
-    "不红的叫“哑弹”，当场重写 —— 断言有牙这件事得证明，不能假设；",
-    "<b>严格克隆对账</b>：每一轮都模拟评审从仓库 clone 下来跑一遍，和本机逐项比对，"
-    "差值只允许落在已知的长期差项上；",
-    "<b>判据钉“配对关系”，不钉字符串</b>：早期吃过亏 —— 断言只查“两个字符串都在文件里”，"
-    "而实际两支接反了，测试照样绿。现在钉的是“哪一句落在哪一个分支”。",
-]))
+story.append(Paragraph(
+    "做法上只强调两点：<b>变异测试</b> —— 每写一条断言就把被测代码改坏一次，要求它必须变红；"
+    "<b>严格克隆对账</b> —— 每一轮都从仓库 clone 下来跑一遍，和本机逐项比对。"
+    "断言有牙这件事得证明，不能假设。", BODY))
 
 story.append(Paragraph("3.4 AI 协同开发本身也留了账", H2))
 story.append(Paragraph(
@@ -612,32 +629,30 @@ story.append(Paragraph(
     "最后一轮落到一行修法；另一条链反过来 —— AI 用实测证明人的施工单里有两处不成立，"
     "人认了并扩大范围。这些都在仓库 <font face='%s'>ai-prompts/</font> 目录里，"
     "从 <font face='%s'>00_先读我.md</font> 进去。" % (FONT, FONT), SMALL))
+story.append(diagram("collab.png",
+                     "人机协作：人写施工单，AI 先验前提再施工；每一轮都有快照和独立提交。"))
+story.append(PageBreak())
 
 # ===== 四、关键技术（要求 4）=====
 story.append(Paragraph("四、项目中涉及的关键技术", H1))
 story.append(kv_table([
     ["技术 / 模块", "用在哪", "要点"],
-    ["Python 3.13 + FastAPI / Uvicorn", "整个后端", "单进程异步；{} 条路由（{} API + {} 页面）".format(
-        ROUTES, APIS, PAGES)],
-    ["判定层（三层）", "把一句话听懂", "样本库（Dice）/ 语义层（LLM 分类）/ 规则层（30+ 词表），"
-                                        "顺序是语义优先、规则兜底"],
-    ["确定性排期引擎", "查空档 / 摊候选 / 写库", "课表 + 待办合并成占用区间，按星期与时长找空档；"
-                                                 "模型完全碰不到"],
-    ["ReAct 工具循环 + 自动分流", "Agent 模式", "想 → 做 → 看，最多 6 轮；简单句走快路，"
-                                     "多目标才分流；工具分只读与提案两类，写库工具一只都没挂给模型"],
-    ["Propose / Execute 分离", "所有写操作", "提案由系统盖章成 kind，前端渲染确认卡，"
-                                             "人点了才执行"],
-    ["BM25 + 来源配额检索", "知识库 / 文档问答", "切块检索，每份文档先拿最好的一块、同一份最多两块；"
-                                                 "中英文混排不依赖 embedding 也能召回"],
-    ["低代码服务定义", "驿站端", "一句话生成一张表单；服务定义、台账、状态流转全部可配"],
-    ["重复待办（每周）", "长期习惯", "repeat / weekday / done_dates 三字段：只建一条，完成只算当周"],
-    ["材料 → 多选卡", "一段通知排多条", "确定性分支只从材料本身提取、不带上文；"
-                                         "勾选后批量写、去重、销卡"],
-    ["SSRF 闸门", "模型地址安全", "协议 / 内网 / 回环 / 云元数据 / 单标签名 + 解析后逐 IP 复核"],
-    ["纯前端（无框架）", "七个页面", "原生 HTML/CSS/JS，一个 <font face='%s'>esc.js</font> 统一转义，"
-                                    "无构建步骤" % FONT],
-], [40 * mm, 40 * mm, W - 80 * mm]))
-story.append(PageBreak())
+    ["Python 3.13 + FastAPI / Uvicorn", "整个后端",
+     "单进程异步；{} 条路由（{} API + {} 页面）".format(ROUTES, APIS, PAGES)],
+    ["判定层（样本库 / 语义层 / 规则兜底）", "把一句话听懂",
+     "中文口语写法无限，靠三档兜底；模型只参与这一步"],
+    ["确定性排期引擎", "查空档 / 摊候选 / 写库",
+     "课表 + 待办合并成占用区间；模型完全碰不到"],
+    ["Propose / Execute 分离", "所有写操作",
+     "提案由系统盖章，前端渲染确认卡，学生点了才执行"],
+    ["BM25 + 来源配额检索", "知识库 / 文档问答",
+     "切块检索；每份文档先拿最好的一块，不依赖 embedding"],
+    ["低代码服务 + 纯前端", "驿站端 / 七个页面",
+     "一句话生成表单；原生 HTML/CSS/JS，无构建步骤"],
+], [52 * mm, 38 * mm, W - 90 * mm]))
+story.append(note(
+    "重复待办、材料批量卡、SSRF 闸门、无 Key 降级等工程细节，见仓库 27 页技术文档；"
+    "本文件只保留评审需要一眼看懂的部分。"))
 
 # ===== 五、界面截图（要求 5）=====
 story.append(Paragraph("五、项目界面", H1))
@@ -685,8 +700,6 @@ for fn, cap in _shots:
 if _found == 0:
     story.append(Paragraph(
         "<i>界面截图见演示视频与仓库 README；本 PDF 生成时未取到截图文件。</i>", SMALL))
-
-story.append(PageBreak())
 
 # ===== 六、发表与获奖（要求 6）=====
 story.append(Paragraph("六、项目之前是否发表过或获奖", H1))

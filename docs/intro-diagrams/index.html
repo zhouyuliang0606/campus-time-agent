@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>CampusTime 图表</title>
+<link rel="stylesheet" href="diagram.css">
+</head>
+<body>
+
+<!-- ============ 1. 产品框架 ============ -->
+<section class="board" id="overview">
+  <div class="head">
+    <span class="kicker">产品框架</span>
+    <h2>三个端，一个引擎</h2>
+    <p class="lead">学生、管理员、驿站共用一个 Agent 引擎、一份知识库、一份模型配置。改一处，三端立刻生效。</p>
+  </div>
+
+  <div class="row">
+    <div class="node role">
+      <div class="icon">学</div>
+      <h3>学生端</h3>
+      <p>把一句话变成日程里真的一条；查课、问校园事、报障。</p>
+      <div class="chips"><span class="chip">加 / 改 / 删待办</span><span class="chip">课表</span><span class="chip">问答</span><span class="chip">上报</span></div>
+    </div>
+    <div class="node role admin">
+      <div class="icon">管</div>
+      <h3>管理端</h3>
+      <p>零代码维护知识库、客服人格与大模型本身。</p>
+      <div class="chips"><span class="chip">通知</span><span class="chip">知识库</span><span class="chip">模型配置</span><span class="chip">工作流</span></div>
+    </div>
+    <div class="node role station">
+      <div class="icon">驿</div>
+      <h3>驿站 / 商户端</h3>
+      <p>一句话生成一项新服务，处理学生报来的工单。</p>
+      <div class="chips"><span class="chip">低代码服务</span><span class="chip">工单</span><span class="chip">现场登记</span></div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);margin:4px 0">
+    <span class="arrow down" style="justify-self:center"><svg width="34" height="24" viewBox="0 0 34 24"><path d="M2 12h24M20 6l8 6-8 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    <span class="arrow down" style="justify-self:center"><svg width="34" height="24" viewBox="0 0 34 24"><path d="M2 12h24M20 6l8 6-8 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    <span class="arrow down" style="justify-self:center"><svg width="34" height="24" viewBox="0 0 34 24"><path d="M2 12h24M20 6l8 6-8 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+  </div>
+
+  <div class="engine">
+    <div class="top">
+      <h3>同一个 Agent 引擎</h3>
+      <span class="badge">AI 只提案，系统才执行</span>
+    </div>
+    <div class="grid">
+      <div class="cell"><strong>判定层</strong><span>样本库 / 语义层 / 规则兜底<br>先分清“办事”还是“问事”</span></div>
+      <div class="cell"><strong>执行层</strong><span>查空档 · 摊候选 · 出提案卡<br>写库只由系统执行</span></div>
+      <div class="cell"><strong>知识库</strong><span>问答条目 + 文档切块<br>BM25 检索 · 来源配额</span></div>
+      <div class="cell"><strong>模型配置</strong><span>Key / 模型 / 人格<br>管理端改完立刻生效</span></div>
+    </div>
+  </div>
+
+  <div style="display:flex;justify-content:center;margin:4px 0">
+    <span class="arrow down"><svg width="34" height="24" viewBox="0 0 34 24"><path d="M2 12h24M20 6l8 6-8 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+  </div>
+
+  <div class="outputs">
+    <div class="output">日程与课表</div>
+    <div class="output">校园问答</div>
+    <div class="output">快递 / 外卖</div>
+    <div class="output">报障工单</div>
+    <div class="output">低代码服务</div>
+  </div>
+</section>
+
+<!-- ============ 2. 主流程 ============ -->
+<section class="board" id="pipeline">
+  <div class="head">
+    <span class="kicker">核心工作流</span>
+    <h2>一句话，怎么变成日程里真的一条</h2>
+    <p class="lead">模型只参与“听懂”；查空档、出卡、写库全部由系统完成。学生不点确认，库里一条都不会多。</p>
+  </div>
+
+  <div class="row" style="align-items:flex-end;margin-bottom:10px">
+    <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px">
+      <div class="bubble" style="text-align:center">明天下午三点到五点打羽毛球<small>学生原话</small></div>
+      <span class="arrow down"><svg width="34" height="24" viewBox="0 0 34 24"><path d="M2 12h24M20 6l8 6-8 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    </div>
+    <span class="arrow" style="visibility:hidden"><svg width="34" height="24" viewBox="0 0 34 24"><path d="M2 12h24M20 6l8 6-8 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    <div style="flex:1"></div>
+    <span class="arrow" style="visibility:hidden"><svg width="34" height="24" viewBox="0 0 34 24"><path d="M2 12h24M20 6l8 6-8 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    <div style="flex:1"></div>
+    <span class="arrow" style="visibility:hidden"><svg width="34" height="24" viewBox="0 0 34 24"><path d="M2 12h24M20 6l8 6-8 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    <div style="flex:1"></div>
+    <span class="arrow" style="visibility:hidden"><svg width="34" height="24" viewBox="0 0 34 24"><path d="M2 12h24M20 6l8 6-8 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    <div style="flex:1"></div>
+  </div>
+
+  <div class="row">
+    <div class="node stage"><span class="no">1</span><span class="tag">AI 可参与</span><h3>听懂意图</h3><p>只要一个 JSON：模块 + 意图；置信度不够就丢弃。</p></div>
+    <span class="arrow"><svg width="34" height="24" viewBox="0 0 34 24"><path d="M2 12h24M20 6l8 6-8 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    <div class="node stage sys"><span class="no">2</span><span class="tag">系统独占</span><h3>查空档</h3><p>课表 + 已有待办合并，按星期与时长找可排的时间。</p></div>
+    <span class="arrow"><svg width="34" height="24" viewBox="0 0 34 24"><path d="M2 12h24M20 6l8 6-8 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    <div class="node stage sys"><span class="no">3</span><span class="tag">系统盖章</span><h3>出提案卡</h3><p>事名 / 日期 / 起止写在卡上，<b>kind 由系统补</b>，不由模型自报。</p></div>
+    <span class="arrow"><svg width="34" height="24" viewBox="0 0 34 24"><path d="M2 12h24M20 6l8 6-8 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    <div class="node stage user"><span class="no">4</span><span class="tag">学生动作</span><h3>点确认</h3><p>勾选 / 改时间 / 取消，都在这一步；不点就不执行。</p></div>
+    <span class="arrow"><svg width="34" height="24" viewBox="0 0 34 24"><path d="M2 12h24M20 6l8 6-8 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    <div class="node stage sys"><span class="no">5</span><span class="tag">系统独占</span><h3>写库刷新</h3><p>系统侧接口落库，日程与周表立刻刷新。</p></div>
+  </div>
+
+  <div class="braces">
+    <div class="brace">AI 参与：只在这一步 —— 听懂意图</div>
+    <div class="brace dark">系统独占：第 2–5 步 —— 模型手里没有写库工具</div>
+  </div>
+
+  <div class="guard" style="margin-top:18px">
+    <div class="shield">✓</div>
+    <div><strong>写库入口只有“学生确认”这一侧。</strong> <span>模型可以错，错了最多出一张没人点的卡；不会出现“答得漂亮、库里没有”。</span></div>
+  </div>
+</section>
+
+<!-- ============ 3. Agent 流水线 ============ -->
+<section class="board" id="agent">
+  <div class="head">
+    <span class="kicker">Agent 工作流</span>
+    <h2>六段流水线，每一轮都留痕</h2>
+    <p class="lead">简单句走确定性快路；一句话里有多个目标时，自动分流到完整多轮推理。</p>
+  </div>
+
+  <div class="row">
+    <div class="node"><span class="tag">1</span><h3>判定</h3><p>办事 / 问事 / 闲聊，依据哪一档。</p></div>
+    <span class="arrow"><svg width="34" height="24" viewBox="0 0 34 24"><path d="M2 12h24M20 6l8 6-8 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    <div class="node"><span class="tag">2</span><h3>路由</h3><p>选模块、选工具，决定走快路还是多轮。</p></div>
+    <span class="arrow"><svg width="34" height="24" viewBox="0 0 34 24"><path d="M2 12h24M20 6l8 6-8 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    <div class="node"><span class="tag">3</span><h3>思考</h3><p>模型决定下一步查什么。</p></div>
+    <span class="arrow"><svg width="34" height="24" viewBox="0 0 34 24"><path d="M2 12h24M20 6l8 6-8 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    <div class="node"><span class="tag">4</span><h3>工具</h3><p>只读工具：查课表 / 空档 / 待办 / 快递 / 知识库 / 文件。</p></div>
+    <span class="arrow"><svg width="34" height="24" viewBox="0 0 34 24"><path d="M2 12h24M20 6l8 6-8 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    <div class="node"><span class="tag">5</span><h3>提案</h3><p>把要办的事变成一张卡，不直接改库。</p></div>
+    <span class="arrow"><svg width="34" height="24" viewBox="0 0 34 24"><path d="M2 12h24M20 6l8 6-8 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    <div class="node"><span class="tag">6</span><h3>回答</h3><p>把结果说成人话；学生看到的轨迹也语言化。</p></div>
+  </div>
+
+  <div class="loop"><span>想 → 做 → 看，最多 6 轮</span><span class="line"></span><span>回到“思考”</span></div>
+
+  <div class="row" style="margin-top:18px">
+    <div class="node" style="flex:1">
+      <span class="tag green">只读工具</span><h3 style="font-size:18px">模型能查，但不能改</h3>
+      <div class="chips"><span class="chip">查课表</span><span class="chip">查空档</span><span class="chip">列待办</span><span class="chip">查快递</span><span class="chip">查知识库</span><span class="chip">读文件</span></div>
+    </div>
+    <div class="node" style="flex:1">
+      <span class="tag" style="background:#f7efe3;color:#b6762e">写侧</span><h3 style="font-size:18px">只有提案，没有写库工具</h3>
+      <p>有一个测试文件用 AST 扫全部工具定义，确认模型侧一个写接口都没有。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 4. 场景工作流 ============ -->
+<section class="board" id="flows">
+  <div class="head">
+    <span class="kicker">场景工作流</span>
+    <h2>学生常做的事，都走“提案 → 确认 → 写库”</h2>
+    <p class="lead">同一套护栏，覆盖单条、批量、重复、报障和低代码服务。</p>
+  </div>
+
+  <div class="panels">
+    <div class="panel">
+      <h3>加一条待办</h3><p class="sub">一句话，一张卡，点确认才写</p>
+      <div class="mini">
+        <div class="step"><b>说一句</b><span>周四 19:00-20:30 复习线代</span></div><span class="arr">→</span>
+        <div class="step"><b>确认卡</b><span>事名 / 日期 / 时段</span></div><span class="arr">→</span>
+        <div class="step"><b>写库</b><span>日程立刻刷新</span></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>一段材料拆多条</h3><p class="sub">只从这段材料本身提取，不带上文</p>
+      <div class="mini">
+        <div class="step"><b>粘通知</b><span>三条考试安排</span></div><span class="arr">→</span>
+        <div class="step"><b>多选卡</b><span>默认勾好，可改</span></div><span class="arr">→</span>
+        <div class="step"><b>批量写</b><span>去重 + 销卡</span></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>每周重复</h3><p class="sub">一条记录，不是七条</p>
+      <div class="mini">
+        <div class="step"><b>说频率</b><span>每个周天写作业</span></div><span class="arr">→</span>
+        <div class="step"><b>只建一条</b><span>带“每周”标记</span></div><span class="arr">→</span>
+        <div class="step"><b>每周出现</b><span>完成只算当周</span></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>报障 → 工单</h3><p class="sub">学生说一句，驿站和管理端看同一份</p>
+      <div class="mini">
+        <div class="step"><b>说问题</b><span>我的外卖丢了</span></div><span class="arr">→</span>
+        <div class="step"><b>确认上报</b><span>生成工单</span></div><span class="arr">→</span>
+        <div class="step"><b>驿站处理</b><span>改状态 / 自动归档</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-top:18px">
+    <h3>低代码：一句话加一项服务</h3>
+    <p class="sub">驿站说“加个失物招领”，学生说“我丢了饭卡”——当场命中新服务，出登记卡。</p>
+    <div class="mini">
+      <div class="step"><b>一句话建服务</b><span>失物招领 · 字段自动生成</span></div><span class="arr">→</span>
+      <div class="step"><b>学生说一句</b><span>我丢了饭卡</span></div><span class="arr">→</span>
+      <div class="step"><b>登记卡</b><span>物品已填，缺的留空</span></div><span class="arr">→</span>
+      <div class="step"><b>驿站台账</b><span>现场登记 / 改状态</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 5. 三条红线 ============ -->
+<section class="board" id="guardrails">
+  <div class="head">
+    <span class="kicker">护栏</span>
+    <h2>三条红线，把“AI 会瞎办”挡在外面</h2>
+    <p class="lead">这些不是人设承诺，是测试钉住的约束。</p>
+  </div>
+
+  <div class="row">
+    <div class="node redline" style="flex:1">
+      <div class="big">01</div>
+      <h3>模型没有写库工具</h3>
+      <p>Agent 只能调用只读工具；AST 扫全部工具定义，写库侧一只都没挂。</p>
+      <div class="chips"><span class="chip green">只读</span><span class="chip">提案</span><span class="chip">AST 扫描</span></div>
+    </div>
+    <div class="node redline" style="flex:1">
+      <div class="big">02</div>
+      <h3>提案卡由系统盖章</h3>
+      <p>卡片上的 <b>kind</b> 不由模型自报；学生点【确认】之后，才由系统真正写库。</p>
+      <div class="chips"><span class="chip green">确认才写</span><span class="chip">可刷新恢复</span><span class="chip">点过不再回</span></div>
+    </div>
+    <div class="node redline" style="flex:1">
+      <div class="big">03</div>
+      <h3>没 Key 就降级，不编</h3>
+      <p>排期链切到确定性 Mock；知识库查不到就说查不到，不拿猜的答。</p>
+      <div class="chips"><span class="chip green">没 Key 可演</span><span class="chip">查不到就说</span><span class="chip">不编站台</span></div>
+    </div>
+  </div>
+
+  <div class="quote">取向：<b>宁可漏判掉回老路，不可替学生办错事。</b>模型可以错，错了最多出一张没人点的卡。</div>
+</section>
+
+<!-- ============ 6. AI 协同 ============ -->
+<section class="board" id="collab">
+  <div class="head">
+    <span class="kicker">人机协作</span>
+    <h2>不是一次性生成：过程本身也留了账</h2>
+    <p class="lead">人定方向、写施工单；AI 先跑真代码验前提，再施工；每一轮都有快照和独立提交。</p>
+  </div>
+
+  <div class="timeline">
+    <div class="tl"><div class="dot">01</div><h4>人写施工单</h4><p>提现象、划范围、定判据、拍板</p></div>
+    <div class="tl"><div class="dot">02</div><h4>AI 验前提</h4><p>先跑真代码；前提不成立就当场提偏离</p></div>
+    <div class="tl"><div class="dot">03</div><h4>施工</h4><p>按拍板范围改，写测试钉住行为</p></div>
+    <div class="tl"><div class="dot">04</div><h4>全量回归</h4><p>变异测试 + 严格克隆对账</p></div>
+    <div class="tl"><div class="dot">05</div><h4>快照 + 提交</h4><p>一个功能点一个 commit，快照单独提交</p></div>
+  </div>
+
+  <div class="bigstats">
+    <div class="bigstat"><strong>244</strong><span>份 Prompt / 施工单材料</span></div>
+    <div class="bigstat"><strong>1133</strong><span>个细粒度提交</span></div>
+    <div class="bigstat"><strong>6217</strong><span>项自测护栏 · 0 失败</span></div>
+    <div class="bigstat"><strong>122</strong><span>批全量回归 · 0 失败</span></div>
+  </div>
+
+  <div class="quote">典型的一条链：一件事被连着改四轮，AI 三次推翻了人写的前提，最后一轮落到一行修法；另一条链反过来，AI 用实测证明施工单里有两处不成立，人认了并扩大范围。</div>
+</section>
+
+</body>
+</html>
