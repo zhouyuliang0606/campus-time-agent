@@ -67,6 +67,8 @@ except Exception:
 BASE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(BASE)
 OUT = os.path.join(BASE, "作品介绍文档.pdf")
+CONTENT = os.path.join(BASE, "作品介绍文档-content.pdf")
+COVER = os.path.join(BASE, "intro-diagrams", "out", "cover.pdf")
 
 # 粗体：把 msyhbd 也登记进来，并**声明字族映射**。
 # reportlab 遇到 <b> 是按字族找粗体面的；只登记一个常规面的话 <b> 会被静默吃掉
@@ -359,6 +361,17 @@ def diagram(fn, cap, max_h_mm=104):
 
 def footer(canvas, doc):
     canvas.saveState()
+    # 顶部绿色平台栏（与封面同一套主题）
+    canvas.setFillColor(ACCENT)
+    canvas.rect(0, A4[1] - 12 * mm, A4[0], 12 * mm, stroke=0, fill=1)
+    canvas.setFillColor(colors.white)
+    canvas.setFont(FONT_B, 8.6)
+    canvas.drawString(20 * mm, A4[1] - 7.7 * mm, "校园时间管家 CampusTime")
+    canvas.setFont(FONT, 7.4)
+    canvas.setFillColor(colors.HexColor("#d8ecdf"))
+    canvas.drawRightString(A4[0] - 20 * mm, A4[1] - 7.7 * mm,
+                           "2026 传智杯 · AI 创新应用挑战赛 · 国赛作品")
+    # 底部页脚
     canvas.setStrokeColor(RULE)
     canvas.setLineWidth(0.5)
     canvas.line(20 * mm, 16.5 * mm, A4[0] - 20 * mm, 16.5 * mm)
@@ -370,7 +383,7 @@ def footer(canvas, doc):
     canvas.setFillColor(DEEP)
     canvas.setFont(FONT, 7.6)
     canvas.drawRightString(A4[0] - 20 * mm, 11.6 * mm,
-                           "第 %d 页 / 共 %d 页" % (doc.page, TOTAL or doc.page))
+                           "第 %d 页 / 共 %d 页" % (doc.page + 1, (TOTAL or doc.page) + 1))
     canvas.restoreState()
 
 
@@ -382,64 +395,7 @@ W = A4[0] - 40 * mm   # 可用宽度
 # ---------------------------------------------------------------- 正文
 story = []
 
-# ===== 封面 =====
-_cover_head = [
-    Paragraph("2026 传智杯 · AI 创新应用挑战赛 · 国赛作品", COVERKICK),
-    Spacer(1, 6 * mm),
-    Paragraph("校园时间管家", COVERTITLE),
-    Spacer(1, 2.6 * mm),
-    Paragraph("CampusTime · 一句话把日程、课表、问答、快递外卖办完", COVERSUB),
-    Spacer(1, 9 * mm),
-    Paragraph("一个把「学生说的那句人话」变成「日程里真的一条」的校园助手。", COVERLEAD),
-    Paragraph("AI 只提案，系统才执行 —— 写库这件事从头到尾不归模型管。", COVERLEAD),
-]
-_ci = PILImage.open(os.path.join(BASE, "intro_shots", "02-学生端对话-确认卡.png"))
-_ciw, _cih = _ci.size
-_img_a = Image(os.path.join(BASE, "intro_shots", "02-学生端对话-确认卡.png"),
-               width=44 * mm, height=44 * mm * _cih / _ciw)
-_img_b = Image(os.path.join(BASE, "intro_shots", "04-我的日程-周视图.png"),
-               width=44 * mm, height=44 * mm * _cih / _ciw)
-_block = Table([[_cover_head, [_img_a, Spacer(1, 3 * mm), _img_b]]],
-               colWidths=[W * 0.58, W * 0.42])
-_block.setStyle(TableStyle([
-    ("BACKGROUND", (0, 0), (-1, -1), DEEP),
-    ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-    ("LEFTPADDING", (0, 0), (0, 0), 12 * mm), ("RIGHTPADDING", (0, 0), (0, 0), 4 * mm),
-    ("LEFTPADDING", (1, 0), (1, 0), 0), ("RIGHTPADDING", (1, 0), (1, 0), 10 * mm),
-    ("TOPPADDING", (0, 0), (-1, -1), 11 * mm), ("BOTTOMPADDING", (0, 0), (-1, -1), 11 * mm),
-]))
-story += [Spacer(1, 12 * mm), _block, Spacer(1, 3 * mm),
-          HRFlowable(width="100%", thickness=3, color=ACCENT, spaceBefore=0, spaceAfter=0)]
-
-story.append(Spacer(1, 9 * mm))
-_meta = [
-    ("作品名称", "校园时间管家（CampusTime）"),
-    ("作品类型", "AI 创新应用 · Web 应用（Python / FastAPI）"),
-    ("参赛形式", "个人赛　|　参赛者：周彧良"),
-    ("代码仓库", "github.com/zhouyuliang0606/campus-time-agent"),
-    ("代码规模", "{} 个提交 · {} 天开发 · {} 条路由（{} 个 API + {} 个页面）".format(
-        COMMITS, DEV_DAYS, ROUTES, APIS, PAGES)),
-    ("自测规模", "{} 项护栏 · {} 批 · 一次全量约 {} 分钟".format(
-        TEST_ITEMS, TEST_BATCHES, TEST_MINUTES)),
-    ("文档版本", "2026-12-07"),
-]
-_mt = Table([[Paragraph("<b>" + k + "</b>", CELL), Paragraph(v, CELL)] for k, v in _meta],
-            colWidths=[30 * mm, W - 30 * mm])
-_mt.setStyle(TableStyle([
-    ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-    ("TOPPADDING", (0, 0), (-1, -1), 6), ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
-    ("LEFTPADDING", (0, 0), (0, 0), 0), ("LEFTPADDING", (1, 0), (1, 0), 4 * mm),
-    ("LINEBELOW", (0, 0), (-1, -2), 0.4, RULE),
-]))
-story.append(_mt)
-story.append(Spacer(1, 8 * mm))
-story.append(Paragraph(
-    "本文件对应 2026 传智杯国赛《作品介绍文档》一节；代码、护栏与技术细节见仓库 "
-    "<font face='%s'>docs/技术文档.pdf</font>（27 页）与 <font face='%s'>ai-prompts/</font>（%d 份材料）。"
-    % (FONT, FONT, PROMPT_ALL), CAP))
-story.append(PageBreak())
-
-# ===== 第 2 页：一页看懂 =====
+# ===== 正文第 1 页：一页看懂 =====
 story.append(Paragraph("一页看懂", H1))
 story.append(stat_strip([
     (str(COMMITS), "个提交"),
@@ -754,7 +710,7 @@ story.append(Paragraph(
 def _doc(target):
     return SimpleDocTemplate(target, pagesize=A4,
                              leftMargin=20 * mm, rightMargin=20 * mm,
-                             topMargin=18 * mm, bottomMargin=20 * mm,
+                             topMargin=26 * mm, bottomMargin=20 * mm,
                              title="校园时间管家 · 作品介绍", author="周彧良")
 
 
@@ -763,6 +719,9 @@ def build():
 
     ⚠️ reportlab 的 build() 会把传入的 story 列表**逐项弹空**（这就是上一版
     `len(story)` 打印出 0 的原因），所以第一遍必须喂深拷贝，否则第二遍没内容可排。
+
+    封面由 docs/intro-diagrams/cover.html 渲染成 A4 PDF（高校平台版式），
+    与正文 PDF 合并后才得到最终文件；页脚页码按“封面算第 1 页”整体 +1。
     """
     global TOTAL
     import copy
@@ -772,10 +731,26 @@ def build():
     probe.build(copy.deepcopy(flow), onFirstPage=footer, onLaterPages=footer)
     TOTAL = probe.page
 
-    _doc(OUT).build(flow, onFirstPage=footer, onLaterPages=footer)
+    if not os.path.exists(COVER):
+        raise RuntimeError("缺少封面 PDF：先运行 docs/intro-diagrams/render_cover.py")
+    _doc(CONTENT).build(flow, onFirstPage=footer, onLaterPages=footer)
+
+    from pypdf import PdfReader, PdfWriter
+    writer = PdfWriter()
+    writer.append(PdfReader(COVER))
+    writer.append(PdfReader(CONTENT))
+    writer.add_metadata({"/Title": "校园时间管家 · 作品介绍", "/Author": "周彧良"})
+    with open(OUT, "wb") as fh:
+        writer.write(fh)
+    try:
+        os.remove(CONTENT)
+    except OSError:
+        pass
+
+    pages = TOTAL + 1
     print("字体：%s / 粗体 %s" % (FONT_SRC, FONT_B))
     print("写出：%s" % OUT)
-    print("大小：%.1f KB（%d 页）" % (os.path.getsize(OUT) / 1024, TOTAL))
+    print("大小：%.1f KB（封面 + %d 页正文，共 %d 页）" % (os.path.getsize(OUT) / 1024, TOTAL, pages))
     print("截图命中：%d / %d" % (_found, len(_shots)))
     print("现算：提交 %s / 路由 %d / 快照 %d（原件 %d）" % (COMMITS, ROUTES, PROMPT_ALL, PROMPT_DROPIN))
 

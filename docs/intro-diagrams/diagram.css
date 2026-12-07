@@ -205,3 +205,13 @@ h2 { font-size: 34px; }
 .guard strong { font-size: 17px; }
 .guard span { font-size: 15px; }
 .quote { font-size: 15px; }
+
+/* ---- 正式版式：压平圆角与阴影，减少 SaaS/AI 感 ---- */
+.board { background: #f7faf7; }
+.node, .panel, .bigstat, .brace, .mini .step, .bubble {
+  border-radius: 6px; box-shadow: none;
+}
+.engine { border-radius: 8px; box-shadow: none; }
+.guard { border-radius: 6px; }
+.chip { border-radius: 4px; }
+.tl .dot { border-width: 2px; }
